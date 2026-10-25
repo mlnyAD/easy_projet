@@ -5,13 +5,17 @@ from collections.abc import Iterable, Mapping
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.db import transaction
-
+from django.db.models import Q
 from apps.communications.models import (
     CommunicationConversation,
     CommunicationMessage,
     CommunicationMessageRecipient,
 )
-from apps.projects.models import Project, ProjectExternalParticipant
+from apps.projects.models import (
+    Project,
+    ProjectExternalParticipant,
+    ProjectMembership,
+)
 from apps.users.models import User
 
 
@@ -27,21 +31,36 @@ class CommunicationService:
         author: User,
         body: str,
         internal_recipients: Iterable[User] = (),
-        external_recipients: Iterable[ProjectExternalParticipant] = (),
+        external_recipients: Iterable[
+            ProjectExternalParticipant
+        ] = (),
         direct_email_recipients: Iterable[str] = (),
         subject: str = "",
         recipient_purposes: Mapping[str, str] | None = None,
+        allow_cross_company_internal: bool = False,
     ) -> CommunicationMessage:
         internal = cls._unique_users(internal_recipients)
         external = cls._unique_external_participants(external_recipients)
         direct_emails = cls._unique_email_addresses(direct_email_recipients)
-        cls._validate_body(body)
         cls._validate_recipients(
             internal=internal,
             external=external,
             direct_emails=direct_emails,
         )
-        cls._validate_internal_recipients(author=author, recipients=internal)
+        cls._validate_recipients(
+            internal=internal,
+            external=external,
+            direct_emails=direct_emails,
+        )
+        cls._validate_body(body)
+        cls._validate_internal_recipients(
+            author=author,
+            recipients=internal,
+            allow_cross_company=(
+                allow_cross_company_internal
+            ),
+        )
+
         cls._validate_external_recipients(
             conversation=conversation,
             recipients=external,
@@ -97,15 +116,35 @@ class CommunicationService:
             raise ValidationError({"recipients": "Au moins un destinataire doit être renseigné."})
 
     @staticmethod
-    def _validate_internal_recipients(*, author: User, recipients: list[User]) -> None:
+    def _validate_internal_recipients(
+        *,
+        author: User,
+        recipients: list[User],
+        allow_cross_company: bool = False,
+    ) -> None:
         invalid = [
             recipient
             for recipient in recipients
-            if not recipient.is_active or recipient.company_id != author.company_id
+            if (
+                not recipient.is_active
+                or (
+                    not allow_cross_company
+                    and recipient.company_id
+                    != author.company_id
+                )
+            )
         ]
-        if invalid:
-            raise ValidationError({"recipients": "Les destinataires internes doivent être des utilisateurs actifs de la même société."})
 
+        if invalid:
+            raise ValidationError(
+                {
+                    "recipients": (
+                        "Les destinataires internes doivent être "
+                        "des utilisateurs actifs de la même société."
+                    ),
+                }
+            )
+            
     @staticmethod
     def _validate_external_recipients(*, conversation, recipients) -> None:
         project_ids = set(conversation.projects.values_list("pk", flat=True))
@@ -222,3 +261,177 @@ class CommunicationService:
             external_recipients=recipients,
             recipient_purposes=recipient_purposes,
         )    
+
+    @classmethod
+    @transaction.atomic
+    def send_project_member_message(
+        cls,
+        *,
+        project: Project,
+        author: User,
+        recipient: User,
+        subject: str,
+        body: str,
+        conversation: CommunicationConversation | None = None,
+    ) -> CommunicationMessage:
+        """
+        Envoie un message interne dans le contexte d'un projet.
+
+        Une conversation existante est réutilisée pour préserver
+        l'historique des échanges.
+        """
+
+        cls._validate_active_project_member(
+            project=project,
+            user=author,
+            field_name="author",
+        )
+
+        cls._validate_active_project_member(
+            project=project,
+            user=recipient,
+            field_name="recipients",
+        )
+
+        if conversation is None:
+            conversation = cls.create_conversation(
+                author=author,
+                title=subject,
+                projects=[project],
+            )
+        else:
+            cls._validate_project_conversation(
+                project=project,
+                conversation=conversation,
+                user=author,
+            )
+
+        return cls.send_message(
+            conversation=conversation,
+            author=author,
+            subject=conversation.title or subject,
+            body=body,
+            internal_recipients=[recipient],
+            recipient_purposes={
+                str(recipient.pk): (
+                    CommunicationMessageRecipient
+                    .Purpose
+                    .ACTION
+                ),
+            },
+            allow_cross_company_internal=True,
+        )
+        
+    @staticmethod
+    def _validate_project_conversation(
+        *,
+        project: Project,
+        conversation: CommunicationConversation,
+        user: User,
+    ) -> None:
+        if (
+            not conversation.is_active
+            or not conversation.projects.filter(
+                pk=project.pk,
+            ).exists()
+        ):
+            raise ValidationError(
+                {
+                    "conversation": (
+                        "La conversation doit être liée "
+                        "au chantier courant."
+                    ),
+                }
+            )
+
+        is_participant = (
+            conversation.messages
+            .filter(
+                Q(author=user)
+                | Q(recipients__user=user),
+            )
+            .exists()
+        )
+
+        if not is_participant:
+            raise ValidationError(
+                {
+                    "conversation": (
+                        "L'utilisateur ne participe pas "
+                        "à cette conversation."
+                    ),
+                }
+            )
+    
+    @staticmethod
+    def _validate_project_conversation(
+        *,
+        project: Project,
+        conversation: CommunicationConversation,
+        user: User,
+    ) -> None:
+        if (
+            not conversation.is_active
+            or not conversation.projects.filter(
+                pk=project.pk,
+            ).exists()
+        ):
+            raise ValidationError(
+                {
+                    "conversation": (
+                        "La conversation doit être liée au "
+                        "chantier courant."
+                    ),
+                }
+            )
+
+        is_participant = (
+            conversation.messages
+            .filter(
+                Q(
+                    author=user,
+                )
+                | Q(
+                    recipients__user=user,
+                )
+            )
+            .exists()
+        )
+
+        if not is_participant:
+            raise ValidationError(
+                {
+                    "conversation": (
+                        "L'utilisateur ne participe pas à cette "
+                        "conversation."
+                    ),
+                }
+            )
+            
+    @staticmethod
+    def _validate_active_project_member(
+        *,
+        project: Project,
+        user: User,
+        field_name: str,
+    ) -> None:
+        is_project_member = (
+            ProjectMembership.objects
+            .filter(
+                project=project,
+                user=user,
+                is_active=True,
+                user__is_active=True,
+            )
+            .exists()
+        )
+
+        if not is_project_member:
+            raise ValidationError(
+                {
+                    field_name: (
+                        "L'utilisateur doit être un participant "
+                        "actif du projet."
+                    ),
+                }
+            )

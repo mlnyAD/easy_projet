@@ -51,6 +51,7 @@ INSTALLED_APPS = [
     
     # Easy Projet
     "apps.core",
+    "apps.chantier.apps.ChantierConfig",
     "apps.client_configuration.apps.ClientConfigurationConfig",
     "apps.catalogs",
     "apps.companies",

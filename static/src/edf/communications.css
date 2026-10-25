@@ -734,13 +734,25 @@
 
 
 .ep-communication-composer-actions {
+    position: sticky;
+    bottom: 0;
+    z-index: 1;
+
     display: flex;
+    flex-shrink: 0;
     align-items: center;
     justify-content: space-between;
 
     margin-top: 0.5rem;
+    padding-top: 0.5rem;
+    padding-bottom: 0.125rem;
+
+    background-color: var(--color-axcio-surface);
 }
 
+.dark .ep-communication-composer-actions {
+    background-color: var(--color-axcio-surface-dark);
+}
 
 .ep-communication-composer-button {
     display: inline-flex;

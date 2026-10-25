@@ -17,6 +17,9 @@ from apps.core.models import (
     ClientEnvironment,
     ClientEnvironmentMembership,
 )
+from apps.core.services.presentation_mode import (
+    PresentationModeService,
+)
 
 
 User = get_user_model()
@@ -136,6 +139,13 @@ class UserTestDataMixin:
                 f"{prefix}-employment_type"
             ] = str(
                 row.get("employment_type", "")
+            )
+            
+            data[
+                f"{prefix}-preferred_presentation_mode"
+            ] = row.get(
+                "preferred_presentation_mode",
+                ClientEnvironmentMembership.PresentationMode.AUTO,
             )
 
             if row.get("is_active", True):
@@ -941,6 +951,33 @@ class UserAuthenticationTests(
 
         return user
 
+    def test_login_stores_explicit_chantier_choice_in_session(
+        self,
+    ):
+        user = self.create_auth_user()
+
+        response = self.client.post(
+            reverse("users:login"),
+            data={
+                "username": user.email,
+                "password": self.PERSONAL_PASSWORD,
+                "presentation_mode": "CHANTIER",
+            },
+        )
+
+        self.assertRedirects(
+            response,
+            reverse("home"),
+            fetch_redirect_response=False,            
+        )
+
+        self.assertEqual(
+            self.client.session[
+                PresentationModeService.SESSION_KEY
+            ],
+            "CHANTIER",
+        )
+        
     # ------------------------------------------------------------------
     # Login
     # ------------------------------------------------------------------

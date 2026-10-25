@@ -64,12 +64,38 @@ from .models import User
 from .services import TemporaryPasswordService
 from .services.access import UserAccessService
 from apps.companies.models import Company
+from apps.core.services.presentation_mode import (
+    PresentationModeService,
+)
 
 
 class UserLoginView(LoginView):
     template_name = "users/login.html"
     authentication_form = UserLoginForm
     redirect_authenticated_user = True
+
+    def form_valid(self, form):
+        response = super().form_valid(form)
+
+        presentation_mode = self.request.POST.get(
+            "presentation_mode",
+            "PREFERENCE",
+        )
+
+        if presentation_mode == "PREFERENCE":
+            self.request.session.pop(
+                PresentationModeService.SESSION_KEY,
+                None,
+            )
+
+        elif presentation_mode in (
+            PresentationModeService.get_available_modes()
+        ):
+            self.request.session[
+                PresentationModeService.SESSION_KEY
+            ] = presentation_mode
+
+        return response
 
     def get_success_url(self):
         if self.request.user.must_change_password:
@@ -78,8 +104,8 @@ class UserLoginView(LoginView):
             )
 
         return super().get_success_url()
-
-
+    
+    
 class UserAccessListQuerysetMixin:
     """
     Fournit le périmètre des utilisateurs visibles par l'acteur.

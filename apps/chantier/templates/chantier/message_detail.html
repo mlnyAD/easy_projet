@@ -1,0 +1,191 @@
+
+
+{% extends "chantier/base.html" %}
+
+{% block title %}
+    Conversation — Chantier
+{% endblock %}
+
+{% block content %}
+
+    <section class="space-y-5">
+
+        <a
+            href="{% url 'chantier:message-list' %}"
+            class="
+                inline-flex min-h-10 items-center gap-2
+                text-sm font-medium text-axcio-light
+            "
+        >
+            <i
+                data-lucide="arrow-left"
+                class="h-4 w-4"
+                aria-hidden="true"
+            ></i>
+
+            Retour aux messages
+        </a>
+
+        <div>
+
+            <p
+                class="
+                    text-sm text-axcio-text-muted
+                    dark:text-axcio-text-muted-dark
+                "
+            >
+                {{ current_project.reference }}
+            </p>
+
+            <h1 class="mt-1 text-xl font-semibold">
+                {{ conversation.title|default:"Conversation" }}
+            </h1>
+
+        </div>
+
+        <div class="space-y-3">
+
+            {% for message in conversation_messages %}
+
+                <article
+                    class="
+                        rounded-lg border p-4
+                        {% if message.author_id == request.user.id %}
+                            border-axcio-light bg-axcio-light/5
+                        {% else %}
+                            border-axcio-border-light bg-axcio-surface
+                            dark:border-axcio-border-dark
+                            dark:bg-axcio-surface-dark
+                        {% endif %}
+                    "
+                >
+                    <div
+                        class="
+                            flex items-start justify-between gap-3
+                        "
+                    >
+                        <p
+                            class="
+                                text-sm font-medium
+                            "
+                        >
+                            {% if message.author %}
+                                {{ message.author }}
+                            {% else %}
+                                {{ message.sender_name }}
+                            {% endif %}
+                        </p>
+
+                        <p
+                            class="
+                                shrink-0 text-xs text-axcio-text-muted
+                                dark:text-axcio-text-muted-dark
+                            "
+                        >
+                            {{ message.created_at|date:"d/m/Y H:i" }}
+                        </p>
+                    </div>
+
+                    {% if message.subject %}
+
+                        <p class="mt-3 font-medium">
+                            {{ message.subject }}
+                        </p>
+
+                    {% endif %}
+
+                    <div class="mt-3 text-sm leading-6">
+                        {{ message.body|linebreaksbr }}
+                    </div>
+
+                </article>
+
+            {% empty %}
+
+                <p
+                    class="
+                        text-sm text-axcio-text-muted
+                        dark:text-axcio-text-muted-dark
+                    "
+                >
+                    Aucun message dans cette conversation.
+                </p>
+
+            {% endfor %}
+
+        </div>
+
+        {% if reply_recipient %}
+
+            <section
+                class="
+                    rounded-lg border border-axcio-border-light
+                    bg-axcio-surface p-4
+                    dark:border-axcio-border-dark
+                    dark:bg-axcio-surface-dark
+                "
+            >
+                <h2 class="font-semibold">
+                    Répondre à {{ reply_recipient }}
+                </h2>
+
+                <form
+                    method="post"
+                    class="mt-4 space-y-3"
+                >
+                    {% csrf_token %}
+
+                    {% if form.non_field_errors %}
+
+                        <div
+                            class="
+                                rounded-md border border-red-300
+                                bg-red-50 px-3 py-2 text-sm text-red-800
+                            "
+                        >
+                            {{ form.non_field_errors }}
+                        </div>
+
+                    {% endif %}
+
+                    <div>
+
+                        <label
+                            for="{{ form.body.id_for_label }}"
+                            class="mb-1 block text-sm font-medium"
+                        >
+                            Votre réponse
+                        </label>
+
+                        {{ form.body }}
+
+                        {% for error in form.body.errors %}
+
+                            <p class="mt-1 text-sm text-red-600">
+                                {{ error }}
+                            </p>
+
+                        {% endfor %}
+
+                    </div>
+
+                    <button
+                        type="submit"
+                        class="
+                            inline-flex min-h-11 items-center justify-center
+                            rounded-md bg-axcio-light px-4 py-2
+                            text-sm font-medium text-white
+                        "
+                    >
+                        Répondre
+                    </button>
+
+                </form>
+
+            </section>
+
+        {% endif %}
+
+    </section>
+
+{% endblock %}

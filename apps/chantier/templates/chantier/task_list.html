@@ -1,0 +1,60 @@
+
+
+{% extends "chantier/base.html" %}
+
+{% block title %}
+    Mes tâches
+{% endblock %}
+
+{% block content %}
+
+    <section class="space-y-5">
+
+        <div>
+            <a
+                href="{% url 'chantier:home' %}"
+                class="
+                    text-sm text-axcio-light hover:underline
+                "
+            >
+                ← Accueil
+            </a>
+
+            <h1 class="mt-2 text-2xl font-semibold">
+                Mes tâches
+            </h1>
+
+            <p
+                class="
+                    mt-1 text-sm text-axcio-text-muted
+                    dark:text-axcio-text-muted-dark
+                "
+            >
+                {{ current_project.name }}
+            </p>
+        </div>
+
+        <div class="space-y-3">
+
+            {% for task in tasks %}
+                {% include "chantier/components/task_card.html" %}
+            {% empty %}
+                <div
+                    class="
+                        rounded-lg border border-axcio-border-light
+                        bg-axcio-surface p-5 text-sm
+                        text-axcio-text-muted
+                        dark:border-axcio-border-dark
+                        dark:bg-axcio-surface-dark
+                        dark:text-axcio-text-muted-dark
+                    "
+                >
+                    Aucune tâche active ne vous est affectée.
+                </div>
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+{% endblock %}

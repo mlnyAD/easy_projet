@@ -12,7 +12,6 @@ CLIENT_ENVIRONMENT_MEMBERSHIP_FORM_DEFINITION = (
     FormDefinition(
         name="client_environment_membership",
         title="Rattachement à un environnement client",
-
         sections=[
             SectionDefinition(
                 title="Rattachement",
@@ -25,6 +24,10 @@ CLIENT_ENVIRONMENT_MEMBERSHIP_FORM_DEFINITION = (
                         required=False,
                     ),
                     FieldDefinition(
+                        name="preferred_presentation_mode",
+                        width=FieldWidth.XS,
+                    ),
+                    FieldDefinition(
                         name="is_active",
                         required=False,
                         width=FieldWidth.FULL,
@@ -33,7 +36,6 @@ CLIENT_ENVIRONMENT_MEMBERSHIP_FORM_DEFINITION = (
                     ),
                 ],
             ),
-
             SectionDefinition(
                 title="Droits d'administration",
                 fields=[

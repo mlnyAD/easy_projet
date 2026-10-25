@@ -63,7 +63,20 @@ class ClientEnvironmentMembership(TimeStampedModel):
     Au maximum un administrateur client actif peut être titulaire
     dans un environnement client.
     """
-
+    class PresentationMode(models.TextChoices):
+        AUTO = (
+            "AUTO",
+            "Automatique",
+        )
+        BUREAU = (
+            "BUREAU",
+            "Bureau",
+        )
+        CHANTIER = (
+            "CHANTIER",
+            "Chantier",
+        )
+    
     id = models.UUIDField(
         primary_key=True,
         default=uuid4,
@@ -107,6 +120,13 @@ class ClientEnvironmentMembership(TimeStampedModel):
     is_active = models.BooleanField(
         default=True,
         verbose_name="Actif",
+    )
+
+    preferred_presentation_mode = models.CharField(
+        max_length=10,
+        choices=PresentationMode.choices,
+        default=PresentationMode.AUTO,
+        verbose_name="Présentation privilégiée",
     )
 
     class Meta:

@@ -34,3 +34,21 @@ Priorités ergonomiques :
 - pas de tableaux larges ni de formulaires longs ;
 - conservation automatique des brouillons quand elle sera nécessaire.
 L’objectif : un utilisateur doit pouvoir consulter une consigne, prendre une photo ou signaler un problème sans formation.
+
+Easy Projet
+├── domaines communs : projets, tâches, documents, risques, ToDo…
+├── services communs : droits, règles métier, notifications…
+├── interface Bureau : apps existantes
+└── interface Terrain : nouvelle app Django « terrain »
+
+Messagerie interne
+Règle proposée :
+- un message interne est obligatoirement rattaché à un projet ;
+- l’expéditeur doit être un participant actif de ce projet ;
+- les destinataires proposés et acceptés sont uniquement les participants actifs du même projet ;
+- depuis Chantier, le message lié à une tâche est adressé au chef de projet titulaire actif ;
+- aucune sélection d’utilisateur extérieur au projet ne sera possible, même s’il appartient à la même société.
+Nous conservons donc deux usages :
+Interface	Règle d’envoi
+Bureau	Messagerie actuelle, avec ses destinataires et ses conversations multi-projets.
+Chantier	Message lié à une tâche et à un seul projet ; destinataire imposé : chef de projet titulaire actif.

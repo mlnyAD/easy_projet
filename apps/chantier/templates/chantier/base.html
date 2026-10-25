@@ -1,0 +1,180 @@
+
+
+{% load static %}
+
+<!DOCTYPE html>
+
+<html lang="fr">
+
+<head>
+
+    <meta charset="UTF-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <meta
+        name="theme-color"
+        content="#248A8D"
+    >
+
+    <link
+        rel="icon"
+        href="{% static 'ad_icon.png' %}"
+        type="image/x-icon"
+    >
+
+    <script>
+        (function () {
+            const storedTheme = (
+                localStorage.getItem("easy-projet-theme")
+                || "system"
+            );
+
+            const useDarkTheme = (
+                storedTheme === "dark"
+                || (
+                    storedTheme === "system"
+                    && window.matchMedia(
+                        "(prefers-color-scheme: dark)"
+                    ).matches
+                )
+            );
+
+            document.documentElement.classList.toggle(
+                "dark",
+                useDarkTheme
+            );
+        })();
+    </script>
+
+    <title>
+        {% block title %}
+            Chantier
+        {% endblock %}
+    </title>
+
+    <link
+        rel="stylesheet"
+        href="{% static 'dist/output.css' %}?v=9"
+    >
+
+</head>
+
+<body
+    class="
+        min-h-screen bg-axcio-page text-axcio-text
+        dark:bg-axcio-page-dark dark:text-axcio-text-dark
+    "
+>
+
+    <header
+        class="
+            sticky top-0 z-20 border-b border-axcio-border-light
+            bg-axcio-surface px-4 py-3
+            dark:border-axcio-border-dark
+            dark:bg-axcio-surface-dark
+        "
+    >
+        <div
+            class="
+                mx-auto flex max-w-3xl items-center
+                justify-between gap-3
+            "
+        >
+            <a
+                href="{% url 'chantier:home' %}"
+                class="flex items-center gap-2"
+            >
+                <span
+                    class="
+                        flex h-10 w-10 items-center justify-center
+                        rounded-lg bg-axcio-light text-white
+                    "
+                >
+                    <i
+                        data-lucide="hard-hat"
+                        class="h-5 w-5"
+                        aria-hidden="true"
+                    ></i>
+                </span>
+
+                <span>
+                    <span class="block text-sm font-semibold">
+                        Easy Projet
+                    </span>
+
+                    <span
+                        class="
+                            block text-xs text-axcio-text-muted
+                            dark:text-axcio-text-muted-dark
+                        "
+                    >
+                        Chantier
+                    </span>
+                </span>
+            </a>
+
+                        {% if current_project %}
+
+                <a
+                    href="{% url 'chantier:message-list' %}"
+                    class="
+                        relative inline-flex h-10 w-10 items-center
+                        justify-center rounded-md
+                        text-axcio-light hover:bg-axcio-light/10
+                    "
+                    aria-label="Mes messages"
+                >
+                    <i
+                        data-lucide="messages-square"
+                        class="h-5 w-5"
+                        aria-hidden="true"
+                    ></i>
+
+                    {% if unread_message_count %}
+
+                        <span
+                            class="
+                                absolute -right-1 -top-1 flex h-5 min-w-5
+                                items-center justify-center rounded-full
+                                bg-red-600 px-1 text-xs font-semibold text-white
+                            "
+                        >
+                            {{ unread_message_count }}
+                        </span>
+
+                    {% endif %}
+                </a>
+
+            {% endif %}
+            
+        </div>
+    </header>
+
+    <main class="mx-auto max-w-3xl p-4">
+        {% block content %}
+        {% endblock %}
+    </main>
+
+    <script
+        src="https://unpkg.com/lucide@latest"
+        defer
+    ></script>
+
+    <script>
+        document.addEventListener(
+            "DOMContentLoaded",
+            function () {
+                if (window.lucide) {
+                    lucide.createIcons();
+                }
+            }
+        );
+    </script>
+
+</body>
+
+</html>

@@ -1,0 +1,78 @@
+
+
+{% extends "layout/base.html" %}
+
+{% block title %}
+    Easy Projet
+{% endblock %}
+
+{% block content %}
+
+    <div
+        class="
+            mx-auto flex min-h-64 max-w-md flex-col
+            justify-center text-center
+        "
+    >
+        <h1 class="text-xl font-semibold">
+            Préparation de votre espace
+        </h1>
+
+        <p
+            class="
+                mt-2 text-sm text-axcio-text-muted
+                dark:text-axcio-text-muted-dark
+            "
+        >
+            Choix de l’interface la mieux adaptée à votre équipement.
+        </p>
+
+        <noscript>
+            <div class="mt-6 space-y-3">
+                <a
+                    href="{% url 'chantier:home' %}"
+                    class="
+                        flex min-h-12 items-center justify-center
+                        rounded-md bg-axcio-light px-4 py-3
+                        font-medium text-white
+                    "
+                >
+                    Ouvrir Chantier
+                </a>
+
+                <a
+                    href="{% url 'home' %}?presentation_resolved=1"
+                    class="
+                        flex min-h-12 items-center justify-center
+                        rounded-md border border-axcio-border-light
+                        px-4 py-3 font-medium
+                        dark:border-axcio-border-dark
+                    "
+                >
+                    Ouvrir Bureau
+                </a>
+            </div>
+        </noscript>
+    </div>
+
+{% endblock %}
+
+{% block scripts %}
+
+    {{ block.super }}
+
+    <script>
+        (function () {
+            const useChantier = window.matchMedia(
+                "(pointer: coarse) and (max-width: 1024px)"
+            ).matches;
+
+            const target = useChantier
+                ? "{% url 'chantier:home' %}"
+                : "{% url 'home' %}?presentation_resolved=1";
+
+            window.location.replace(target);
+        })();
+    </script>
+
+{% endblock %}

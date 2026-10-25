@@ -1,6 +1,6 @@
 from django.core.exceptions import ValidationError
 from django.test import TestCase
-
+from django.urls import reverse
 from apps.catalogs.models import CatalogType, CatalogValue
 from apps.companies.models import Company
 from apps.communications.models import (
@@ -50,7 +50,9 @@ class PersonalMessagingTests(TestCase):
         message = CommunicationService.send_message(conversation=conversation, author=self.author, body="Bonjour", internal_recipients=[self.recipient])
         distribution = message.recipients.get(user=self.recipient)
         self.client.force_login(self.recipient)
-        response = self.client.post(f"/communications/conversations/{conversation.pk}/read/")
+        response = self.client.post(
+            reverse("communications:mark-read")
+        )
         self.assertEqual(response.status_code, 200)
         distribution.refresh_from_db()
         self.assertEqual(distribution.status, CommunicationMessageRecipient.Status.READ)

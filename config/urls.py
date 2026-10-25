@@ -11,7 +11,10 @@ from django.conf.urls.static import static
 from django.contrib import admin
 from django.urls import include, path
 
-from apps.core.views import HomeView
+from apps.core.views import (
+    HomeView,
+    PresentationModeSwitchView,
+)
 
 
 urlpatterns = [
@@ -109,7 +112,19 @@ urlpatterns = [
         "notifications/",
         include("apps.notifications.urls"),
     ),
+    path(
+        (
+            "presentation/"
+            "<str:mode>/"
+        ),
+        PresentationModeSwitchView.as_view(),
+        name="presentation-mode-switch",
+    ),
 
+    path(
+        "chantier/",
+        include("apps.chantier.urls"),
+    ),
 ]
 
 

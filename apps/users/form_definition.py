@@ -106,6 +106,11 @@ USER_FORM_DEFINITION = FormDefinition(
                     field_name="employment_type",
                 ),
                 FormCollectionColumnDefinition(
+                    name="preferred_presentation_mode",
+                    label="Présentation",
+                    field_name="preferred_presentation_mode",
+                ),
+                FormCollectionColumnDefinition(
                     name="is_active",
                     label="Rattachement actif",
                     field_name="is_active",

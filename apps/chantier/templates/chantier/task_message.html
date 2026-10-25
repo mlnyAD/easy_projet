@@ -1,0 +1,125 @@
+
+
+{% extends "chantier/base.html" %}
+
+{% block title %}
+    Message au chef de projet
+{% endblock %}
+
+{% block content %}
+
+    <div class="mx-auto w-full max-w-xl space-y-5 px-4 py-5">
+
+        <a
+            href="{% url 'chantier:task-list' %}"
+            class="inline-flex min-h-11 items-center gap-2
+                   text-sm font-medium text-axcio-light"
+        >
+            <i
+                data-lucide="arrow-left"
+                class="h-4 w-4"
+                aria-hidden="true"
+            ></i>
+
+            Retour aux tâches
+        </a>
+
+        <div>
+            <p
+                class="text-sm text-axcio-text-muted
+                       dark:text-axcio-text-muted-dark"
+            >
+                {{ current_project.reference }}
+            </p>
+
+            <h1 class="mt-1 text-xl font-semibold">
+                Écrire au chef de projet
+            </h1>
+
+            <p
+                class="mt-2 text-sm text-axcio-text-muted
+                       dark:text-axcio-text-muted-dark"
+            >
+                Tâche : {{ task.name }}
+            </p>
+        </div>
+
+        {% if project_manager %}
+
+            <div
+                class="rounded-lg border border-axcio-border-light
+                       bg-axcio-surface p-4
+                       dark:border-axcio-border-dark
+                       dark:bg-axcio-surface-dark"
+            >
+                <p class="text-sm text-axcio-text-muted
+                          dark:text-axcio-text-muted-dark">
+                    Destinataire
+                </p>
+
+                <p class="mt-1 font-semibold">
+                    {{ project_manager.user }}
+                </p>
+            </div>
+
+            <form method="post" class="space-y-4">
+                {% csrf_token %}
+
+                {% if form.non_field_errors %}
+                    <div
+                        class="rounded-md border border-red-300
+                               bg-red-50 px-3 py-2 text-sm text-red-800"
+                    >
+                        {{ form.non_field_errors }}
+                    </div>
+                {% endif %}
+
+                <div>
+                    <label
+                        for="{{ form.body.id_for_label }}"
+                        class="mb-2 block text-sm font-medium"
+                    >
+                        {{ form.body.label }}
+                    </label>
+
+                    {{ form.body }}
+
+                    {% for error in form.body.errors %}
+                        <p class="mt-1 text-sm text-red-600">
+                            {{ error }}
+                        </p>
+                    {% endfor %}
+                </div>
+
+                <button
+                    type="submit"
+                    class="inline-flex min-h-12 w-full items-center
+                           justify-center gap-2 rounded-md
+                           bg-axcio-light px-4 py-3
+                           text-base font-semibold text-white"
+                >
+                    <i
+                        data-lucide="send"
+                        class="h-5 w-5"
+                        aria-hidden="true"
+                    ></i>
+
+                    Envoyer le message
+                </button>
+            </form>
+
+        {% else %}
+
+            <div
+                class="rounded-lg border border-amber-300
+                       bg-amber-50 p-4 text-sm text-amber-900"
+            >
+                Aucun chef de projet titulaire actif n’est configuré
+                pour ce chantier.
+            </div>
+
+        {% endif %}
+
+    </div>
+
+{% endblock %}

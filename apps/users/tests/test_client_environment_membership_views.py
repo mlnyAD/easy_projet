@@ -124,6 +124,10 @@ class ClientEnvironmentMembershipViewTests(
                     self.environment_b.pk
                 ),
                 "employment_type": "",
+                "preferred_presentation_mode": (
+                    ClientEnvironmentMembership
+                    .PresentationMode.CHANTIER
+                ),
                 "is_active": "on",
                 "is_client_admin": "on",
                 "is_client_admin_responsible": "on",
@@ -152,6 +156,14 @@ class ClientEnvironmentMembershipViewTests(
 
         self.assertTrue(
             membership.is_client_admin_responsible
+        )
+
+        self.assertEqual(
+            membership.preferred_presentation_mode,
+            (
+                ClientEnvironmentMembership
+                .PresentationMode.CHANTIER
+            ),
         )
 
     def test_client_admin_membership_makes_user_visible_and_authorized(
