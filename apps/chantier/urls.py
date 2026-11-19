@@ -2,15 +2,24 @@
 
 from django.urls import path
 
+from .project_views import (
+    ChantierProjectDocumentsView,
+    ChantierProjectMeetingsView,
+    ChantierProjectParticipantsView,
+    ChantierProjectPhotoAlbumView,
+    ChantierProjectPhotoView,
+    ChantierProjectLocationView,
+)
 from .views import (
     ChantierHomeView,
-    ChantierProjectListView,
+    ChantierMessageDetailView,
+    ChantierMessageListView,
+    ChantierProjectDetailView,
     ChantierProjectSelectView,
     ChantierTaskListView,
     ChantierTaskMessageView,
-    ChantierMessageDetailView,
-    ChantierMessageListView,
 )
+from .reporting_views import ChantierActivityReportView
 
 
 app_name = "chantier"
@@ -23,14 +32,49 @@ urlpatterns = [
         name="home",
     ),
     path(
-        "projects/",
-        ChantierProjectListView.as_view(),
-        name="project-list",
+        "activity-report/",
+        ChantierActivityReportView.as_view(),
+        name="activity-report",
     ),
     path(
         "projects/<uuid:project_pk>/select/",
         ChantierProjectSelectView.as_view(),
         name="project-select",
+    ),
+    path(
+        "projects/<uuid:project_pk>/",
+        ChantierProjectDetailView.as_view(),
+        name="project-detail",
+    ),
+    path(
+        "projects/<uuid:project_pk>/photo/",
+        ChantierProjectPhotoView.as_view(),
+        name="project-photo",
+    ),
+    path(
+        "projects/<uuid:project_pk>/location/",
+        ChantierProjectLocationView.as_view(),
+        name="project-location",
+    ),
+    path(
+        "projects/<uuid:project_pk>/participants/",
+        ChantierProjectParticipantsView.as_view(),
+        name="project-participants",
+    ),
+    path(
+        "projects/<uuid:project_pk>/meetings/",
+        ChantierProjectMeetingsView.as_view(),
+        name="project-meetings",
+    ),
+    path(
+        "projects/<uuid:project_pk>/photos/",
+        ChantierProjectPhotoAlbumView.as_view(),
+        name="project-photo-album",
+    ),
+    path(
+        "projects/<uuid:project_pk>/documents/",
+        ChantierProjectDocumentsView.as_view(),
+        name="project-documents",
     ),
     path(
         "tasks/",

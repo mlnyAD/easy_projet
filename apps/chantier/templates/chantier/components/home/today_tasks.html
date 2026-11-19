@@ -1,0 +1,55 @@
+
+
+<section>
+    <div
+        class="
+            mb-3 flex items-end justify-between gap-3
+        "
+    >
+        <div>
+            <h2 class="text-lg font-semibold">
+                Mes tâches aujourd’hui
+            </h2>
+
+            <p
+                class="
+                    mt-1 text-sm text-axcio-text-muted
+                    dark:text-axcio-text-muted-dark
+                "
+            >
+                {{ today|date:"l d F" }}
+            </p>
+        </div>
+
+        {% if current_project %}
+            <a
+                href="{% url 'chantier:task-list' %}"
+                class="
+                    text-sm font-medium text-axcio-light
+                    hover:underline
+                "
+            >
+                Voir le chantier
+            </a>
+        {% endif %}
+    </div>
+
+    <div class="space-y-3">
+        {% for task in today_tasks %}
+            {% include "chantier/components/task_card.html" %}
+        {% empty %}
+            <div
+                class="
+                    rounded-lg border border-axcio-border-light
+                    bg-axcio-surface p-5 text-sm
+                    text-axcio-text-muted
+                    dark:border-axcio-border-dark
+                    dark:bg-axcio-surface-dark
+                    dark:text-axcio-text-muted-dark
+                "
+            >
+                Aucune tâche prévue aujourd’hui.
+            </div>
+        {% endfor %}
+    </div>
+</section>

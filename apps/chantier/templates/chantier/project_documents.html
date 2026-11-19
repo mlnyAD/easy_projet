@@ -1,0 +1,150 @@
+
+
+{% extends "chantier/base.html" %}
+
+{% block title %}
+    Documentation — Chantier
+{% endblock %}
+
+{% block content %}
+
+    <section class="space-y-5">
+
+        <a
+            href="{% url 'chantier:project-detail' project.pk %}"
+            class="inline-flex min-h-11 items-center gap-2
+                   text-sm font-medium text-axcio-light"
+        >
+            <i
+                data-lucide="arrow-left"
+                class="h-4 w-4"
+                aria-hidden="true"
+            ></i>
+            Retour au chantier
+        </a>
+
+        <div>
+            <p
+                class="text-sm text-axcio-text-muted
+                       dark:text-axcio-text-muted-dark"
+            >
+                {{ project.reference }}
+            </p>
+
+            <h1 class="mt-1 text-2xl font-semibold">
+                Documentation
+            </h1>
+        </div>
+
+        <div class="space-y-3">
+            {% for document in documents %}
+
+                {% if document.current_version.technical_type == "OFFICE" %}
+                    <a
+                        href="{% url 'documents:version-edit' document.current_version.pk %}?next={% url 'chantier:project-documents' project.pk %}"
+                        class="flex min-h-20 items-center gap-3 rounded-lg
+                               border border-axcio-border-light
+                               bg-axcio-surface p-4
+                               hover:border-axcio-light
+                               dark:border-axcio-border-dark
+                               dark:bg-axcio-surface-dark"
+                    >
+                {% elif document.current_version.technical_type == "CAD" %}
+                    <a
+                         href="{% url 'documents:version-cad-view' document.current_version.pk %}?next={% url 'chantier:project-documents' project.pk %}"
+                        class="flex min-h-20 items-center gap-3 rounded-lg
+                               border border-axcio-border-light
+                               bg-axcio-surface p-4
+                               hover:border-axcio-light
+                               dark:border-axcio-border-dark
+                               dark:bg-axcio-surface-dark"
+                    >
+                {% else %}
+                    <a
+                        href="{% url 'documents:version-view' document.current_version.pk %}"
+                        target="_blank"
+                        rel="noopener"
+                        class="flex min-h-20 items-center gap-3 rounded-lg
+                               border border-axcio-border-light
+                               bg-axcio-surface p-4
+                               hover:border-axcio-light
+                               dark:border-axcio-border-dark
+                               dark:bg-axcio-surface-dark"
+                    >
+                {% endif %}
+
+                    <span
+                        class="flex h-10 w-10 shrink-0 items-center
+                               justify-center rounded-lg
+                               bg-axcio-light/10 text-axcio-light"
+                    >
+                        <i
+                            data-lucide="
+                                {% if document.current_version.technical_type == 'OFFICE' %}
+                                    pencil
+                                {% elif document.current_version.technical_type == 'CAD' %}
+                                    ruler
+                                {% else %}
+                                    file-text
+                                {% endif %}
+                            "
+                            class="h-5 w-5"
+                            aria-hidden="true"
+                        ></i>
+                    </span>
+
+                    <span class="min-w-0 flex-1">
+                        <span class="block truncate font-semibold">
+                            {{ document.title }}
+                        </span>
+
+                        <span
+                            class="mt-1 block truncate text-sm
+                                   text-axcio-text-muted
+                                   dark:text-axcio-text-muted-dark"
+                        >
+                            {{ document.folder_full_path }}
+
+                            {% if document.document_type %}
+                                — {{ document.document_type.label }}
+                            {% endif %}
+                        </span>
+
+                        <span
+                            class="mt-1 block text-xs text-axcio-light"
+                        >
+                            {% if document.current_version.technical_type == "OFFICE" %}
+                                Modifier le document
+                            {% elif document.current_version.technical_type == "CAD" %}
+                                Consulter le plan
+                            {% else %}
+                                Consulter le document
+                            {% endif %}
+                        </span>
+                    </span>
+
+                    <i
+                        data-lucide="chevron-right"
+                        class="h-5 w-5 shrink-0 text-axcio-text-muted
+                               dark:text-axcio-text-muted-dark"
+                        aria-hidden="true"
+                    ></i>
+                </a>
+
+            {% empty %}
+                <div
+                    class="rounded-lg border border-axcio-border-light
+                           bg-axcio-surface p-5 text-sm
+                           text-axcio-text-muted
+                           dark:border-axcio-border-dark
+                           dark:bg-axcio-surface-dark
+                           dark:text-axcio-text-muted-dark"
+                >
+                    Aucun document n’est disponible pour ce chantier.
+                </div>
+            {% endfor %}
+        </div>
+
+    </section>
+
+{% endblock %}

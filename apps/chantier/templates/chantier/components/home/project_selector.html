@@ -1,0 +1,94 @@
+
+
+<section id="mes-projets">
+
+    <div class="mb-3">
+        <h2 class="text-lg font-semibold">
+            Mes projets
+        </h2>
+
+        <p
+            class="
+                mt-1 text-sm text-axcio-text-muted
+                dark:text-axcio-text-muted-dark
+            "
+        >
+            {{ project_count }}
+            chantier{{ project_count|pluralize }}
+            accessible{{ project_count|pluralize }}
+        </p>
+    </div>
+
+    <div class="space-y-3">
+
+        {% for project in projects %}
+
+            <form
+                method="post"
+                action="{% url 'chantier:project-select' project.pk %}"
+            >
+                {% csrf_token %}
+
+                <button
+                    type="submit"
+                    class="
+                        block w-full rounded-lg border p-4 text-left
+                        {% if current_project and current_project.pk == project.pk %}
+                            border-axcio-light bg-axcio-light/5
+                        {% else %}
+                            border-axcio-border-light bg-axcio-surface
+                            hover:border-axcio-light
+                            dark:border-axcio-border-dark
+                            dark:bg-axcio-surface-dark
+                        {% endif %}
+                    "
+                >
+                    <span class="block font-semibold">
+                        {{ project.name }}
+                    </span>
+
+                    <span
+                        class="
+                            mt-1 block text-sm text-axcio-text-muted
+                            dark:text-axcio-text-muted-dark
+                        "
+                    >
+                        {{ project.reference }}
+
+                        {% if project.city %}
+                            — {{ project.city }}
+                        {% endif %}
+                    </span>
+
+                    {% if current_project and current_project.pk == project.pk %}
+                        <span
+                            class="
+                                mt-3 inline-block text-sm font-medium
+                                text-axcio-light
+                            "
+                        >
+                            Chantier actuel
+                        </span>
+                    {% endif %}
+                </button>
+            </form>
+
+        {% empty %}
+
+            <div
+                class="
+                    rounded-lg border border-axcio-border-light
+                    bg-axcio-surface p-5 text-sm
+                    text-axcio-text-muted
+                    dark:border-axcio-border-dark
+                    dark:bg-axcio-surface-dark
+                    dark:text-axcio-text-muted-dark
+                "
+            >
+                Aucun chantier ne vous est actuellement affecté.
+            </div>
+
+        {% endfor %}
+
+    </div>
+</section>

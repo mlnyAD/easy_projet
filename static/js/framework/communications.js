@@ -36,6 +36,9 @@
     const composerContent = panel.querySelector(
         "[data-communication-composer-content]"
     );
+    const composerCancel = panel.querySelector(
+        "[data-communication-composer-cancel]"
+    );
     const composerIcon = panel.querySelector(
         "[data-communication-composer-toggle-icon]"
     );
@@ -180,6 +183,11 @@
             return;
         }
 
+        panel.classList.toggle(
+            "ep-communication-panel-composing",
+            isOpen
+        );
+
         composerContent.hidden = !isOpen;
 
         composerToggle.setAttribute(
@@ -217,6 +225,17 @@
 
         errorBox.textContent = "";
         errorBox.hidden = true;
+    }
+
+    function resetComposer() {
+        if (form) {
+            form.reset();
+        }
+
+        clearError();
+        renderSelectedFiles();
+        updateRecipientPurposes();
+        setComposerOpen(false);
     }
 
     function updateRecipientPurposes() {
@@ -379,14 +398,16 @@
         composerToggle.addEventListener(
             "click",
             function () {
-                const isOpen = (
-                    composerToggle.getAttribute(
-                        "aria-expanded"
-                    )
-                    === "true"
-                );
-
-                setComposerOpen(!isOpen);
+                setComposerOpen(true);
+            }
+        );
+    }
+        
+    if (composerCancel) {
+        composerCancel.addEventListener(
+            "click",
+            function () {
+                resetComposer();
             }
         );
     }
@@ -460,14 +481,8 @@
                         data.message.html
                     );
 
-                    form.reset();
-                    renderSelectedFiles();
-                    updateRecipientPurposes();
-                    setComposerOpen(false);
+                    resetComposer();
 
-                    if (subject) {
-                        subject.value = "";
-                    }
                 } catch {
                     showError(
                         "Le message n'a pas pu être envoyé."

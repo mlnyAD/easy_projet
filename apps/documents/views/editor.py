@@ -16,7 +16,9 @@ from django.shortcuts import (
 )
 from django.urls import reverse
 from django.views import View
-
+from django.utils.http import (
+    url_has_allowed_host_and_scheme,
+)
 from apps.documents.integrations import (
     DocumentCapability,
     DocumentIntegrationResolver,
@@ -152,18 +154,15 @@ class DocumentEditorView(
                 "n'est configuré pour ce document."
             ) from exc
 
-        return_path = reverse(
-            "documents:folder",
-            kwargs={
-                "project_id": document.project_id,
-                "folder_id": document.folder_id,
-            },
+        return_path = self.get_return_path(
+            request,
+            document=document,
         )
 
         return_url = request.build_absolute_uri(
             return_path
         )
-
+        
         editor = integration.open(
             version=version,
             capability=capability,
@@ -196,8 +195,47 @@ class DocumentEditorView(
                 "edit_lock_heartbeat_url": (
                     heartbeat_url
                 ),
+                "editor_return_url": return_path,
             },
         )
+    
+    def get_return_path(
+        self,
+        request,
+        *,
+        document,
+    ) -> str:
+        """
+        Retourne une destination sûre après fermeture de l'éditeur.
+
+        Sans paramètre next, conserve le retour historique vers
+        le dossier documentaire Bureau.
+        """
+
+        default_path = reverse(
+            "documents:folder",
+            kwargs={
+                "project_id": document.project_id,
+                "folder_id": document.folder_id,
+            },
+        )
+
+        next_path = request.GET.get(
+            "next",
+            "",
+        ).strip()
+
+        if (
+            next_path
+            and url_has_allowed_host_and_scheme(
+                next_path,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            )
+        ):
+            return next_path
+
+        return default_path
 
 
 class DocumentEditLockRefreshView(

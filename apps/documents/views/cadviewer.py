@@ -10,6 +10,10 @@ from django.shortcuts import (
     get_object_or_404,
     render,
 )
+from django.urls import reverse
+from django.utils.http import (
+    url_has_allowed_host_and_scheme,
+)
 from django.views import View
 
 from apps.documents.integrations import (
@@ -36,6 +40,43 @@ class DocumentCadViewerView(
         "documents/document_cadviewer.html"
     )
 
+    def get_return_path(
+        self,
+        request,
+        *,
+        document,
+    ) -> str:
+        default_path = reverse(
+            "documents:folder",
+            kwargs={
+                "project_id": document.project_id,
+                "folder_id": document.folder_id,
+            },
+        )
+
+        next_path = request.GET.get(
+            "next",
+            "",
+        ).strip()
+
+        if (
+            next_path.startswith("/")
+            and not next_path.startswith("//")
+        ):
+            return next_path
+
+        if (
+            next_path
+            and url_has_allowed_host_and_scheme(
+                next_path,
+                allowed_hosts={request.get_host()},
+                require_https=request.is_secure(),
+            )
+        ):
+            return next_path
+
+        return default_path
+    
     def get(
         self,
         request,
@@ -67,26 +108,20 @@ class DocumentCadViewerView(
 
         document = version.document
 
-        company = (
-            document.project.company
-        )
+        company = document.project.company
 
-        resolver = (
-            DocumentIntegrationResolver()
-        )
+        resolver = DocumentIntegrationResolver()
 
         try:
             integration = (
                 resolver.resolve_for_company(
                     version=version,
                     capability=(
-                        DocumentCapability
-                        .CAD_VIEW
+                        DocumentCapability.CAD_VIEW
                     ),
                     company=company,
                 )
             )
-
         except LookupError as exc:
             raise Http404(
                 "Aucun visualiseur CAO compatible "
@@ -95,10 +130,7 @@ class DocumentCadViewerView(
 
         viewer = integration.open(
             version=version,
-            capability=(
-                DocumentCapability
-                .CAD_VIEW
-            ),
+            capability=DocumentCapability.CAD_VIEW,
             user=request.user,
         )
 
@@ -106,14 +138,14 @@ class DocumentCadViewerView(
             request,
             self.template_name,
             {
-                "document": (
-                    document
-                ),
-                "version": (
-                    version
-                ),
-                "viewer": (
-                    viewer
+                "document": document,
+                "version": version,
+                "viewer": viewer,
+                "viewer_return_url": (
+                    self.get_return_path(
+                        request,
+                        document=document,
+                    )
                 ),
             },
         )

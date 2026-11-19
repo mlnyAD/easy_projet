@@ -65,14 +65,15 @@
 
 <body
     class="
-        min-h-screen bg-axcio-page text-axcio-text
+        flex h-dvh flex-col overflow-hidden
+        bg-axcio-page text-axcio-text
         dark:bg-axcio-page-dark dark:text-axcio-text-dark
     "
 >
 
     <header
         class="
-            sticky top-0 z-20 border-b border-axcio-border-light
+            z-20 shrink-0 border-b border-axcio-border-light
             bg-axcio-surface px-4 py-3
             dark:border-axcio-border-dark
             dark:bg-axcio-surface-dark
@@ -117,46 +118,84 @@
                 </span>
             </a>
 
-                        {% if current_project %}
+            <div class="flex items-center gap-1">
 
-                <a
-                    href="{% url 'chantier:message-list' %}"
-                    class="
-                        relative inline-flex h-10 w-10 items-center
-                        justify-center rounded-md
-                        text-axcio-light hover:bg-axcio-light/10
-                    "
-                    aria-label="Mes messages"
+                {% if current_project %}
+
+                    <a
+                        href="{% url 'chantier:message-list' %}"
+                        class="
+                            relative inline-flex h-10 w-10 items-center
+                            justify-center rounded-md
+                            text-axcio-light hover:bg-axcio-light/10
+                        "
+                        aria-label="Mes messages"
+                        title="Mes messages"
+                    >
+                        <i
+                            data-lucide="messages-square"
+                            class="h-5 w-5"
+                            aria-hidden="true"
+                        ></i>
+
+                        {% if unread_message_count %}
+
+                            <span
+                                class="
+                                    absolute -right-1 -top-1 flex h-5 min-w-5
+                                    items-center justify-center rounded-full
+                                    bg-red-600 px-1 text-xs font-semibold text-white
+                                "
+                            >
+                                {{ unread_message_count }}
+                            </span>
+
+                        {% endif %}
+                    </a>
+
+                {% endif %}
+
+                <form
+                    method="post"
+                    action="{% url 'users:logout' %}"
                 >
-                    <i
-                        data-lucide="messages-square"
-                        class="h-5 w-5"
-                        aria-hidden="true"
-                    ></i>
+                    {% csrf_token %}
 
-                    {% if unread_message_count %}
+                    <button
+                        type="submit"
+                        class="
+                            inline-flex h-10 w-10 items-center justify-center
+                            rounded-md text-axcio-text-muted
+                            hover:bg-axcio-surface-alt hover:text-axcio-light
+                            dark:text-axcio-text-muted-dark
+                            dark:hover:bg-axcio-surface-alt-dark
+                        "
+                        aria-label="Se déconnecter"
+                        title="Se déconnecter"
+                    >
+                        <i
+                            data-lucide="log-out"
+                            class="h-5 w-5"
+                            aria-hidden="true"
+                        ></i>
+                    </button>
+                </form>
 
-                        <span
-                            class="
-                                absolute -right-1 -top-1 flex h-5 min-w-5
-                                items-center justify-center rounded-full
-                                bg-red-600 px-1 text-xs font-semibold text-white
-                            "
-                        >
-                            {{ unread_message_count }}
-                        </span>
-
-                    {% endif %}
-                </a>
-
-            {% endif %}
+            </div>
             
         </div>
     </header>
 
-    <main class="mx-auto max-w-3xl p-4">
-        {% block content %}
-        {% endblock %}
+    <main
+        class="
+            min-h-0 flex-1 overflow-y-auto
+            px-4 py-4 pb-8
+        "
+    >
+        <div class="mx-auto max-w-3xl">
+            {% block content %}
+            {% endblock %}
+        </div>
     </main>
 
     <script

@@ -1,0 +1,99 @@
+
+
+<section class="grid grid-cols-2 gap-3">
+    <a
+        href="{% url 'chantier:project-photo' project.pk %}"
+        class="flex min-h-32 flex-col justify-between rounded-lg
+               border border-axcio-border-light bg-axcio-surface p-4
+               hover:border-axcio-light
+               dark:border-axcio-border-dark
+               dark:bg-axcio-surface-dark"
+    >
+        <i
+            data-lucide="image"
+            class="h-7 w-7 text-axcio-light"
+            aria-hidden="true"
+        ></i>
+        <span class="font-semibold">Photo du chantier</span>
+    </a>
+
+    <a
+        href="{% url 'chantier:project-location' project.pk %}"
+        class="flex min-h-32 flex-col justify-between rounded-lg
+               border border-axcio-border-light bg-axcio-surface p-4
+               hover:border-axcio-light
+               dark:border-axcio-border-dark
+               dark:bg-axcio-surface-dark"
+    >
+        <i
+            data-lucide="map-pin"
+            class="h-7 w-7 text-axcio-light"
+            aria-hidden="true"
+        ></i>
+        <span class="font-semibold">Localisation</span>
+    </a>
+
+    <a
+        href="{% url 'chantier:project-participants' project.pk %}"
+        class="flex min-h-32 flex-col justify-between rounded-lg
+               border border-axcio-border-light bg-axcio-surface p-4
+               hover:border-axcio-light
+               dark:border-axcio-border-dark
+               dark:bg-axcio-surface-dark"
+    >
+        <i
+            data-lucide="users"
+            class="h-7 w-7 text-axcio-light"
+            aria-hidden="true"
+        ></i>
+        <span class="font-semibold">Participants</span>
+    </a>
+
+    <a
+        href="{% url 'chantier:project-meetings' project.pk %}"
+        class="flex min-h-32 flex-col justify-between rounded-lg
+               border border-axcio-border-light bg-axcio-surface p-4
+               hover:border-axcio-light
+               dark:border-axcio-border-dark
+               dark:bg-axcio-surface-dark"
+    >
+        <i
+            data-lucide="calendar-days"
+            class="h-7 w-7 text-axcio-light"
+            aria-hidden="true"
+        ></i>
+        <span class="font-semibold">Réunions</span>
+    </a>
+
+    <a
+        href="{% url 'chantier:project-photo-album' project.pk %}"
+        class="flex min-h-32 flex-col justify-between rounded-lg
+               border border-axcio-border-light bg-axcio-surface p-4
+               hover:border-axcio-light
+               dark:border-axcio-border-dark
+               dark:bg-axcio-surface-dark"
+    >
+        <i
+            data-lucide="images"
+            class="h-7 w-7 text-axcio-light"
+            aria-hidden="true"
+        ></i>
+        <span class="font-semibold">Album photo</span>
+    </a>
+
+    <a
+        href="{% url 'chantier:project-documents' project.pk %}"
+        class="flex min-h-32 flex-col justify-between rounded-lg
+               border border-axcio-border-light bg-axcio-surface p-4
+               hover:border-axcio-light
+               dark:border-axcio-border-dark
+               dark:bg-axcio-surface-dark"
+    >
+        <i
+            data-lucide="folder-open"
+            class="h-7 w-7 text-axcio-light"
+            aria-hidden="true"
+        ></i>
+        <span class="font-semibold">Documentation</span>
+    </a>
+</section>

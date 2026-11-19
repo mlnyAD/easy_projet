@@ -107,7 +107,23 @@
             hidden
             data-communication-composer-content
         >
+
+            <div class="ep-communication-composer-heading">
+                <h3 class="ep-communication-composer-title">
+                    Nouveau message
+                </h3>
+
+                <button
+                    type="button"
+                    class="ep-communication-composer-cancel"
+                    data-communication-composer-cancel
+                >
+                    Annuler
+                </button>
+            </div>
+
             <form
+                class="ep-communication-composer-form"
                 method="post"
                 enctype="multipart/form-data"
                 action="{% url 'communications:message-create' %}"
@@ -260,19 +276,26 @@
                 ></div>
 
                 <div class="ep-communication-composer-actions">
-                    <button
-                        type="button"
-                        class="ep-communication-composer-button"
-                        title="Joindre des fichiers"
-                        aria-label="Joindre des fichiers"
-                        data-communication-file-button
+
+                    <div
+                        class="
+                            ep-communication-composer-secondary-actions
+                        "
                     >
-                        <i
-                            data-lucide="paperclip"
-                            class="ep-communication-panel-icon"
-                            aria-hidden="true"
-                        ></i>
-                    </button>
+                        <button
+                            type="button"
+                            class="ep-communication-composer-button"
+                            title="Joindre des fichiers"
+                            aria-label="Joindre des fichiers"
+                            data-communication-file-button
+                        >
+                            <i
+                                data-lucide="paperclip"
+                                class="ep-communication-panel-icon"
+                                aria-hidden="true"
+                            ></i>
+                        </button>
+                    </div>
 
                     <button
                         type="submit"
@@ -289,6 +312,7 @@
                             Envoyer
                         </span>
                     </button>
+
                 </div>
             </form>
         </div>

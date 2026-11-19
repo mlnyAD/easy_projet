@@ -1,0 +1,253 @@
+
+
+{% extends "chantier/base.html" %}
+
+{% block title %}
+    {{ project.name }} — Chantier
+{% endblock %}
+
+{% block content %}
+
+    <section class="space-y-6">
+
+        <div>
+
+            <div>
+                <a
+                    href="{% url 'chantier:home' %}"
+                    class="
+                        inline-flex min-h-10 items-center gap-2
+                        text-sm font-medium text-axcio-light
+                    "
+                >
+                    <i
+                        data-lucide="arrow-left"
+                        class="h-4 w-4"
+                        aria-hidden="true"
+                    ></i>
+
+                    Accueil
+                </a>
+
+                <p
+                    class="
+                        mt-4 text-sm text-axcio-text-muted
+                        dark:text-axcio-text-muted-dark
+                    "
+                >
+                    {{ project.reference }}
+                </p>
+
+                <h1 class="mt-1 text-2xl font-semibold">
+                    {{ project.name }}
+                </h1>
+
+                <p
+                    class="
+                        mt-2 text-sm text-axcio-text-muted
+                        dark:text-axcio-text-muted-dark
+                    "
+                >
+                    {{ project.status.label }}
+                </p>
+            </div>
+
+        </div>
+
+        <section
+            class="
+                rounded-lg border border-axcio-border-light
+                bg-axcio-surface p-4
+                dark:border-axcio-border-dark
+                dark:bg-axcio-surface-dark
+            "
+        >
+            <h2 class="font-semibold">
+                Informations chantier
+            </h2>
+
+            <dl class="mt-4 space-y-4 text-sm">
+
+                {% if project.owner_company %}
+                    <div>
+                        <dt
+                            class="
+                                text-axcio-text-muted
+                                dark:text-axcio-text-muted-dark
+                            "
+                        >
+                            Client
+                        </dt>
+
+                        <dd class="mt-1 font-medium">
+                            {{ project.owner_company.name }}
+                        </dd>
+                    </div>
+                {% endif %}
+
+                {% if project.address_1 or project.city %}
+                    <div>
+                        <dt
+                            class="
+                                text-axcio-text-muted
+                                dark:text-axcio-text-muted-dark
+                            "
+                        >
+                            Adresse
+                        </dt>
+
+                        <dd class="mt-1">
+                            {% if project.address_1 %}
+                                {{ project.address_1 }}<br>
+                            {% endif %}
+
+                            {% if project.address_2 %}
+                                {{ project.address_2 }}<br>
+                            {% endif %}
+
+                            {% if project.postal_code %}
+                                {{ project.postal_code }}
+                            {% endif %}
+
+                            {{ project.city }}
+                        </dd>
+                    </div>
+                {% endif %}
+
+                <div>
+                    <dt
+                        class="
+                            text-axcio-text-muted
+                            dark:text-axcio-text-muted-dark
+                        "
+                    >
+                        Réalisation
+                    </dt>
+
+                    <dd class="mt-1">
+                        {% if project.start_date %}
+                            Du {{ project.start_date|date:"d/m/Y" }}
+                        {% else %}
+                            Début non renseigné
+                        {% endif %}
+
+                        {% if project.end_date %}
+                            au {{ project.end_date|date:"d/m/Y" }}
+                        {% endif %}
+                    </dd>
+                </div>
+
+                {% if project.receipt_date %}
+                    <div>
+                        <dt
+                            class="
+                                text-axcio-text-muted
+                                dark:text-axcio-text-muted-dark
+                            "
+                        >
+                            Réception
+                        </dt>
+
+                        <dd class="mt-1">
+                            {{ project.receipt_date|date:"d/m/Y" }}
+                        </dd>
+                    </div>
+                {% endif %}
+
+                {% if project.delivery_date %}
+                    <div>
+                        <dt
+                            class="
+                                text-axcio-text-muted
+                                dark:text-axcio-text-muted-dark
+                            "
+                        >
+                            Livraison
+                        </dt>
+
+                        <dd class="mt-1">
+                            {{ project.delivery_date|date:"d/m/Y" }}
+                        </dd>
+                    </div>
+                {% endif %}
+
+            </dl>
+        </section>
+
+        <section
+            class="
+                rounded-lg border border-axcio-border-light
+                bg-axcio-surface p-4
+                dark:border-axcio-border-dark
+                dark:bg-axcio-surface-dark
+            "
+        >
+            <h2 class="font-semibold">
+                Équipe chantier
+            </h2>
+
+            <div class="mt-4 space-y-3">
+                {% for membership in participants %}
+                    <div
+                        class="
+                            flex items-center justify-between gap-3
+                            text-sm
+                        "
+                    >
+                        <span>
+                            {{ membership.user.first_name }}
+                            {{ membership.user.last_name|upper }}
+                        </span>
+
+                        <span
+                            class="
+                                text-axcio-text-muted
+                                dark:text-axcio-text-muted-dark
+                            "
+                        >
+                            {{ membership.role.label }}
+                        </span>
+                    </div>
+                {% empty %}
+                    <p
+                        class="
+                            text-sm text-axcio-text-muted
+                            dark:text-axcio-text-muted-dark
+                        "
+                    >
+                        Aucun participant actif.
+                    </p>
+                {% endfor %}
+            </div>
+        </section>
+
+        <section>
+
+            <a
+                href="{% url 'chantier:task-list' %}"
+                class="
+                    flex min-h-28 w-full flex-col justify-between rounded-lg
+                    border border-axcio-border-light bg-axcio-surface
+                    p-4 hover:border-axcio-light
+                    dark:border-axcio-border-dark
+                    dark:bg-axcio-surface-dark
+                "
+            >
+                <i
+                    data-lucide="list-checks"
+                    class="h-7 w-7 text-axcio-light"
+                    aria-hidden="true"
+                ></i>
+
+                <span class="font-semibold">
+                    Mes tâches
+                </span>
+            </a>
+
+        </section>
+
+    </section>
+
+    {% include "chantier/components/project/navigation.html" %}
+
+{% endblock %}

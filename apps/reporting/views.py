@@ -537,7 +537,9 @@ class ActivityReportView(
             )
 
         if action == "submit":
-            return redirect("home")
+            return redirect(
+                self.get_submit_success_url()
+            )
 
         return redirect(
             self.get_report_url(
@@ -545,6 +547,16 @@ class ActivityReportView(
             )
         )
 
+    def get_submit_success_url(self) -> str:
+        """
+        Destination après transmission du rapport.
+
+        La vue Bureau conserve son comportement historique.
+        Les interfaces spécialisées peuvent le redéfinir.
+        """
+
+        return "home"
+    
     # ------------------------------------------------------------------
     # Statut
     # ------------------------------------------------------------------

@@ -12,8 +12,10 @@
 
         <a
             href="{% url 'chantier:task-list' %}"
-            class="inline-flex min-h-11 items-center gap-2
-                   text-sm font-medium text-axcio-light"
+            class="
+                inline-flex min-h-11 items-center gap-2
+                text-sm font-medium text-axcio-light
+            "
         >
             <i
                 data-lucide="arrow-left"
@@ -25,9 +27,12 @@
         </a>
 
         <div>
+
             <p
-                class="text-sm text-axcio-text-muted
-                       dark:text-axcio-text-muted-dark"
+                class="
+                    text-sm text-axcio-text-muted
+                    dark:text-axcio-text-muted-dark
+                "
             >
                 {{ current_project.reference }}
             </p>
@@ -37,23 +42,32 @@
             </h1>
 
             <p
-                class="mt-2 text-sm text-axcio-text-muted
-                       dark:text-axcio-text-muted-dark"
+                class="
+                    mt-2 text-sm text-axcio-text-muted
+                    dark:text-axcio-text-muted-dark
+                "
             >
                 Tâche : {{ task.name }}
             </p>
+
         </div>
 
         {% if project_manager %}
 
             <div
-                class="rounded-lg border border-axcio-border-light
-                       bg-axcio-surface p-4
-                       dark:border-axcio-border-dark
-                       dark:bg-axcio-surface-dark"
+                class="
+                    rounded-lg border border-axcio-border-light
+                    bg-axcio-surface p-4
+                    dark:border-axcio-border-dark
+                    dark:bg-axcio-surface-dark
+                "
             >
-                <p class="text-sm text-axcio-text-muted
-                          dark:text-axcio-text-muted-dark">
+                <p
+                    class="
+                        text-sm text-axcio-text-muted
+                        dark:text-axcio-text-muted-dark
+                    "
+                >
                     Destinataire
                 </p>
 
@@ -62,41 +76,63 @@
                 </p>
             </div>
 
-            <form method="post" class="space-y-4">
+            <form
+                method="post"
+                class="space-y-4"
+            >
                 {% csrf_token %}
 
                 {% if form.non_field_errors %}
+
                     <div
-                        class="rounded-md border border-red-300
-                               bg-red-50 px-3 py-2 text-sm text-red-800"
+                        class="
+                            rounded-md border border-red-300
+                            bg-red-50 px-3 py-2 text-sm text-red-800
+                        "
                     >
                         {{ form.non_field_errors }}
                     </div>
+
                 {% endif %}
 
                 <div>
+
                     <label
                         for="{{ form.body.id_for_label }}"
-                        class="mb-2 block text-sm font-medium"
+                        class="mb-2 block text-sm font-semibold"
                     >
                         {{ form.body.label }}
                     </label>
 
                     {{ form.body }}
 
+                    <p
+                        class="
+                            mt-2 text-sm text-axcio-text-muted
+                            dark:text-axcio-text-muted-dark
+                        "
+                    >
+                        Décrivez simplement ce que vous constatez.
+                    </p>
+
                     {% for error in form.body.errors %}
+
                         <p class="mt-1 text-sm text-red-600">
                             {{ error }}
                         </p>
+
                     {% endfor %}
+
                 </div>
 
                 <button
                     type="submit"
-                    class="inline-flex min-h-12 w-full items-center
-                           justify-center gap-2 rounded-md
-                           bg-axcio-light px-4 py-3
-                           text-base font-semibold text-white"
+                    class="
+                        inline-flex min-h-12 w-full items-center
+                        justify-center gap-2 rounded-md
+                        bg-axcio-light px-4 py-3
+                        text-base font-semibold text-white
+                    "
                 >
                     <i
                         data-lucide="send"
@@ -106,13 +142,16 @@
 
                     Envoyer le message
                 </button>
+
             </form>
 
         {% else %}
 
             <div
-                class="rounded-lg border border-amber-300
-                       bg-amber-50 p-4 text-sm text-amber-900"
+                class="
+                    rounded-lg border border-amber-300
+                    bg-amber-50 p-4 text-sm text-amber-900
+                "
             >
                 Aucun chef de projet titulaire actif n’est configuré
                 pour ce chantier.

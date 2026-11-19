@@ -2,6 +2,10 @@
 
 from __future__ import annotations
 
+from datetime import date
+
+from django.db.models import Prefetch
+
 from apps.projects.services.access import (
     ProjectAccessService,
 )
@@ -10,10 +14,11 @@ from apps.tasks.models import Task, TaskAssignment
 
 class ChantierProjectContextService:
     """
-    Gère le chantier courant de la session Chantier.
+    Gère les projets et les tâches présentés dans Chantier.
 
-    Un projet sélectionné est toujours vérifié dans le périmètre
-    réellement accessible à l'utilisateur connecté.
+    Le projet courant est un contexte de navigation enregistré en
+    session. L'accueil, lui, reste personnel : il peut présenter des
+    tâches et projets provenant de plusieurs chantiers accessibles.
     """
 
     SESSION_KEY = "chantier_current_project_id"
@@ -82,16 +87,29 @@ class ChantierProjectContextService:
             project.pk,
         )
 
-    @staticmethod
+    @classmethod
     def get_assigned_active_tasks(
+        cls,
         *,
         user,
-        project,
+        project=None,
     ):
-        return (
+        """
+        Retourne les tâches actives affectées à l'utilisateur.
+
+        Si ``project`` est renseigné, le résultat est limité à ce
+        chantier. Sinon, les tâches de tous les projets accessibles
+        sont retournées : usage de l'accueil personnel Chantier.
+        """
+
+        accessible_projects = cls.get_accessible_projects(
+            user=user,
+        )
+
+        queryset = (
             Task.objects
             .filter(
-                work_package__project=project,
+                work_package__project__in=accessible_projects,
                 work_package__is_active=True,
                 is_active=True,
                 assignments__user=user,
@@ -99,30 +117,109 @@ class ChantierProjectContextService:
             )
             .select_related(
                 "work_package",
+                "work_package__project",
                 "status",
             )
+            .prefetch_related(
+                Prefetch(
+                    "assignments",
+                    queryset=(
+                        TaskAssignment.objects
+                        .filter(
+                            is_active=True,
+                            user__is_active=True,
+                        )
+                        .select_related(
+                            "user",
+                            "role",
+                        )
+                        .order_by(
+                            "user__last_name",
+                            "user__first_name",
+                        )
+                    ),
+                    to_attr="active_assignments",
+                )
+            )
+        )
+
+        if project is not None:
+            queryset = queryset.filter(
+                work_package__project=project,
+            )
+
+        return (
+            queryset
             .order_by(
+                "start_date",
                 "end_date",
                 "name",
             )
             .distinct()
         )
 
-    @staticmethod
+    @classmethod
+    def get_assigned_tasks_for_period(
+        cls,
+        *,
+        user,
+        period_start: date,
+        period_end: date,
+        project=None,
+    ):
+        """
+        Retourne les tâches dont la période réelle recouvre la période
+        demandée.
+
+        Les tâches sans dates réelles ne figurent pas dans les sections
+        « aujourd'hui » et « semaine ». Elles restent visibles dans la
+        liste détaillée du chantier.
+        """
+
+        return cls.get_assigned_active_tasks(
+            user=user,
+            project=project,
+        ).filter(
+            start_date__lte=period_end,
+            end_date__gte=period_start,
+        )
+
+    @classmethod
+    def get_assigned_tasks_for_day(
+        cls,
+        *,
+        user,
+        selected_date: date,
+        project=None,
+    ):
+        return cls.get_assigned_tasks_for_period(
+            user=user,
+            project=project,
+            period_start=selected_date,
+            period_end=selected_date,
+        )
+
+    @classmethod
     def get_assigned_project_ids(
+        cls,
         *,
         user,
     ):
+        """
+        Identifiants des projets pour lesquels l'utilisateur possède au
+        moins une affectation active.
+
+        Cette méthode reste disponible pour les futurs écrans qui
+        devront distinguer les projets accessibles des projets où
+        l'utilisateur intervient directement.
+        """
+
         return (
-            TaskAssignment.objects
-            .filter(
+            cls.get_assigned_active_tasks(
                 user=user,
-                is_active=True,
-                task__is_active=True,
-                task__work_package__is_active=True,
             )
             .values_list(
-                "task__work_package__project_id",
+                "work_package__project_id",
                 flat=True,
             )
             .distinct()

@@ -1,0 +1,92 @@
+
+
+{% extends "chantier/base.html" %}
+
+{% block title %}
+    Participants — Chantier
+{% endblock %}
+
+{% block content %}
+
+    <section class="space-y-5">
+
+        <a
+            href="{% url 'chantier:project-detail' project.pk %}"
+            class="
+                inline-flex min-h-10 items-center gap-2
+                text-sm font-medium text-axcio-light
+            "
+        >
+            <i
+                data-lucide="arrow-left"
+                class="h-4 w-4"
+                aria-hidden="true"
+            ></i>
+
+            Retour au projet
+        </a>
+
+        <div>
+            <p
+                class="
+                    text-sm text-axcio-text-muted
+                    dark:text-axcio-text-muted-dark
+                "
+            >
+                {{ project.reference }}
+            </p>
+
+            <h1 class="mt-1 text-2xl font-semibold">
+                Participants
+            </h1>
+        </div>
+
+        <div class="space-y-3">
+
+            {% for membership in participants %}
+
+                <section
+                    class="
+                        rounded-lg border border-axcio-border-light
+                        bg-axcio-surface p-4
+                        dark:border-axcio-border-dark
+                        dark:bg-axcio-surface-dark
+                    "
+                >
+                    <p class="font-semibold">
+                        {{ membership.user.first_name }}
+                        {{ membership.user.last_name|upper }}
+                    </p>
+
+                    <p
+                        class="
+                            mt-1 text-sm text-axcio-text-muted
+                            dark:text-axcio-text-muted-dark
+                        "
+                    >
+                        {{ membership.role.label }}
+                    </p>
+                </section>
+
+            {% empty %}
+
+                <section
+                    class="
+                        rounded-lg border border-dashed
+                        border-axcio-border-light bg-axcio-surface p-6
+                        text-center text-sm text-axcio-text-muted
+                        dark:border-axcio-border-dark
+                        dark:bg-axcio-surface-dark
+                        dark:text-axcio-text-muted-dark
+                    "
+                >
+                    Aucun participant actif.
+                </section>
+
+            {% endfor %}
+
+        </div>
+
+    </section>
+
+{% endblock %}

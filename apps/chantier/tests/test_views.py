@@ -1,8 +1,9 @@
 
 
+from datetime import timedelta
 from django.test import TestCase, override_settings
 from django.urls import reverse
-
+from django.utils import timezone
 from apps.catalogs.models import CatalogType, CatalogValue
 from apps.companies.models import Company
 from apps.core.models import ClientEnvironment
@@ -26,7 +27,14 @@ from apps.communications.services import (
 )
 class ChantierViewTests(TestCase):
     @classmethod
-    def setUpTestData(cls):
+    def setUpTestData(cls):         
+        cls.today = timezone.localdate()
+
+        cls.week_start = (
+            cls.today
+            - timedelta(days=cls.today.weekday())
+        )
+
         cls.company = Company.objects.create(
             name="Société Chantier test",
         )
@@ -165,6 +173,8 @@ class ChantierViewTests(TestCase):
             status=cls.task_status,
             name="Poser les alimentations",
             progress_percent=25,
+            start_date=cls.today,
+            end_date=cls.today,
         )
 
         cls.other_task = Task.objects.create(
@@ -177,6 +187,14 @@ class ChantierViewTests(TestCase):
             work_package=cls.work_package_b,
             status=cls.task_status,
             name="Préparer les supports",
+            start_date=(
+                cls.week_start
+                + timedelta(days=2)
+            ),
+            end_date=(
+                cls.week_start
+                + timedelta(days=2)
+            ),
         )
 
         TaskAssignment.objects.create(
@@ -226,24 +244,11 @@ class ChantierViewTests(TestCase):
             self.user,
         )
 
-    def test_home_redirects_to_project_choice_when_multiple_projects(
+    def test_home_displays_personal_tasks_without_project_selection(
         self,
     ):
         response = self.client.get(
             reverse("chantier:home"),
-        )
-
-        self.assertRedirects(
-            response,
-            reverse("chantier:project-list"),
-            fetch_redirect_response=False,
-        )
-
-    def test_project_list_contains_only_accessible_projects(
-        self,
-    ):
-        response = self.client.get(
-            reverse("chantier:project-list"),
         )
 
         self.assertEqual(
@@ -253,20 +258,47 @@ class ChantierViewTests(TestCase):
 
         self.assertContains(
             response,
-            self.project_a.name,
+            self.assigned_task.name,
         )
 
         self.assertContains(
             response,
-            self.project_b.name,
+            self.project_b_task.name,
         )
 
         self.assertNotContains(
             response,
-            self.foreign_project.name,
+            self.other_task.name,
         )
+    
+def test_home_contains_only_accessible_projects(
+    self,
+):
+    response = self.client.get(
+        reverse("chantier:home"),
+    )
 
-    def test_selecting_project_displays_only_assigned_tasks(
+    self.assertEqual(
+        response.status_code,
+        200,
+    )
+
+    self.assertContains(
+        response,
+        self.project_a.name,
+    )
+
+    self.assertContains(
+        response,
+        self.project_b.name,
+    )
+
+    self.assertNotContains(
+        response,
+        self.foreign_project.name,
+    )
+    
+    def test_selecting_project_displays_only_its_assigned_tasks(
         self,
     ):
         response = self.client.post(
@@ -277,7 +309,7 @@ class ChantierViewTests(TestCase):
                 },
             ),
         )
-            
+
         self.assertRedirects(
             response,
             reverse("chantier:home"),
@@ -285,7 +317,7 @@ class ChantierViewTests(TestCase):
         )
 
         response = self.client.get(
-            reverse("chantier:home"),
+            reverse("chantier:task-list"),
         )
 
         self.assertEqual(
@@ -307,7 +339,7 @@ class ChantierViewTests(TestCase):
             response,
             self.project_b_task.name,
         )
-
+        
     def test_task_list_uses_selected_project(
         self,
     ):

@@ -1,0 +1,75 @@
+
+
+<section>
+    <div class="mb-3">
+        <h2 class="text-lg font-semibold">
+            Tâches de la semaine
+        </h2>
+    </div>
+
+    <div
+        class="
+            mb-4 flex items-center justify-between gap-3
+            rounded-lg border border-axcio-border-light
+            bg-axcio-surface px-3 py-3
+            dark:border-axcio-border-dark
+            dark:bg-axcio-surface-dark
+        "
+    >
+        <a
+            href="{% url 'chantier:home' %}?week={{ previous_week|date:'Y-m-d' }}"
+            class="
+                inline-flex h-10 w-10 items-center justify-center
+                rounded-md text-axcio-light
+                hover:bg-axcio-light/10
+            "
+            aria-label="Semaine précédente"
+        >
+            <i
+                data-lucide="chevron-left"
+                class="h-5 w-5"
+                aria-hidden="true"
+            ></i>
+        </a>
+
+        <p class="text-center text-sm font-semibold">
+            Du {{ week_start|date:"d/m" }}
+            au {{ week_end|date:"d/m/Y" }}
+        </p>
+
+        <a
+            href="{% url 'chantier:home' %}?week={{ next_week|date:'Y-m-d' }}"
+            class="
+                inline-flex h-10 w-10 items-center justify-center
+                rounded-md text-axcio-light
+                hover:bg-axcio-light/10
+            "
+            aria-label="Semaine suivante"
+        >
+            <i
+                data-lucide="chevron-right"
+                class="h-5 w-5"
+                aria-hidden="true"
+            ></i>
+        </a>
+    </div>
+
+    <div class="space-y-3">
+        {% for task in week_tasks %}
+            {% include "chantier/components/task_card.html" %}
+        {% empty %}
+            <div
+                class="
+                    rounded-lg border border-axcio-border-light
+                    bg-axcio-surface p-5 text-sm
+                    text-axcio-text-muted
+                    dark:border-axcio-border-dark
+                    dark:bg-axcio-surface-dark
+                    dark:text-axcio-text-muted-dark
+                "
+            >
+                Aucune tâche prévue cette semaine.
+            </div>
+        {% endfor %}
+    </div>
+</section>

@@ -1,27 +1,36 @@
 
 
-from django.contrib.auth.mixins import LoginRequiredMixin
-from django.http import Http404
-from django.shortcuts import redirect, render
-from django.views import View
-from django.views.generic import TemplateView
+from __future__ import annotations
+
+from datetime import (
+    date,
+    timedelta,
+)
+
 from django.contrib import messages
+from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import ValidationError
+from django.http import Http404
 from django.shortcuts import (
     get_object_or_404,
     redirect,
     render,
 )
+from django.utils import timezone
+from django.views import View
+from django.views.generic import TemplateView
+
 from apps.chantier.forms import ChantierTaskMessageForm
-from apps.communications.services import CommunicationService
-from apps.projects.models import ProjectMembership
-from apps.tasks.models import Task
-from apps.chantier.services.project_context import (
-    ChantierProjectContextService,
-)
 from apps.chantier.services.messages import (
     ChantierMessageService,
 )
+from apps.chantier.services.project_context import (
+    ChantierProjectContextService,
+)
+from apps.communications.services import CommunicationService
+from apps.projects.models import ProjectMembership
+from apps.tasks.models import Task
+
 
 class ChantierProjectContextMixin:
     """
@@ -52,26 +61,44 @@ class ChantierHomeView(
     TemplateView,
 ):
     """
-    Accueil opérationnel de l'interface Chantier.
+    Accueil personnel de l'interface Chantier.
+
+    L'accueil ne dépend pas du chantier sélectionné : il présente les
+    tâches de l'utilisateur sur l'ensemble de ses projets accessibles.
+    Le projet courant reste utile aux écrans de navigation détaillée.
     """
 
     template_name = "chantier/home.html"
 
-    def get(self, request, *args, **kwargs):
-        current_project = self.get_current_project()
+    def get_week_start(self) -> date:
+        """
+        Retourne le lundi de la semaine demandée.
 
-        if (
-            current_project is None
-            and self.get_accessible_projects().exists()
-        ):
-            return redirect(
-                "chantier:project-list",
+        Sans paramètre ``week``, la semaine courante est utilisée.
+        Une date quelconque est ramenée au lundi correspondant.
+        """
+
+        value = self.request.GET.get(
+            "week",
+        )
+
+        if value:
+            try:
+                selected_date = date.fromisoformat(
+                    value,
+                )
+            except ValueError as error:
+                raise Http404(
+                    "La semaine demandée est invalide."
+                ) from error
+        else:
+            selected_date = timezone.localdate()
+
+        return (
+            selected_date
+            - timedelta(
+                days=selected_date.weekday(),
             )
-
-        return super().get(
-            request,
-            *args,
-            **kwargs,
         )
 
     def get_context_data(self, **kwargs):
@@ -79,62 +106,82 @@ class ChantierHomeView(
             **kwargs,
         )
 
+        today = timezone.localdate()
+
+        week_start = self.get_week_start()
+
+        week_end = (
+            week_start
+            + timedelta(days=6)
+        )
+
+        previous_week = (
+            week_start
+            - timedelta(days=7)
+        )
+
+        next_week = (
+            week_start
+            + timedelta(days=7)
+        )
+
         current_project = self.get_current_project()
 
-        context["current_project"] = current_project
-
-        if current_project is None:
-            context["assigned_tasks"] = ()
-            context["assigned_task_count"] = 0
-            context["unread_message_count"] = 0
-            return context
-
-        assigned_tasks = (
+        today_tasks = (
             ChantierProjectContextService
-            .get_assigned_active_tasks(
+            .get_assigned_tasks_for_day(
                 user=self.request.user,
-                project=current_project,
+                selected_date=today,
             )
         )
 
-        context["assigned_tasks"] = assigned_tasks[:3]
-        context["assigned_task_count"] = (
-            assigned_tasks.count()
-        )
-        
-        context["unread_message_count"] = (
-            ChantierMessageService.get_unread_count(
+        week_tasks = (
+            ChantierProjectContextService
+            .get_assigned_tasks_for_period(
                 user=self.request.user,
-                project=current_project,
+                period_start=week_start,
+                period_end=week_end,
             )
         )
-        
-        return context
 
-
-class ChantierProjectListView(
-    LoginRequiredMixin,
-    ChantierProjectContextMixin,
-    TemplateView,
-):
-    """
-    Permet de choisir simplement le chantier courant.
-    """
-
-    template_name = "chantier/project_list.html"
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(
-            **kwargs,
+        accessible_projects = (
+            self.get_accessible_projects()
         )
 
-        context["projects"] = self.get_accessible_projects()
-        context["current_project"] = (
-            self.get_current_project()
+        context.update(
+            {
+                "current_project": current_project,
+                "today": today,
+                "week_start": week_start,
+                "week_end": week_end,
+                "previous_week": previous_week,
+                "next_week": next_week,
+                "today_tasks": today_tasks,
+                "week_tasks": week_tasks,
+                "projects": accessible_projects,
+                "project_count": (
+                    accessible_projects.count()
+                ),
+                "assigned_task_count": (
+                    ChantierProjectContextService
+                    .get_assigned_active_tasks(
+                        user=self.request.user,
+                    )
+                    .count()
+                ),
+                "unread_message_count": (
+                    ChantierMessageService.get_unread_count(
+                        user=self.request.user,
+                        project=current_project,
+                    )
+                    if current_project is not None
+                    else 0
+                ),
+            }
         )
 
         return context
-
+    
 
 class ChantierProjectSelectView(
     LoginRequiredMixin,
@@ -142,7 +189,7 @@ class ChantierProjectSelectView(
     View,
 ):
     """
-    Enregistre le chantier choisi dans la session courante.
+    Enregistre le chantier choisi puis ouvre sa fiche.
     """
 
     def post(
@@ -165,25 +212,110 @@ class ChantierProjectSelectView(
         )
 
         return redirect(
-            "chantier:home",
+            "chantier:project-detail",
+            project_pk=project.pk,
+        )
+        
+
+class ChantierProjectDetailView(
+    LoginRequiredMixin,
+    ChantierProjectContextMixin,
+    TemplateView,
+):
+    """
+    Présente les informations essentielles du chantier sélectionné.
+    """
+
+    template_name = "chantier/project_detail.html"
+
+    def dispatch(
+        self,
+        request,
+        *args,
+        **kwargs,
+    ):
+        self.current_project = self.get_current_project()
+
+        if (
+            self.current_project is None
+            or self.current_project.pk
+            != kwargs["project_pk"]
+        ):
+            raise Http404
+
+        return super().dispatch(
+            request,
+            *args,
+            **kwargs,
         )
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(
+            **kwargs,
+        )
 
+        participants = (
+            ProjectMembership.objects
+            .filter(
+                project=self.current_project,
+                is_active=True,
+                user__is_active=True,
+            )
+            .select_related(
+                "user",
+                "role",
+            )
+            .order_by(
+                "user__last_name",
+                "user__first_name",
+            )
+        )
+
+        context.update(
+            {
+                "current_project": self.current_project,
+                "project": self.current_project,
+                "participants": participants,
+                "tasks": (
+                    ChantierProjectContextService
+                    .get_assigned_active_tasks(
+                        user=self.request.user,
+                        project=self.current_project,
+                    )
+                ),
+                "unread_message_count": (
+                    ChantierMessageService.get_unread_count(
+                        user=self.request.user,
+                        project=self.current_project,
+                    )
+                ),
+            }
+        )
+
+        return context
+        
+    
 class ChantierTaskListView(
     LoginRequiredMixin,
     ChantierProjectContextMixin,
     TemplateView,
 ):
     """
-    Liste mobile des tâches affectées à l'utilisateur.
+    Liste mobile des tâches affectées à l'utilisateur
+    pour le chantier sélectionné.
     """
 
     template_name = "chantier/task_list.html"
 
-    def get(self, request, *args, **kwargs):
+    def get(
+        self,
+        request,
+        *args,
+        **kwargs,
+    ):
         if self.get_current_project() is None:
             return redirect(
-                "chantier:project-list",
+                "chantier:home",
             )
 
         return super().get(
@@ -200,6 +332,7 @@ class ChantierTaskListView(
         current_project = self.get_current_project()
 
         context["current_project"] = current_project
+
         context["tasks"] = (
             ChantierProjectContextService
             .get_assigned_active_tasks(
@@ -207,6 +340,8 @@ class ChantierTaskListView(
                 project=current_project,
             )
         )
+
+        context["show_task_message_action"] = True
 
         return context
 
@@ -233,7 +368,7 @@ class ChantierTaskMessageView(
 
         if self.current_project is None:
             return redirect(
-                "chantier:project-list",
+                "chantier:home",
             )
 
         return super().dispatch(
@@ -248,7 +383,9 @@ class ChantierTaskMessageView(
         *,
         task_pk,
     ):
-        task = self.get_task(task_pk=task_pk)
+        task = self.get_task(
+            task_pk=task_pk,
+        )
 
         return self.render_form(
             request=request,
@@ -262,7 +399,10 @@ class ChantierTaskMessageView(
         *,
         task_pk,
     ):
-        task = self.get_task(task_pk=task_pk)
+        task = self.get_task(
+            task_pk=task_pk,
+        )
+
         form = ChantierTaskMessageForm(
             request.POST,
         )
@@ -385,7 +525,7 @@ class ChantierTaskMessageView(
                 ),
             },
         )
-        
+
 
 class ChantierMessageListView(
     LoginRequiredMixin,
@@ -393,7 +533,7 @@ class ChantierMessageListView(
     TemplateView,
 ):
     """
-    Conversations accessibles pour le chantier courant.
+    Liste des conversations du chantier sélectionné.
     """
 
     template_name = "chantier/message_list.html"
@@ -406,7 +546,7 @@ class ChantierMessageListView(
     ):
         if self.get_current_project() is None:
             return redirect(
-                "chantier:project-list",
+                "chantier:home",
             )
 
         return super().get(
@@ -423,12 +563,14 @@ class ChantierMessageListView(
         current_project = self.get_current_project()
 
         context["current_project"] = current_project
+
         context["conversations"] = (
             ChantierMessageService.get_conversations(
                 user=self.request.user,
                 project=current_project,
             )
         )
+
         context["unread_message_count"] = (
             ChantierMessageService.get_unread_count(
                 user=self.request.user,
@@ -449,6 +591,25 @@ class ChantierMessageDetailView(
     """
 
     template_name = "chantier/message_detail.html"
+
+    def dispatch(
+        self,
+        request,
+        *args,
+        **kwargs,
+    ):
+        self.current_project = self.get_current_project()
+
+        if self.current_project is None:
+            return redirect(
+                "chantier:home",
+            )
+
+        return super().dispatch(
+            request,
+            *args,
+            **kwargs,
+        )
 
     def get(
         self,
@@ -513,7 +674,7 @@ class ChantierMessageDetailView(
 
         try:
             CommunicationService.send_project_member_message(
-                project=self.get_current_project(),
+                project=self.current_project,
                 author=request.user,
                 recipient=recipient,
                 subject=conversation.title,
@@ -547,242 +708,8 @@ class ChantierMessageDetailView(
         *,
         conversation_pk,
     ):
-        current_project = self.get_current_project()
-
-        if current_project is None:
-            raise Http404
-
         conversation = (
             ChantierMessageService.get_conversation(
-                user=self.request.user,
-                project=current_project,
-                conversation_pk=conversation_pk,
-            )
-        )
-
-        if conversation is None:
-            raise Http404
-
-        return conversation
-
-    def render_detail(
-        self,
-        *,
-        request,
-        conversation,
-        form,
-    ):
-        current_project = self.get_current_project()
-
-        return render(
-            request,
-            self.template_name,
-            {
-                "current_project": current_project,
-                "conversation": conversation,
-                "conversation_messages": (
-                    ChantierMessageService
-                    .get_conversation_messages(
-                        conversation=conversation,
-                    )
-                ),
-                "reply_recipient": (
-                    ChantierMessageService
-                    .get_reply_recipient(
-                        conversation=conversation,
-                        user=request.user,
-                    )
-                ),
-                "form": form,
-                "unread_message_count": (
-                    ChantierMessageService
-                    .get_unread_count(
-                        user=request.user,
-                        project=current_project,
-                    )
-                ),
-            },
-        )
-
-class ChantierMessageListView(
-    LoginRequiredMixin,
-    ChantierProjectContextMixin,
-    TemplateView,
-):
-    """
-    Liste des conversations du chantier sélectionné.
-    """
-
-    template_name = "chantier/message_list.html"
-
-    def get(
-        self,
-        request,
-        *args,
-        **kwargs,
-    ):
-        if self.get_current_project() is None:
-            return redirect(
-                "chantier:project-list",
-            )
-
-        return super().get(
-            request,
-            *args,
-            **kwargs,
-        )
-
-    def get_context_data(
-        self,
-        **kwargs,
-    ):
-        context = super().get_context_data(
-            **kwargs,
-        )
-
-        current_project = self.get_current_project()
-
-        context["current_project"] = current_project
-        context["conversations"] = (
-            ChantierMessageService
-            .get_conversations(
-                user=self.request.user,
-                project=current_project,
-            )
-        )
-        context["unread_message_count"] = (
-            ChantierMessageService
-            .get_unread_count(
-                user=self.request.user,
-                project=current_project,
-            )
-        )
-
-        return context
-
-
-class ChantierMessageDetailView(
-    LoginRequiredMixin,
-    ChantierProjectContextMixin,
-    View,
-):
-    """
-    Consultation et réponse à une conversation Chantier.
-    """
-
-    template_name = "chantier/message_detail.html"
-
-    def dispatch(
-        self,
-        request,
-        *args,
-        **kwargs,
-    ):
-        self.current_project = self.get_current_project()
-
-        if self.current_project is None:
-            return redirect(
-                "chantier:project-list",
-            )
-
-        return super().dispatch(
-            request,
-            *args,
-            **kwargs,
-        )
-
-    def get(
-        self,
-        request,
-        *,
-        conversation_pk,
-    ):
-        conversation = self.get_conversation(
-            conversation_pk=conversation_pk,
-        )
-
-        ChantierMessageService.mark_conversation_as_read(
-            conversation=conversation,
-            user=request.user,
-        )
-
-        return self.render_detail(
-            request=request,
-            conversation=conversation,
-            form=ChantierTaskMessageForm(),
-        )
-
-    def post(
-        self,
-        request,
-        *,
-        conversation_pk,
-    ):
-        conversation = self.get_conversation(
-            conversation_pk=conversation_pk,
-        )
-
-        form = ChantierTaskMessageForm(
-            request.POST,
-        )
-
-        if form.is_valid():
-            recipient = (
-                ChantierMessageService
-                .get_reply_recipient(
-                    conversation=conversation,
-                    user=request.user,
-                )
-            )
-
-            if recipient is None:
-                form.add_error(
-                    None,
-                    (
-                        "Aucun destinataire ne peut être "
-                        "déterminé pour cette conversation."
-                    ),
-                )
-            else:
-                try:
-                    CommunicationService.send_project_member_message(
-                        project=self.current_project,
-                        conversation=conversation,
-                        author=request.user,
-                        recipient=recipient,
-                        subject=conversation.title,
-                        body=form.cleaned_data["body"],
-                    )
-                except ValidationError as exc:
-                    form.add_error(
-                        None,
-                        exc.message,
-                    )
-                else:
-                    messages.success(
-                        request,
-                        "Votre réponse a été envoyée.",
-                    )
-
-                    return redirect(
-                        "chantier:message-detail",
-                        conversation_pk=conversation.pk,
-                    )
-
-        return self.render_detail(
-            request=request,
-            conversation=conversation,
-            form=form,
-        )
-
-    def get_conversation(
-        self,
-        *,
-        conversation_pk,
-    ):
-        conversation = (
-            ChantierMessageService
-            .get_conversation(
                 user=self.request.user,
                 project=self.current_project,
                 conversation_pk=conversation_pk,

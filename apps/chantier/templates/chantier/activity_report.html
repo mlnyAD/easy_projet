@@ -1,0 +1,354 @@
+
+
+{% extends "chantier/base.html" %}
+
+{% load static %}
+
+{% block title %}
+    Rapport d’activité — Chantier
+{% endblock %}
+
+{% block content %}
+
+    <section class="space-y-5">
+
+        <a
+            href="{% url 'chantier:home' %}"
+            data-activity-save-before-leave
+            class="inline-flex min-h-11 items-center gap-2
+                   text-sm font-medium text-axcio-light"
+        >
+            <i
+                data-lucide="arrow-left"
+                class="h-4 w-4"
+                aria-hidden="true"
+            ></i>
+            Retour à l’accueil
+        </a>
+
+        <div>
+            <p
+                class="text-sm text-axcio-text-muted
+                       dark:text-axcio-text-muted-dark"
+            >
+                Semaine du {{ week_start|date:"d/m/Y" }}
+                au {{ week_end|date:"d/m/Y" }}
+            </p>
+
+            <h1 class="mt-1 text-2xl font-semibold">
+                Mon rapport d’activité
+            </h1>
+        </div>
+
+        {% if messages %}
+            {% for message in messages %}
+                <div
+                    class="rounded-lg border px-4 py-3 text-sm
+                           {% if message.tags == 'success' %}
+                               border-green-200 bg-green-50 text-green-700
+                           {% elif message.tags == 'error' %}
+                               border-red-200 bg-red-50 text-red-700
+                           {% else %}
+                               border-amber-200 bg-amber-50 text-amber-700
+                           {% endif %}"
+                >
+                    {{ message }}
+                </div>
+            {% endfor %}
+        {% endif %}
+
+        <nav
+            class="flex items-center justify-between gap-3 rounded-lg
+                   border border-axcio-border-light bg-axcio-surface p-3
+                   dark:border-axcio-border-dark
+                   dark:bg-axcio-surface-dark"
+            aria-label="Choisir le jour"
+        >
+            <a
+                href="{{ previous_day_url }}"
+                data-activity-save-before-leave
+                class="inline-flex h-11 w-11 shrink-0 items-center
+                       justify-center rounded-md text-axcio-light
+                       hover:bg-axcio-light/10"
+                aria-label="Jour précédent"
+            >
+                <i
+                    data-lucide="chevron-left"
+                    class="h-6 w-6"
+                    aria-hidden="true"
+                ></i>
+            </a>
+
+            <div class="min-w-0 text-center">
+                <p class="text-sm font-semibold">
+                    {{ selected_day|date:"l d F Y" }}
+                </p>
+
+                <p
+                    class="mt-1 text-xs text-axcio-text-muted
+                           dark:text-axcio-text-muted-dark"
+                >
+                    {{ report.status.label }}
+                </p>
+            </div>
+
+            <a
+                href="{{ next_day_url }}"
+                data-activity-save-before-leave
+                class="inline-flex h-11 w-11 shrink-0 items-center
+                       justify-center rounded-md text-axcio-light
+                       hover:bg-axcio-light/10"
+                aria-label="Jour suivant"
+            >
+                <i
+                    data-lucide="chevron-right"
+                    class="h-6 w-6"
+                    aria-hidden="true"
+                ></i>
+            </a>
+        </nav>
+
+        <form method="post" 
+                novalidate
+                data-activity-report-form
+        >
+            {% csrf_token %}
+
+            {{ entry_formset.management_form }}
+
+            <div class="space-y-3">
+                {% for row in report_rows %}
+
+                    {% with form=row.forms.0 %}
+                        <article
+                            class="rounded-lg border
+                                   border-axcio-border-light
+                                   bg-axcio-surface p-4
+                                   dark:border-axcio-border-dark
+                                   dark:bg-axcio-surface-dark"
+                            data-activity-row
+                        >
+                            {{ form.id }}
+
+                            <div class="flex items-start gap-3">
+                                <span
+                                    class="flex h-10 w-10 shrink-0
+                                           items-center justify-center
+                                           rounded-lg bg-axcio-light/10
+                                           text-axcio-light"
+                                >
+                                    <i
+                                        data-lucide="list-checks"
+                                        class="h-5 w-5"
+                                        aria-hidden="true"
+                                    ></i>
+                                </span>
+
+                                <div class="min-w-0 flex-1">
+                                    <h2 class="font-semibold">
+                                        {{ row.label }}
+                                    </h2>
+
+                                    {% if row.project_label %}
+                                        <p
+                                            class="mt-1 text-sm
+                                                   text-axcio-text-muted
+                                                   dark:text-axcio-text-muted-dark"
+                                        >
+                                            {{ row.project_label }}
+                                        </p>
+                                    {% endif %}
+                                </div>
+                            </div>
+
+                            {% if is_submitted %}
+                                <div
+                                    class="mt-4 grid grid-cols-2 gap-3
+                                           text-sm"
+                                >
+                                    <div
+                                        class="rounded-md bg-axcio-surface-alt
+                                               p-3 dark:bg-axcio-surface-alt-dark"
+                                    >
+                                        <span
+                                            class="block text-xs
+                                                   text-axcio-text-muted
+                                                   dark:text-axcio-text-muted-dark"
+                                        >
+                                            Heures normales
+                                        </span>
+                                        <span class="mt-1 block font-semibold">
+                                            {{ form.instance.regular_hours }} h
+                                        </span>
+                                    </div>
+
+                                    <div
+                                        class="rounded-md bg-axcio-surface-alt
+                                               p-3 dark:bg-axcio-surface-alt-dark"
+                                    >
+                                        <span
+                                            class="block text-xs
+                                                   text-axcio-text-muted
+                                                   dark:text-axcio-text-muted-dark"
+                                        >
+                                            Heures supplémentaires
+                                        </span>
+                                        <span class="mt-1 block font-semibold">
+                                            {{ form.instance.overtime_hours }} h
+                                        </span>
+                                    </div>
+                                </div>
+                            {% else %}
+                                <div class="mt-4 grid grid-cols-2 gap-3">
+                                    <div>
+                                        <label
+                                            for="{{ form.regular_hours.id_for_label }}"
+                                            class="mb-2 block text-sm font-medium"
+                                        >
+                                            Heures normales
+                                        </label>
+
+                                        {{ form.regular_hours }}
+
+                                        {% for error in form.regular_hours.errors %}
+                                            <p class="mt-1 text-xs text-red-600">
+                                                {{ error }}
+                                            </p>
+                                        {% endfor %}
+                                    </div>
+
+                                    <div>
+                                        <label
+                                            for="{{ form.overtime_hours.id_for_label }}"
+                                            class="mb-2 block text-sm font-medium"
+                                        >
+                                            Heures supplémentaires
+                                        </label>
+
+                                        {{ form.overtime_hours }}
+
+                                        {% for error in form.overtime_hours.errors %}
+                                            <p class="mt-1 text-xs text-red-600">
+                                                {{ error }}
+                                            </p>
+                                        {% endfor %}
+                                    </div>
+                                </div>
+                            {% endif %}
+                        </article>
+                    {% endwith %}
+
+                {% empty %}
+                    <div
+                        class="rounded-lg border border-axcio-border-light
+                               bg-axcio-surface p-5 text-sm
+                               text-axcio-text-muted
+                               dark:border-axcio-border-dark
+                               dark:bg-axcio-surface-dark
+                               dark:text-axcio-text-muted-dark"
+                    >
+                        Aucune tâche ne vous est affectée ce jour.
+                    </div>
+                {% endfor %}
+            </div>
+
+            <section
+                class="rounded-lg border border-axcio-border-light
+                       bg-axcio-surface p-4
+                       dark:border-axcio-border-dark
+                       dark:bg-axcio-surface-dark"
+            >
+                <p
+                    class="text-sm text-axcio-text-muted
+                           dark:text-axcio-text-muted-dark"
+                >
+                    Total rapporté pour la semaine
+                </p>
+
+                <p
+                    class="mt-1 text-2xl font-semibold"
+                    data-week-total
+                    data-week-total-initial="{{ week_total_hours }}"
+                >
+                    {{ week_total_hours }} h
+                </p>
+            </section>
+
+            <div>
+                <label
+                    for="id_global_comment"
+                    class="mb-2 block text-sm font-medium"
+                >
+                    Commentaire général
+                </label>
+
+                <textarea
+                    id="id_global_comment"
+                    name="global_comment"
+                    rows="3"
+                    maxlength="250"
+                    {% if is_submitted %}disabled{% endif %}
+                    class="w-full rounded-lg border border-axcio-border-light
+                           bg-axcio-surface px-3 py-2 text-sm
+                           text-axcio-text focus:border-axcio-light
+                           focus:outline-none focus:ring-1
+                           focus:ring-axcio-light
+                           dark:border-axcio-border-dark
+                           dark:bg-axcio-surface-dark
+                           dark:text-axcio-text-dark"
+                    placeholder="Commentaire éventuel..."
+                >{{ report.global_comment }}</textarea>
+            </div>
+
+            {% if not is_submitted %}
+                <div class="space-y-3 pt-1">
+
+                    <p
+                        class="text-center text-xs text-axcio-text-muted
+                            dark:text-axcio-text-muted-dark"
+                        data-activity-report-save-status
+                    >
+                        Les modifications sont enregistrées automatiquement.
+                    </p>
+
+                    <button
+                        type="submit"
+                        name="action"
+                        value="submit"
+                        class="inline-flex min-h-12 w-full items-center
+                            justify-center gap-2 rounded-md
+                            bg-axcio-light px-4 py-3
+                            text-base font-semibold text-white"
+                    >
+                        <i
+                            data-lucide="send"
+                            class="h-5 w-5"
+                            aria-hidden="true"
+                        ></i>
+                        Transmettre le rapport
+                    </button>
+
+                    <a
+                        href="{% url 'chantier:home' %}"
+                        data-activity-save-before-leave
+                        class="inline-flex min-h-11 w-full items-center
+                            justify-center rounded-md border
+                            border-axcio-border-light px-4 py-2
+                            text-sm font-medium
+                            dark:border-axcio-border-dark"
+                    >
+                        Retour à l’accueil
+                    </a>
+
+                </div>
+            {% endif %}
+        </form>
+
+    </section>
+
+    <script
+        src="{% static 'js/chantier/activity_report.js' %}"
+        defer
+    ></script>
+
+{% endblock %}

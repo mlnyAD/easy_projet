@@ -1,0 +1,73 @@
+
+
+{% extends "chantier/base.html" %}
+
+{% block title %}
+    Album photo — Chantier
+{% endblock %}
+
+{% block content %}
+
+    <section class="space-y-5">
+
+        <a
+            href="{% url 'chantier:project-detail' project.pk %}"
+            class="inline-flex min-h-11 items-center gap-2
+                   text-sm font-medium text-axcio-light"
+        >
+            <i
+                data-lucide="arrow-left"
+                class="h-4 w-4"
+                aria-hidden="true"
+            ></i>
+            Retour au chantier
+        </a>
+
+        <div>
+            <p class="text-sm text-axcio-text-muted
+                      dark:text-axcio-text-muted-dark">
+                {{ project.reference }}
+            </p>
+            <h1 class="mt-1 text-2xl font-semibold">
+                Album photo
+            </h1>
+        </div>
+
+        <div class="grid grid-cols-2 gap-3 sm:grid-cols-3">
+            {% for photo in photos %}
+                <a
+                    href="{% url 'documents:version-view' photo.current_version.pk %}"
+                    target="_blank"
+                    rel="noopener"
+                    class="overflow-hidden rounded-lg border
+                           border-axcio-border-light bg-axcio-surface
+                           dark:border-axcio-border-dark
+                           dark:bg-axcio-surface-dark"
+                >
+                    <img
+                        src="{% url 'documents:version-view' photo.current_version.pk %}"
+                        alt="{{ photo.title }}"
+                        class="aspect-square w-full object-cover"
+                    >
+
+                    <p class="truncate p-3 text-sm font-medium">
+                        {{ photo.title }}
+                    </p>
+                </a>
+            {% empty %}
+                <div
+                    class="col-span-full rounded-lg border
+                           border-axcio-border-light bg-axcio-surface p-5
+                           text-sm text-axcio-text-muted
+                           dark:border-axcio-border-dark
+                           dark:bg-axcio-surface-dark
+                           dark:text-axcio-text-muted-dark"
+                >
+                    Aucune photo n’est disponible pour ce chantier.
+                </div>
+            {% endfor %}
+        </div>
+
+    </section>
+
+{% endblock %}

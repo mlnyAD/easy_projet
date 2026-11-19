@@ -1,0 +1,207 @@
+
+
+{% extends "chantier/base.html" %}
+
+{% block title %}
+    Localisation — Chantier
+{% endblock %}
+
+{% block content %}
+
+    <section class="space-y-5">
+
+        <a
+            href="{% url 'chantier:project-detail' project.pk %}"
+            class="
+                inline-flex min-h-10 items-center gap-2
+                text-sm font-medium text-axcio-light
+            "
+        >
+            <i
+                data-lucide="arrow-left"
+                class="h-4 w-4"
+                aria-hidden="true"
+            ></i>
+
+            Retour au projet
+        </a>
+
+        <div>
+            <p
+                class="
+                    text-sm text-axcio-text-muted
+                    dark:text-axcio-text-muted-dark
+                "
+            >
+                {{ project.reference }}
+            </p>
+
+            <h1 class="mt-1 text-2xl font-semibold">
+                Localisation du chantier
+            </h1>
+        </div>
+
+        {% if address %}
+            <section
+                class="
+                    rounded-lg border border-axcio-border-light
+                    bg-axcio-surface p-4
+                    dark:border-axcio-border-dark
+                    dark:bg-axcio-surface-dark
+                "
+            >
+                <p
+                    class="
+                        text-sm text-axcio-text-muted
+                        dark:text-axcio-text-muted-dark
+                    "
+                >
+                    Adresse
+                </p>
+
+                <p class="mt-1 font-medium">
+                    {{ address }}
+                </p>
+            </section>
+        {% endif %}
+
+        {% if not google_maps_api_key %}
+
+            <section
+                class="
+                    rounded-lg border border-amber-300
+                    bg-amber-50 p-4 text-sm text-amber-900
+                "
+            >
+                La clé Google Maps n’est pas configurée.
+            </section>
+
+        {% elif map_project %}
+
+            <section
+                class="
+                    overflow-hidden rounded-lg border
+                    border-axcio-border-light bg-axcio-surface
+                    dark:border-axcio-border-dark
+                    dark:bg-axcio-surface-dark
+                "
+            >
+                <div
+                    id="chantier-project-map"
+                    class="h-88 w-full"
+                ></div>
+            </section>
+
+            <a
+                href="https://www.google.com/maps/search/?api=1&query={{ map_project.latitude }},{{ map_project.longitude }}"
+                target="_blank"
+                rel="noopener noreferrer"
+                class="
+                    inline-flex min-h-11 w-full items-center
+                    justify-center gap-2 rounded-md
+                    border border-axcio-light px-4 py-2
+                    text-sm font-medium text-axcio-light
+                "
+            >
+                <i
+                    data-lucide="navigation"
+                    class="h-4 w-4"
+                    aria-hidden="true"
+                ></i>
+
+                Ouvrir dans Google Maps
+            </a>
+
+            {{ map_project|json_script:"chantier-project-location-data" }}
+
+            <script>
+                function initChantierProjectMap() {
+                    const mapElement = document.getElementById(
+                        "chantier-project-map"
+                    );
+
+                    const dataElement = document.getElementById(
+                        "chantier-project-location-data"
+                    );
+
+                    if (!mapElement || !dataElement) {
+                        return;
+                    }
+
+                    const project = JSON.parse(
+                        dataElement.textContent
+                    );
+
+                    const position = {
+                        lat: project.latitude,
+                        lng: project.longitude,
+                    };
+
+                    const map = new google.maps.Map(
+                        mapElement,
+                        {
+                            center: position,
+                            zoom: 16,
+                            mapTypeControl: false,
+                            streetViewControl: false,
+                        }
+                    );
+
+                    new google.maps.Marker(
+                        {
+                            map: map,
+                            position: position,
+                            title: (
+                                project.reference
+                                + " — "
+                                + project.name
+                            ),
+                        }
+                    );
+                }
+            </script>
+
+            <script
+                src="https://maps.googleapis.com/maps/api/js?key={{ google_maps_api_key|urlencode }}&callback=initChantierProjectMap&loading=async"
+                async
+                defer
+            ></script>
+
+        {% else %}
+
+            <section
+                class="
+                    rounded-lg border border-dashed
+                    border-axcio-border-light bg-axcio-surface p-6
+                    text-center dark:border-axcio-border-dark
+                    dark:bg-axcio-surface-dark
+                "
+            >
+                <i
+                    data-lucide="map-pin-off"
+                    class="
+                        mx-auto h-10 w-10 text-axcio-text-muted
+                        dark:text-axcio-text-muted-dark
+                    "
+                    aria-hidden="true"
+                ></i>
+
+                <h2 class="mt-3 text-lg font-semibold">
+                    Chantier non localisé
+                </h2>
+
+                <p
+                    class="
+                        mt-2 text-sm text-axcio-text-muted
+                        dark:text-axcio-text-muted-dark
+                    "
+                >
+                    {{ localization_error|default:"L’adresse du chantier ne permet pas encore sa localisation." }}
+                </p>
+            </section>
+
+        {% endif %}
+
+    </section>
+
+{% endblock %}
