@@ -10,6 +10,7 @@ from apps.communications.models import (
     CommunicationConversation,
     CommunicationMessage,
     CommunicationMessageRecipient,
+    CommunicationMessageAttachment,
 )
 from apps.projects.models import (
     Project,
@@ -38,6 +39,7 @@ class CommunicationService:
         subject: str = "",
         recipient_purposes: Mapping[str, str] | None = None,
         allow_cross_company_internal: bool = False,
+        uploaded_files: Iterable = (),
     ) -> CommunicationMessage:
         internal = cls._unique_users(internal_recipients)
         external = cls._unique_external_participants(external_recipients)
@@ -78,6 +80,11 @@ class CommunicationService:
         cls._create_internal_distributions(message, internal, recipient_purposes)
         cls._create_external_distributions(message, external, recipient_purposes)
         cls._create_direct_email_distributions(message, direct_emails, recipient_purposes)
+        cls._create_uploaded_attachments(
+            message=message,
+            author=author,
+            uploaded_files=uploaded_files,
+        )
         return message
 
     @classmethod
@@ -435,3 +442,25 @@ class CommunicationService:
                     ),
                 }
             )
+            
+    @staticmethod
+    def _create_uploaded_attachments(
+        *,
+        message: CommunicationMessage,
+        author: User,
+        uploaded_files: Iterable,
+    ) -> None:
+        for uploaded_file in uploaded_files:
+            attachment = CommunicationMessageAttachment(
+                message=message,
+                uploaded_file=uploaded_file,
+                original_filename=uploaded_file.name,
+                mime_type=(
+                    uploaded_file.content_type
+                    or ""
+                ),
+                file_size=uploaded_file.size,
+                uploaded_by=author,
+            )
+            attachment.full_clean()
+            attachment.save()

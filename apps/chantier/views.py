@@ -20,7 +20,10 @@ from django.utils import timezone
 from django.views import View
 from django.views.generic import TemplateView
 
-from apps.chantier.forms import ChantierTaskMessageForm
+from apps.chantier.forms import (
+    ChantierMessageForm,
+    ChantierTaskMessageForm,
+)
 from apps.chantier.services.messages import (
     ChantierMessageService,
 )
@@ -172,7 +175,6 @@ class ChantierHomeView(
                 "unread_message_count": (
                     ChantierMessageService.get_unread_count(
                         user=self.request.user,
-                        project=current_project,
                     )
                     if current_project is not None
                     else 0
@@ -286,7 +288,6 @@ class ChantierProjectDetailView(
                 "unread_message_count": (
                     ChantierMessageService.get_unread_count(
                         user=self.request.user,
-                        project=self.current_project,
                     )
                 ),
             }
@@ -529,52 +530,24 @@ class ChantierTaskMessageView(
 
 class ChantierMessageListView(
     LoginRequiredMixin,
-    ChantierProjectContextMixin,
     TemplateView,
 ):
     """
-    Liste des conversations du chantier sélectionné.
+    Liste mobile des conversations personnelles de l'utilisateur.
+
+    Cet écran ne dépend pas du chantier actuellement sélectionné.
     """
 
     template_name = "chantier/message_list.html"
-
-    def get(
-        self,
-        request,
-        *args,
-        **kwargs,
-    ):
-        if self.get_current_project() is None:
-            return redirect(
-                "chantier:home",
-            )
-
-        return super().get(
-            request,
-            *args,
-            **kwargs,
-        )
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(
             **kwargs,
         )
 
-        current_project = self.get_current_project()
-
-        context["current_project"] = current_project
-
         context["conversations"] = (
             ChantierMessageService.get_conversations(
                 user=self.request.user,
-                project=current_project,
-            )
-        )
-
-        context["unread_message_count"] = (
-            ChantierMessageService.get_unread_count(
-                user=self.request.user,
-                project=current_project,
             )
         )
 
@@ -583,33 +556,13 @@ class ChantierMessageListView(
 
 class ChantierMessageDetailView(
     LoginRequiredMixin,
-    ChantierProjectContextMixin,
     View,
 ):
     """
-    Lecture et réponse dans une conversation du chantier courant.
+    Lecture et réponse dans une conversation personnelle.
     """
 
     template_name = "chantier/message_detail.html"
-
-    def dispatch(
-        self,
-        request,
-        *args,
-        **kwargs,
-    ):
-        self.current_project = self.get_current_project()
-
-        if self.current_project is None:
-            return redirect(
-                "chantier:home",
-            )
-
-        return super().dispatch(
-            request,
-            *args,
-            **kwargs,
-        )
 
     def get(
         self,
@@ -629,7 +582,7 @@ class ChantierMessageDetailView(
         return self.render_detail(
             request=request,
             conversation=conversation,
-            form=ChantierTaskMessageForm(),
+            form=ChantierMessageForm(),
         )
 
     def post(
@@ -642,7 +595,7 @@ class ChantierMessageDetailView(
             conversation_pk=conversation_pk,
         )
 
-        form = ChantierTaskMessageForm(
+        form = ChantierMessageForm(
             request.POST,
         )
 
@@ -673,13 +626,16 @@ class ChantierMessageDetailView(
             )
 
         try:
-            CommunicationService.send_project_member_message(
-                project=self.current_project,
+            CommunicationService.send_message(
+                conversation=conversation,
                 author=request.user,
-                recipient=recipient,
                 subject=conversation.title,
                 body=form.cleaned_data["body"],
-                conversation=conversation,
+                internal_recipients=[recipient],
+                allow_cross_company_internal=True,
+                uploaded_files=request.FILES.getlist(
+                    "attachments",
+                ),
             )
         except ValidationError as error:
             form.add_error(
@@ -711,7 +667,6 @@ class ChantierMessageDetailView(
         conversation = (
             ChantierMessageService.get_conversation(
                 user=self.request.user,
-                project=self.current_project,
                 conversation_pk=conversation_pk,
             )
         )
@@ -732,7 +687,6 @@ class ChantierMessageDetailView(
             request,
             self.template_name,
             {
-                "current_project": self.current_project,
                 "conversation": conversation,
                 "conversation_messages": (
                     ChantierMessageService
@@ -748,12 +702,5 @@ class ChantierMessageDetailView(
                     )
                 ),
                 "form": form,
-                "unread_message_count": (
-                    ChantierMessageService
-                    .get_unread_count(
-                        user=request.user,
-                        project=self.current_project,
-                    )
-                ),
             },
         )

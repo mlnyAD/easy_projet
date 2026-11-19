@@ -2,6 +2,7 @@
 
 from __future__ import annotations
 
+from django.core.exceptions import ValidationError
 from django.db.models import (
     Exists,
     Max,
@@ -16,25 +17,181 @@ from apps.communications.models import (
     CommunicationMessage,
     CommunicationMessageRecipient,
 )
-from apps.projects.models import Project
+from apps.projects.models import (
+    Project,
+    ProjectMembership,
+)
+from apps.projects.services.access import (
+    ProjectAccessService,
+)
 from apps.users.models import User
 
 
 class ChantierMessageService:
     """
-    Accès aux conversations internes du chantier courant.
+    Accès aux conversations internes visibles dans Chantier.
 
-    Un utilisateur voit uniquement les conversations auxquelles il
-    participe, dans le contexte du projet sélectionné.
+    Les conversations sont personnelles : elles ne dépendent pas
+    du chantier courant. Lors d'un nouvel envoi, les destinataires
+    doivent néanmoins partager au moins un projet actif avec l'auteur.
     """
+
+    @classmethod
+    def get_message_projects(
+        cls,
+        *,
+        user: User,
+    ):
+        """
+        Projets auxquels l'utilisateur participe réellement.
+
+        Ils constituent les seuls contextes disponibles lors de la
+        création d'un nouveau message depuis Chantier.
+        """
+
+        accessible_projects = (
+            ProjectAccessService.get_accessible_projects(
+                user,
+            )
+        )
+
+        membership_project_ids = (
+            ProjectMembership.objects
+            .filter(
+                user=user,
+                is_active=True,
+                project__in=accessible_projects,
+            )
+            .values_list(
+                "project_id",
+                flat=True,
+            )
+        )
+
+        return (
+            accessible_projects
+            .filter(
+                pk__in=membership_project_ids,
+            )
+            .order_by(
+                "reference",
+                "name",
+            )
+            .distinct()
+        )
+
+    @classmethod
+    def get_message_recipients(
+        cls,
+        *,
+        user: User,
+        project: Project | None = None,
+    ):
+        """
+        Participants actifs pouvant recevoir un message.
+
+        Si un projet est choisi, le destinataire doit en être membre.
+        Sans projet, il doit partager au moins un projet avec l'auteur.
+        """
+
+        projects = cls.get_message_projects(
+            user=user,
+        )
+
+        if project is not None:
+            projects = projects.filter(
+                pk=project.pk,
+            )
+
+        recipient_ids = (
+            ProjectMembership.objects
+            .filter(
+                project__in=projects,
+                is_active=True,
+                user__is_active=True,
+            )
+            .exclude(
+                user=user,
+            )
+            .values_list(
+                "user_id",
+                flat=True,
+            )
+        )
+
+        return (
+            User.objects
+            .filter(
+                pk__in=recipient_ids,
+                is_active=True,
+            )
+            .select_related(
+                "company",
+            )
+            .order_by(
+                "last_name",
+                "first_name",
+                "email",
+            )
+            .distinct()
+        )
+
+    @classmethod
+    def validate_new_message_recipients(
+        cls,
+        *,
+        user: User,
+        recipients,
+        project: Project | None = None,
+    ) -> None:
+        """
+        Vérifie côté serveur que tous les destinataires sont autorisés.
+        """
+
+        allowed_recipient_ids = set(
+            cls.get_message_recipients(
+                user=user,
+                project=project,
+            ).values_list(
+                "pk",
+                flat=True,
+            )
+        )
+
+        selected_recipient_ids = {
+            recipient.pk
+            for recipient in recipients
+        }
+
+        if not selected_recipient_ids:
+            raise ValidationError(
+                "Sélectionnez au moins un destinataire."
+            )
+
+        if not selected_recipient_ids.issubset(
+            allowed_recipient_ids,
+        ):
+            if project is not None:
+                raise ValidationError(
+                    "Chaque destinataire doit participer "
+                    "au projet sélectionné."
+                )
+
+            raise ValidationError(
+                "Chaque destinataire doit partager au moins "
+                "un projet actif avec vous."
+            )
 
     @classmethod
     def get_conversations(
         cls,
         *,
         user: User,
-        project: Project,
     ):
+        """
+        Conversations auxquelles l'utilisateur participe.
+        """
+
         unread_recipients = (
             CommunicationMessageRecipient.objects
             .filter(
@@ -67,7 +224,6 @@ class ChantierMessageService:
             CommunicationConversation.objects
             .filter(
                 is_active=True,
-                projects=project,
                 messages__is_active=True,
             )
             .filter(
@@ -87,6 +243,7 @@ class ChantierMessageService:
                 ),
             )
             .prefetch_related(
+                "projects",
                 Prefetch(
                     "messages",
                     queryset=messages,
@@ -105,13 +262,11 @@ class ChantierMessageService:
         cls,
         *,
         user: User,
-        project: Project,
         conversation_pk,
     ) -> CommunicationConversation | None:
         return (
             cls.get_conversations(
                 user=user,
-                project=project,
             )
             .filter(
                 pk=conversation_pk,
@@ -145,7 +300,6 @@ class ChantierMessageService:
     def get_unread_count(
         *,
         user: User,
-        project: Project,
     ) -> int:
         return (
             CommunicationMessageRecipient.objects
@@ -159,9 +313,7 @@ class ChantierMessageService:
                 read_at__isnull=True,
                 message__is_active=True,
                 message__conversation__is_active=True,
-                message__conversation__projects=project,
             )
-            .distinct()
             .count()
         )
 

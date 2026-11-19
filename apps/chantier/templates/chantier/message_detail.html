@@ -12,41 +12,43 @@
 
         <a
             href="{% url 'chantier:message-list' %}"
-            class="
-                inline-flex min-h-10 items-center gap-2
-                text-sm font-medium text-axcio-light
-            "
+            class="inline-flex min-h-10 items-center gap-2
+                   text-sm font-medium text-axcio-light"
         >
             <i
                 data-lucide="arrow-left"
                 class="h-4 w-4"
                 aria-hidden="true"
             ></i>
-
             Retour aux messages
         </a>
 
         <div>
-
             <p
-                class="
-                    text-sm text-axcio-text-muted
-                    dark:text-axcio-text-muted-dark
-                "
+                class="text-sm text-axcio-text-muted
+                       dark:text-axcio-text-muted-dark"
             >
-                {{ current_project.reference }}
+                Conversation
             </p>
 
             <h1 class="mt-1 text-xl font-semibold">
                 {{ conversation.title|default:"Conversation" }}
             </h1>
 
+            {% if conversation.projects.all %}
+                <p
+                    class="mt-2 text-sm text-axcio-text-muted
+                           dark:text-axcio-text-muted-dark"
+                >
+                    {% for project in conversation.projects.all %}
+                        {{ project.reference }} — {{ project.name }}{% if not forloop.last %} · {% endif %}
+                    {% endfor %}
+                </p>
+            {% endif %}
         </div>
 
         <div class="space-y-3">
-
             {% for message in conversation_messages %}
-
                 <article
                     class="
                         rounded-lg border p-4
@@ -60,15 +62,9 @@
                     "
                 >
                     <div
-                        class="
-                            flex items-start justify-between gap-3
-                        "
+                        class="flex items-start justify-between gap-3"
                     >
-                        <p
-                            class="
-                                text-sm font-medium
-                            "
-                        >
+                        <p class="text-sm font-medium">
                             {% if message.author %}
                                 {{ message.author }}
                             {% else %}
@@ -77,53 +73,63 @@
                         </p>
 
                         <p
-                            class="
-                                shrink-0 text-xs text-axcio-text-muted
-                                dark:text-axcio-text-muted-dark
-                            "
+                            class="shrink-0 text-xs
+                                   text-axcio-text-muted
+                                   dark:text-axcio-text-muted-dark"
                         >
                             {{ message.created_at|date:"d/m/Y H:i" }}
                         </p>
                     </div>
 
                     {% if message.subject %}
-
                         <p class="mt-3 font-medium">
                             {{ message.subject }}
                         </p>
-
                     {% endif %}
 
                     <div class="mt-3 text-sm leading-6">
                         {{ message.body|linebreaksbr }}
                     </div>
 
+                    {% if message.attachments.all %}
+                        <div class="mt-4 space-y-2">
+                            {% for attachment in message.attachments.all %}
+                                <a
+                                    href="{% url 'communications:attachment-download' attachment.pk %}"
+                                    class="inline-flex min-h-10 items-center
+                                           gap-2 rounded-md border
+                                           border-axcio-border-light
+                                           px-3 py-2 text-sm
+                                           dark:border-axcio-border-dark"
+                                >
+                                    <i
+                                        data-lucide="paperclip"
+                                        class="h-4 w-4 text-axcio-light"
+                                        aria-hidden="true"
+                                    ></i>
+                                    {{ attachment.original_filename }}
+                                </a>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
                 </article>
 
             {% empty %}
-
                 <p
-                    class="
-                        text-sm text-axcio-text-muted
-                        dark:text-axcio-text-muted-dark
-                    "
+                    class="text-sm text-axcio-text-muted
+                           dark:text-axcio-text-muted-dark"
                 >
                     Aucun message dans cette conversation.
                 </p>
-
             {% endfor %}
-
         </div>
 
         {% if reply_recipient %}
-
             <section
-                class="
-                    rounded-lg border border-axcio-border-light
-                    bg-axcio-surface p-4
-                    dark:border-axcio-border-dark
-                    dark:bg-axcio-surface-dark
-                "
+                class="rounded-lg border border-axcio-border-light
+                       bg-axcio-surface p-4
+                       dark:border-axcio-border-dark
+                       dark:bg-axcio-surface-dark"
             >
                 <h2 class="font-semibold">
                     Répondre à {{ reply_recipient }}
@@ -131,28 +137,24 @@
 
                 <form
                     method="post"
+                    enctype="multipart/form-data"
                     class="mt-4 space-y-3"
                 >
                     {% csrf_token %}
 
                     {% if form.non_field_errors %}
-
                         <div
-                            class="
-                                rounded-md border border-red-300
-                                bg-red-50 px-3 py-2 text-sm text-red-800
-                            "
+                            class="rounded-md border border-red-300
+                                   bg-red-50 px-3 py-2 text-sm text-red-800"
                         >
                             {{ form.non_field_errors }}
                         </div>
-
                     {% endif %}
 
                     <div>
-
                         <label
                             for="{{ form.body.id_for_label }}"
-                            class="mb-1 block text-sm font-medium"
+                            class="mb-2 block text-sm font-medium"
                         >
                             Votre réponse
                         </label>
@@ -160,30 +162,40 @@
                         {{ form.body }}
 
                         {% for error in form.body.errors %}
-
                             <p class="mt-1 text-sm text-red-600">
                                 {{ error }}
                             </p>
-
                         {% endfor %}
+                    </div>
 
+                    <div>
+                        <label
+                            for="reply-attachments"
+                            class="mb-1 block text-sm font-medium"
+                        >
+                            Pièces jointes
+                        </label>
+
+                        <input
+                            id="reply-attachments"
+                            type="file"
+                            name="attachments"
+                            multiple
+                            class="block w-full text-sm"
+                        >
                     </div>
 
                     <button
                         type="submit"
-                        class="
-                            inline-flex min-h-11 items-center justify-center
-                            rounded-md bg-axcio-light px-4 py-2
-                            text-sm font-medium text-white
-                        "
+                        class="inline-flex min-h-11 items-center
+                               justify-center rounded-md
+                               bg-axcio-light px-4 py-2
+                               text-sm font-medium text-white"
                     >
                         Répondre
                     </button>
-
                 </form>
-
             </section>
-
         {% endif %}
 
     </section>

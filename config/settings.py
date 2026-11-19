@@ -103,6 +103,7 @@ TEMPLATES = [
                 "apps.todos.context_processors.todo_context",
                 "apps.projects.context_processors.current_project",
                 "apps.notifications.context_processors.notification_context",
+                "apps.chantier.context_processors.chantier_message_context",
             ],
             "libraries": {
                 "ep_form_fields": (

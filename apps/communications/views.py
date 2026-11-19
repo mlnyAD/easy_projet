@@ -204,12 +204,10 @@ class CommunicationMessageCreateView(
                         recipient_purposes=(
                             recipient_purposes
                         ),
+                        uploaded_files=request.FILES.getlist(
+                            "attachments",
+                        ),
                     )
-                )
-
-                self.create_attachments(
-                    request=request,
-                    message=message,
                 )
 
         except ValidationError as error:
@@ -303,32 +301,6 @@ class CommunicationMessageCreateView(
                 "reference",
             )
         )
-
-    @staticmethod
-    def create_attachments(
-        *,
-        request: HttpRequest,
-        message: CommunicationMessage,
-    ) -> None:
-        for uploaded_file in request.FILES.getlist(
-            "attachments"
-        ):
-            attachment = (
-                CommunicationMessageAttachment(
-                    message=message,
-                    uploaded_file=uploaded_file,
-                    original_filename=uploaded_file.name,
-                    mime_type=(
-                        uploaded_file.content_type
-                        or ""
-                    ),
-                    file_size=uploaded_file.size,
-                    uploaded_by=request.user,
-                )
-            )
-
-            attachment.full_clean()
-            attachment.save()
 
     @staticmethod
     def get_validation_message(

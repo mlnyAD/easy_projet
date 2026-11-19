@@ -11,15 +11,12 @@
     <section class="space-y-5">
 
         <div class="flex items-start justify-between gap-3">
-
             <div>
                 <p
-                    class="
-                        text-sm text-axcio-text-muted
-                        dark:text-axcio-text-muted-dark
-                    "
+                    class="text-sm text-axcio-text-muted
+                           dark:text-axcio-text-muted-dark"
                 >
-                    {{ current_project.reference }}
+                    Messagerie interne
                 </p>
 
                 <h1 class="mt-1 text-2xl font-semibold">
@@ -29,28 +26,40 @@
 
             <a
                 href="{% url 'chantier:home' %}"
-                class="
-                    inline-flex min-h-10 items-center gap-2
-                    text-sm font-medium text-axcio-light
-                "
+                class="inline-flex min-h-10 items-center gap-2
+                       text-sm font-medium text-axcio-light"
             >
                 <i
                     data-lucide="arrow-left"
                     class="h-4 w-4"
                     aria-hidden="true"
                 ></i>
-
                 Retour
             </a>
-
         </div>
 
-        <div class="space-y-3">
+        <a
+            href="{% url 'chantier:message-create' %}"
+            class="
+                inline-flex min-h-11 w-full items-center
+                justify-center gap-2 rounded-md
+                bg-axcio-light px-4 py-3
+                text-sm font-semibold text-white
+            "
+        >
+            <i
+                data-lucide="square-pen"
+                class="h-5 w-5"
+                aria-hidden="true"
+            ></i>
 
+            Nouveau message
+        </a>
+
+        <div class="space-y-3">
             {% for conversation in conversations %}
 
                 {% with last_message=conversation.chantier_messages.0 %}
-
                     <a
                         href="{% url 'chantier:message-detail' conversation.pk %}"
                         class="
@@ -65,23 +74,18 @@
                         "
                     >
                         <div
-                            class="
-                                flex items-start justify-between gap-3
-                            "
+                            class="flex items-start justify-between gap-3"
                         >
                             <div class="min-w-0">
-
                                 <p class="font-semibold">
                                     {{ conversation.title|default:"Message" }}
                                 </p>
 
                                 {% if last_message %}
-
                                     <p
-                                        class="
-                                            mt-1 text-sm text-axcio-text-muted
-                                            dark:text-axcio-text-muted-dark
-                                        "
+                                        class="mt-1 text-sm
+                                               text-axcio-text-muted
+                                               dark:text-axcio-text-muted-dark"
                                     >
                                         {% if last_message.author %}
                                             {{ last_message.author }}
@@ -89,69 +93,64 @@
                                             {{ last_message.sender_name }}
                                         {% endif %}
                                     </p>
-
                                 {% endif %}
-
                             </div>
 
                             {% if conversation.has_unread %}
-
                                 <span
-                                    class="
-                                        shrink-0 rounded-full bg-axcio-light
-                                        px-2 py-1 text-xs font-medium text-white
-                                    "
+                                    class="shrink-0 rounded-full
+                                           bg-axcio-light px-2 py-1
+                                           text-xs font-medium text-white"
                                 >
                                     Nouveau
                                 </span>
-
                             {% endif %}
-
                         </div>
 
-                        {% if last_message %}
-
+                        {% if conversation.projects.all %}
                             <p
-                                class="
-                                    mt-3 truncate text-sm text-axcio-text-muted
-                                    dark:text-axcio-text-muted-dark
-                                "
+                                class="mt-2 truncate text-xs
+                                       text-axcio-text-muted
+                                       dark:text-axcio-text-muted-dark"
+                            >
+                                {% for project in conversation.projects.all %}
+                                    {{ project.reference }}{% if not forloop.last %} · {% endif %}
+                                {% endfor %}
+                            </p>
+                        {% endif %}
+
+                        {% if last_message %}
+                            <p
+                                class="mt-3 truncate text-sm
+                                       text-axcio-text-muted
+                                       dark:text-axcio-text-muted-dark"
                             >
                                 {{ last_message.body }}
                             </p>
 
                             <p
-                                class="
-                                    mt-3 text-xs text-axcio-text-muted
-                                    dark:text-axcio-text-muted-dark
-                                "
+                                class="mt-3 text-xs
+                                       text-axcio-text-muted
+                                       dark:text-axcio-text-muted-dark"
                             >
                                 {{ last_message.created_at|date:"d/m/Y H:i" }}
                             </p>
-
                         {% endif %}
-
                     </a>
-
                 {% endwith %}
 
             {% empty %}
-
                 <div
-                    class="
-                        rounded-lg border border-axcio-border-light
-                        bg-axcio-surface p-5 text-sm
-                        text-axcio-text-muted
-                        dark:border-axcio-border-dark
-                        dark:bg-axcio-surface-dark
-                        dark:text-axcio-text-muted-dark
-                    "
+                    class="rounded-lg border border-axcio-border-light
+                           bg-axcio-surface p-5 text-sm
+                           text-axcio-text-muted
+                           dark:border-axcio-border-dark
+                           dark:bg-axcio-surface-dark
+                           dark:text-axcio-text-muted-dark"
                 >
-                    Aucun échange pour ce chantier.
+                    Aucun message ne vous est adressé.
                 </div>
-
             {% endfor %}
-
         </div>
 
     </section>
