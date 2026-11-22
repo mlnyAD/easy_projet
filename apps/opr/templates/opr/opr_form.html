@@ -1,0 +1,33 @@
+
+
+{% extends "layout/base.html" %}
+
+{% block content %}
+
+    <form
+        method="post"
+        enctype="multipart/form-data"
+        novalidate
+        class="ep-form"
+    >
+        {% csrf_token %}
+
+        {% include "edf/form/header.html" %}
+        {% include "edf/form/messages.html" %}
+        {% include "edf/form/sections.html" %}
+        {% include "edf/form/actions.html" %}
+    </form>
+
+    <div class="mt-4">
+        <a
+            href="{% url 'opr:reserve-list' object.pk %}"
+            class="ep-button ep-button-secondary"
+        >
+            <i data-lucide="clipboard-list" aria-hidden="true"></i>
+            Gérer les réserves
+        </a>
+    </div>
+
+    {% include "edf/catalogs/incremental_dialog.html" %}
+
+{% endblock %}

@@ -1,5 +1,7 @@
 
 
+
+
 from .models import CatalogValueDefinition
 
 CATALOG_VALUE_DEFINITIONS = [
@@ -229,6 +231,49 @@ CATALOG_VALUE_DEFINITIONS = [
         code="CANCELLED",
         label="Annulée",
         sort_order=30,
+    ),
+
+    CatalogValueDefinition(
+        catalog="OPR_RESERVE_STATUS",
+        code="TO_PROCESS",
+        label="À traiter",
+        sort_order=10,
+        is_default=True,
+    ),
+
+    CatalogValueDefinition(
+        catalog="OPR_RESERVE_STATUS",
+        code="IN_PROGRESS",
+        label="En cours de traitement",
+        sort_order=20,
+    ),
+
+    CatalogValueDefinition(
+        catalog="OPR_RESERVE_STATUS",
+        code="TO_VALIDATE",
+        label="À valider",
+        sort_order=30,
+    ),
+
+    CatalogValueDefinition(
+        catalog="OPR_RESERVE_STATUS",
+        code="VALIDATED",
+        label="Validée",
+        sort_order=40,
+    ),
+
+    CatalogValueDefinition(
+        catalog="OPR_RESERVE_STATUS",
+        code="ABANDONED",
+        label="Abandonnée",
+        sort_order=50,
+    ),
+
+    CatalogValueDefinition(
+        catalog="OPR_RESERVE_STATUS",
+        code="POSTPONED",
+        label="Reportée",
+        sort_order=60,
     ),
 
     CatalogValueDefinition(

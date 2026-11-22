@@ -85,6 +85,11 @@ urlpatterns = [
     ),
 
     path(
+        "opr/",
+        include("apps.opr.urls"),
+    ),
+
+    path(
         "meetings/",
         include("apps.meetings.urls"),
     ),

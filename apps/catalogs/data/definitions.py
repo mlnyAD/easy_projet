@@ -1,5 +1,7 @@
 
 
+
+
 from .models import CatalogDefinition
 
 CATALOG_DEFINITIONS = [
@@ -54,6 +56,11 @@ CATALOG_DEFINITIONS = [
     CatalogDefinition(
         code="MEETING_STATUS",
         label="Statut d'une réunion",
+    ),
+
+    CatalogDefinition(
+        code="OPR_RESERVE_STATUS",
+        label="Statut d'une réserve OPR",
     ),
 
     CatalogDefinition(

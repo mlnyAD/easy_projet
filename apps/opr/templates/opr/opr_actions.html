@@ -1,0 +1,16 @@
+<div class="ep-list-row-actions">
+
+    <a
+        href="{% url 'opr:update' row.source_object.pk %}?next={{ return_url|urlencode }}"
+        class="ep-list-row-action"
+        title="Ouvrir l'OPR"
+        aria-label="Ouvrir l'OPR"
+    >
+        <i
+            data-lucide="pen"
+            class="ep-list-row-action-icon"
+            aria-hidden="true"
+        ></i>
+    </a>
+
+</div>

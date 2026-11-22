@@ -1,0 +1,13 @@
+
+
+{% if object.pk %}
+    <div class="ep-form-extra-actions">
+        <a
+            href="{% url 'opr:reserve-list' object.pk %}"
+            class="ep-button ep-button-secondary"
+        >
+            <i data-lucide="clipboard-list" aria-hidden="true"></i>
+            Gérer les réserves
+        </a>
+    </div>
+{% endif %}

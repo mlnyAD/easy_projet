@@ -70,6 +70,7 @@ INSTALLED_APPS = [
     "apps.todos",
     "apps.communications.apps.CommunicationsConfig",
     "apps.notifications.apps.NotificationsConfig",
+    "apps.opr.apps.OprConfig",
 ]
 
 MIDDLEWARE = [

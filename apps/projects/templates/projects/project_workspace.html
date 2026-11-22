@@ -382,6 +382,18 @@
                         <span>Risques</span>
                     </a>
 
+                    <a
+                        href="{% url 'opr:list-by-project' project.pk %}"
+                        class="project-action-card"
+                    >
+                        <i
+                            data-lucide="clipboard-check"
+                            class="h-6 w-6"
+                            aria-hidden="true"
+                        ></i>
+                        <span>OPR</span>
+                    </a>
+
                     {% include "projects/project_workspace_action_disabled.html" with icon="banknote" label="Finances" %}
 
                     <a
