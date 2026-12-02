@@ -1,0 +1,43 @@
+REGROUPEMENT DES SCRIPTS JAVASCRIPT
+
+1. Une sauvegarde Git est recommandée avant l'installation.
+   L'archive est construite à partir des sources mov_scripts.zip reçues.
+   Comparez les cinq templates si vous les avez modifiés depuis cet envoi.
+
+2. Copiez le contenu des dossiers apps et static de cette archive à la
+   racine du projet D:\easy_projet en fusionnant les dossiers et en
+   remplaçant les cinq templates existants. Ne supprimez pas les anciens
+   scripts à ce stade : les nouveaux fichiers sont des copies identiques.
+
+3. Dans PowerShell, depuis D:\easy_projet, vérifiez les nouveaux chemins :
+
+python manage.py check
+python manage.py findstatic js/opr/photo_editor.js js/chantier/message_recipients.js js/documents/explorer.js js/documents/tree_commands.js js/documents/photo_album.js js/documents/favorites.js js/framework/notifications.js js/planning/planning_ai_panel.js --verbosity 2
+
+   Relancez le serveur si nécessaire puis vérifiez l'éditeur de photos,
+   le choix des destinataires, la documentation, les favoris, l'album
+   photo et les notifications. Actualisez le navigateur et contrôlez
+   l'absence d'erreurs 404 dans la console réseau.
+
+4. Après validation, supprimez UNIQUEMENT les huit copies ci-dessous,
+   depuis D:\easy_projet :
+
+Remove-Item -LiteralPath 'apps\opr\static\opr\photo_editor.js'
+Remove-Item -LiteralPath 'apps\chantier\static\chantier\message_recipients.js'
+Remove-Item -LiteralPath 'apps\documents\static\documents\js\explorer.js'
+Remove-Item -LiteralPath 'apps\documents\static\documents\js\tree_commands.js'
+Remove-Item -LiteralPath 'apps\documents\static\documents\js\favorites.js'
+Remove-Item -LiteralPath 'apps\documents\static\documents\js\photo_album.js'
+Remove-Item -LiteralPath 'apps\notifications\static\js\framework\notifications.js'
+Remove-Item -LiteralPath 'apps\planning\static\planning\js\planning_ai_panel.js'
+
+   Ces commandes ne suppriment pas les dossiers ni leurs autres contenus.
+   Vérifiez avec git status, puis créez un commit après les tests.
+
+Le script notifications conserve son URL js/framework/notifications.js.
+Le script planning_ai_panel.js n'a pas de référence trouvée dans les
+sources fournies ; il a été conservé dans static/js/planning/.
+
+Aucune modification de settings.py ni migration n'est nécessaire avec la
+configuration fournie. Si votre déploiement utilise collectstatic,
+effectuez à nouveau la collecte selon votre procédure de déploiement.
