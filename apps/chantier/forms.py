@@ -1,6 +1,8 @@
 
 
 from django import forms
+from django.core.validators import validate_email
+import re
 
 from apps.projects.models import Project
 from apps.users.models import User
@@ -81,6 +83,7 @@ class ChantierNewMessageForm(ChantierMessageForm):
     recipients = forms.ModelMultipleChoiceField(
         label="Destinataires",
         queryset=User.objects.none(),
+        required=False,
         widget=forms.CheckboxSelectMultiple,
         error_messages={
             "required": (
@@ -88,6 +91,33 @@ class ChantierNewMessageForm(ChantierMessageForm):
             ),
         },
     )
+
+    external_emails = forms.CharField(
+        label="Destinataires externes par e-mail",
+        required=False,
+        max_length=2540,
+        widget=forms.Textarea(attrs={"rows": 3, "class": FIELD_CLASSES, "placeholder": "Une adresse par ligne ou séparée par une virgule"}),
+    )
+
+    confirm_external_files = forms.BooleanField(
+        label="Je confirme la transmission des pièces jointes aux destinataires externes.",
+        required=False,
+    )
+
+    def clean_external_emails(self):
+        value = self.cleaned_data["external_emails"]
+        addresses = list(dict.fromkeys(part.strip().lower() for part in re.split(r"[,;\n]+", value) if part.strip()))
+        if len(addresses) > 10:
+            raise forms.ValidationError("Dix adresses e-mail maximum sont autorisées.")
+        for address in addresses:
+            validate_email(address)
+        return addresses
+
+    def clean(self):
+        cleaned = super().clean()
+        if not cleaned.get("recipients") and not cleaned.get("external_emails"):
+            raise forms.ValidationError("Sélectionnez un destinataire interne ou indiquez une adresse e-mail externe.")
+        return cleaned
 
     subject = forms.CharField(
         label="Objet",

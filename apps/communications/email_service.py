@@ -10,22 +10,27 @@ from apps.communications.models import (
     CommunicationMessage,
     CommunicationMessageRecipient,
 )
+from apps.documents.storage import get_document_storage
+from apps.projects.services.access import ProjectAccessService
 
 
 class CommunicationEmailService:
     """Distribution des communications Easy Projet par email."""
 
     @classmethod
+    @transaction.atomic
     def send_pending_message(cls, *, message_id) -> bool:
         message = (
             CommunicationMessage.objects
+            .select_for_update(of=("self",))
             .select_related(
                 "author",
                 "conversation",
-                "conversation__project",
             )
             .prefetch_related(
                 "attachments",
+                "attachments__document_version__document",
+                "conversation__projects",
                 "recipients",
                 "recipients__external_participant",
             )
@@ -117,9 +122,9 @@ class CommunicationEmailService:
 
     @staticmethod
     def _build_subject(*, message: CommunicationMessage) -> str:
-        project = message.conversation.project
         subject = (message.subject or "Communication projet").strip()
-        return f"[{project.reference}] {subject}"
+        references = list(message.conversation.projects.values_list("reference", flat=True).order_by("reference"))
+        return f"[{', '.join(references)}] {subject}" if references else subject
 
     @staticmethod
     def _build_body(*, message: CommunicationMessage) -> str:
@@ -139,14 +144,30 @@ class CommunicationEmailService:
     @staticmethod
     def _attach_files(*, email, message: CommunicationMessage) -> None:
         for attachment in message.attachments.all().order_by("created_at"):
-            if not attachment.uploaded_file:
-                continue
-
-            attachment.uploaded_file.open("rb")
-            try:
-                content = attachment.uploaded_file.read()
-            finally:
-                attachment.uploaded_file.close()
+            if attachment.uploaded_file:
+                attachment.uploaded_file.open("rb")
+                try:
+                    content = attachment.uploaded_file.read()
+                finally:
+                    attachment.uploaded_file.close()
+            elif attachment.document_version_id:
+                version = attachment.document_version
+                if version.document.trashed_at is not None:
+                    raise ValueError("La pièce jointe documentaire est dans la corbeille.")
+                if (
+                    not message.author
+                    or not ProjectAccessService.can_access_project(
+                        user=message.author, project=version.document.project
+                    )
+                    or not message.conversation.projects.filter(
+                        pk=version.document.project_id
+                    ).exists()
+                ):
+                    raise ValueError("La pièce jointe documentaire n'est plus accessible.")
+                with get_document_storage().open(version.storage_key) as source:
+                    content = source.read()
+            else:
+                raise ValueError("Une pièce jointe est indisponible.")
 
             email.attach(
                 filename=attachment.original_filename or "piece-jointe",

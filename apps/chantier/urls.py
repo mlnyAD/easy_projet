@@ -22,6 +22,7 @@ from .views import (
 from .reporting_views import ChantierActivityReportView
 from .messaging_views import (
     ChantierMessageCreateView,
+    ChantierMessageRecipientsView,
 )
 
 app_name = "chantier"
@@ -97,6 +98,11 @@ urlpatterns = [
         "messages/new/",
         ChantierMessageCreateView.as_view(),
         name="message-create",
+    ),
+    path(
+        "messages/recipients/",
+        ChantierMessageRecipientsView.as_view(),
+        name="message-recipients",
     ),
     path(
         "messages/<uuid:conversation_pk>/",

@@ -1,5 +1,7 @@
 
 
+
+
 from __future__ import annotations
 
 from datetime import (
@@ -636,6 +638,7 @@ class ChantierMessageDetailView(
                 uploaded_files=request.FILES.getlist(
                     "attachments",
                 ),
+                document_version_ids=request.POST.getlist("document_versions"),
             )
         except ValidationError as error:
             form.add_error(

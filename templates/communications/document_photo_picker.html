@@ -1,0 +1,11 @@
+
+
+<div class="mt-3">
+    <label for="{{ picker_id }}" class="mb-1 block text-sm font-medium">Photos de la documentation</label>
+    <select id="{{ picker_id }}" name="document_versions" multiple class="w-full rounded-md border border-axcio-border-light bg-axcio-surface px-2 py-2 text-sm dark:border-axcio-border-dark dark:bg-axcio-surface-dark">
+        {% for version in photos %}
+            <option value="{{ version.pk }}">{{ version.document.project.reference }} — {{ version.document.title }}</option>
+        {% endfor %}
+    </select>
+    <p class="mt-1 text-sm">Sélectionnez le projet lié au message. Chaque destinataire doit avoir accès à ce projet.</p>
+</div>

@@ -1,5 +1,7 @@
 
 
+
+
 <aside
     class="ep-communication-panel"
     aria-label="Messagerie"
@@ -244,6 +246,8 @@
                     </select>
                 </div>
 
+                {% load communication_tags %}
+                {% communication_photo_picker "bureau-document-photos" %}
                 <textarea
                     name="body"
                     class="ep-communication-composer-input"

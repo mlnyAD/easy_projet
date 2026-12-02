@@ -1,0 +1,35 @@
+
+
+{% extends "layout/base.html" %}
+{% load static %}
+{% block title %}Annoter une photo{% endblock %}
+{% block content %}
+<div class="ep-page space-y-4" data-photo-editor data-image-url="{% url 'documents:version-view' photo.version.pk %}" data-save-url="{% url 'opr:reserve-photo-annotate' reserve.pk photo.pk %}" data-revision="{{ photo.annotation_revision }}">
+    {% csrf_token %}
+    {{ photo.annotations|json_script:"photo-annotations" }}
+    <a class="ep-button ep-button-secondary" href="{% url 'opr:reserve-photos' reserve.pk %}">Retour aux photos</a>
+    <h1 class="text-xl font-semibold">Annoter : {{ photo.version.document.title }}</h1>
+    <p>Enregistrez pour conserver les annotations et la photo annotée dans Easy Projet. La photo d'origine reste inchangée.</p>
+    <div class="flex flex-wrap items-center gap-2" role="toolbar" aria-label="Outils d'annotation">
+        <button type="button" class="ep-button ep-button-secondary" data-tool="select" aria-pressed="false">Sélectionner</button>
+        <button type="button" class="ep-button ep-button-secondary" data-tool="draw">Trait</button>
+        <button type="button" class="ep-button ep-button-secondary" data-tool="arrow">Flèche</button>
+        <button type="button" class="ep-button ep-button-secondary" data-tool="rect">Rectangle</button>
+        <button type="button" class="ep-button ep-button-secondary" data-tool="circle">Cercle</button>
+        <button type="button" class="ep-button ep-button-secondary" data-tool="text">Texte</button>
+        <label>Couleur <input type="color" data-color value="#e11d48"></label>
+        <button type="button" class="ep-button ep-button-secondary" data-delete disabled>Supprimer l’objet</button>
+        <button type="button" class="ep-button ep-button-secondary" data-undo>Annuler</button>
+        <button type="button" class="ep-button ep-button-secondary" data-redo>Rétablir</button>
+        <button type="button" class="ep-button" data-save>Enregistrer</button>
+        <button type="button" class="ep-button" data-download>Télécharger l'image</button>
+    </div>
+    <p data-status role="status">Chargement de l'éditeur…</p>
+    <div data-canvas style="width:100%; overflow:auto; touch-action:none; background:#e5e7eb;"></div>
+</div>
+{% endblock %}
+{% block scripts %}
+{{ block.super }}
+<script src="https://cdn.jsdelivr.net/npm/konva@10.3.0/konva.min.js" defer></script>
+<script src="{% static 'opr/photo_editor.js' %}?v=4" defer></script>
+{% endblock %}

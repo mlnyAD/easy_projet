@@ -1,0 +1,264 @@
+
+
+{% extends "chantier/base.html" %}
+{% load communication_tags static %}
+
+{% block title %}
+    Nouveau message — Chantier
+{% endblock %}
+
+{% block content %}
+
+    <section class="mx-auto max-w-xl space-y-5">
+
+        <div class="flex items-start justify-between gap-3">
+
+            <div>
+                <p
+                    class="
+                        text-sm text-axcio-text-muted
+                        dark:text-axcio-text-muted-dark
+                    "
+                >
+                    Messagerie interne
+                </p>
+
+                <h1 class="mt-1 text-2xl font-semibold">
+                    Nouveau message
+                </h1>
+            </div>
+
+            <a
+                href="{% url 'chantier:message-list' %}"
+                class="
+                    inline-flex min-h-10 items-center gap-2
+                    text-sm font-medium text-axcio-light
+                "
+            >
+                <i
+                    data-lucide="arrow-left"
+                    class="h-4 w-4"
+                    aria-hidden="true"
+                ></i>
+
+                Annuler
+            </a>
+
+        </div>
+
+        <form
+            method="post"
+            enctype="multipart/form-data"
+            class="space-y-5"
+            data-recipient-form
+            data-recipients-url="{% url 'chantier:message-recipients' %}"
+        >
+            {% csrf_token %}
+
+            {% if form.non_field_errors %}
+
+                <div
+                    class="
+                        rounded-lg border border-red-300
+                        bg-red-50 px-4 py-3 text-sm text-red-800
+                    "
+                >
+                    {{ form.non_field_errors }}
+                </div>
+
+            {% endif %}
+
+            <section
+                class="
+                    rounded-lg border border-axcio-border-light
+                    bg-axcio-surface p-4
+                    dark:border-axcio-border-dark
+                    dark:bg-axcio-surface-dark
+                "
+            >
+                <label
+                    for="{{ form.project.id_for_label }}"
+                    class="mb-2 block text-sm font-semibold"
+                >
+                    {{ form.project.label }}
+                </label>
+
+                {{ form.project }}
+
+                <p
+                    class="
+                        mt-2 text-sm text-axcio-text-muted
+                        dark:text-axcio-text-muted-dark
+                    "
+                >
+                    Facultatif. Il permet de donner un contexte
+                    au message.
+                </p>
+
+                {% for error in form.project.errors %}
+                    <p class="mt-2 text-sm text-red-600">
+                        {{ error }}
+                    </p>
+                {% endfor %}
+            </section>
+
+            <section
+                class="
+                    rounded-lg border border-axcio-border-light
+                    bg-axcio-surface p-4
+                    dark:border-axcio-border-dark
+                    dark:bg-axcio-surface-dark
+                "
+            >
+                <h2 class="text-sm font-semibold">
+                    {{ form.recipients.label }}
+                </h2>
+
+                <p
+                    class="
+                        mt-1 text-sm text-axcio-text-muted
+                        dark:text-axcio-text-muted-dark
+                    "
+                >
+                    Seuls les participants de vos projets sont proposés.
+                </p>
+
+                <p class="mt-2 text-sm text-axcio-text-muted dark:text-axcio-text-muted-dark" data-recipient-status role="status" aria-live="polite"></p>
+                <button type="button" class="text-sm font-medium text-axcio-light" data-retry-recipients hidden>Réessayer</button>
+                <div class="mt-4 space-y-3" data-recipient-list>
+                    {% for choice in form.recipients %}
+
+                        <label
+                            class="
+                                flex min-h-11 items-center gap-3
+                                rounded-md px-2 py-1
+                                hover:bg-axcio-surface-alt
+                                dark:hover:bg-axcio-surface-alt-dark
+                            "
+                        >
+                            {{ choice.tag }}
+
+                            <span class="text-sm font-medium">
+                                {{ choice.choice_label }}
+                            </span>
+                        </label>
+
+                    {% empty %}
+
+                        <p
+                            class="
+                                text-sm text-axcio-text-muted
+                                dark:text-axcio-text-muted-dark
+                            "
+                        >
+                            Aucun autre participant n’est disponible.
+                        </p>
+
+                    {% endfor %}
+                </div>
+
+                {% for error in form.recipients.errors %}
+                    <p class="mt-3 text-sm text-red-600">
+                        {{ error }}
+                    </p>
+                {% endfor %}
+            </section>
+
+            <section class="rounded-lg border border-axcio-border-light bg-axcio-surface p-4 dark:border-axcio-border-dark dark:bg-axcio-surface-dark">
+                <label for="{{ form.external_emails.id_for_label }}" class="mb-2 block text-sm font-semibold">{{ form.external_emails.label }}</label>
+                {{ form.external_emails }}
+                <p class="mt-2 text-sm text-axcio-text-muted dark:text-axcio-text-muted-dark">Facultatif. Indiquez une ou plusieurs adresses de fournisseurs ou de bureaux de contrôle. Les destinataires externes verront les autres adresses du même courriel.</p>
+                {% for error in form.external_emails.errors %}<p class="mt-2 text-sm text-red-600">{{ error }}</p>{% endfor %}
+            </section>
+
+            <div>
+                <label
+                    for="{{ form.subject.id_for_label }}"
+                    class="mb-2 block text-sm font-semibold"
+                >
+                    {{ form.subject.label }}
+                </label>
+
+                {{ form.subject }}
+
+                {% for error in form.subject.errors %}
+                    <p class="mt-2 text-sm text-red-600">
+                        {{ error }}
+                    </p>
+                {% endfor %}
+            </div>
+
+            <div>
+                <label
+                    for="{{ form.body.id_for_label }}"
+                    class="mb-2 block text-sm font-semibold"
+                >
+                    {{ form.body.label }}
+                </label>
+
+                {{ form.body }}
+
+                {% for error in form.body.errors %}
+                    <p class="mt-2 text-sm text-red-600">
+                        {{ error }}
+                    </p>
+                {% endfor %}
+            </div>
+
+            <div>
+                <label
+                    for="message-attachments"
+                    class="mb-2 block text-sm font-semibold"
+                >
+                    Pièces jointes
+                </label>
+
+                <input
+                    id="message-attachments"
+                    type="file"
+                    name="attachments"
+                    multiple
+                    class="block w-full text-sm"
+                >
+
+                <p
+                    class="
+                        mt-2 text-sm text-axcio-text-muted
+                        dark:text-axcio-text-muted-dark
+                    "
+                >
+                    Vous pouvez joindre des photos ou des documents.
+                </p>
+            </div>
+
+            {% communication_photo_picker "chantier-new-document-photos" %}
+            <div class="space-y-2">
+                <label class="inline-flex items-start gap-2 text-sm">{{ form.confirm_external_files }} <span>{{ form.confirm_external_files.label }}</span></label>
+                <p class="text-sm text-axcio-text-muted dark:text-axcio-text-muted-dark">Les fichiers envoyés par e-mail sont copiés à l'extérieur et ne peuvent plus être retirés par Easy Projet.</p>
+                {% for error in form.confirm_external_files.errors %}<p class="text-sm text-red-600">{{ error }}</p>{% endfor %}
+            </div>
+            <button
+                type="submit"
+                class="
+                    inline-flex min-h-12 w-full items-center
+                    justify-center gap-2 rounded-md
+                    bg-axcio-light px-4 py-3
+                    text-base font-semibold text-white
+                "
+            >
+                <i
+                    data-lucide="send"
+                    class="h-5 w-5"
+                    aria-hidden="true"
+                ></i>
+
+                Envoyer le message
+            </button>
+
+        </form>
+
+    </section>
+
+    <script src="{% static 'chantier/message_recipients.js' %}?v=1" defer></script>
+
+{% endblock %}

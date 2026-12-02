@@ -1,5 +1,7 @@
 
 
+
+
 from __future__ import annotations
 
 import re
@@ -10,7 +12,7 @@ from django.db import models, transaction
 
 from apps.catalogs.models import CatalogValue
 from apps.companies.models import Company
-from apps.documents.models import Document
+from apps.documents.models import Document, DocumentVersion
 from apps.projects.models import Project, ProjectCompany, ProjectMembership
 from apps.users.models import User
 from common.constants.opr import (
@@ -379,6 +381,35 @@ class OprReserve(TimeStampedModel):
 
     def __str__(self) -> str:
         return f"{self.reference} — {self.title}"
+
+
+class OprReservePhoto(TimeStampedModel):
+    """Version photographique associée à une réserve sans copier la GED."""
+
+    id = models.UUIDField(primary_key=True, default=uuid4, editable=False)
+    reserve = models.ForeignKey(OprReserve, on_delete=models.CASCADE, related_name="photos")
+    version = models.ForeignKey(DocumentVersion, on_delete=models.PROTECT, related_name="opr_reserve_photos")
+    added_by = models.ForeignKey(User, on_delete=models.PROTECT, related_name="added_opr_reserve_photos")
+    annotations = models.JSONField(default=dict, blank=True)
+    annotation_revision = models.PositiveIntegerField(default=0)
+    annotated_document = models.ForeignKey(
+        Document, null=True, blank=True, on_delete=models.SET_NULL,
+        related_name="opr_annotated_photos",
+    )
+
+    def clean(self):
+        super().clean()
+        if self.reserve_id and self.version_id:
+            document = self.version.document
+            if document.project_id != self.reserve.opr.project_id or document.trashed_at is not None:
+                raise ValidationError({"version": "La photo doit appartenir au projet et ne pas être à la corbeille."})
+            if self.version.technical_type != DocumentVersion.TechnicalType.IMAGE:
+                raise ValidationError({"version": "Le document doit être une image."})
+
+    class Meta:
+        db_table = "opr_reserve_photo"
+        ordering = ["created_at", "pk"]
+        constraints = [models.UniqueConstraint(fields=["reserve", "version"], name="uq_opr_reserve_photo_version")]
 
 
 class OprReserveCompany(TimeStampedModel):

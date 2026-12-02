@@ -1,6 +1,7 @@
 from __future__ import annotations
 
 from collections.abc import Iterable, Mapping
+from uuid import UUID
 
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
@@ -18,6 +19,8 @@ from apps.projects.models import (
     ProjectMembership,
 )
 from apps.users.models import User
+from apps.documents.models import DocumentVersion
+from apps.projects.services.access import ProjectAccessService
 
 
 class CommunicationService:
@@ -40,15 +43,19 @@ class CommunicationService:
         recipient_purposes: Mapping[str, str] | None = None,
         allow_cross_company_internal: bool = False,
         uploaded_files: Iterable = (),
+        document_version_ids: Iterable[str] = (),
+        confirm_external_files: bool = False,
     ) -> CommunicationMessage:
         internal = cls._unique_users(internal_recipients)
         external = cls._unique_external_participants(external_recipients)
         direct_emails = cls._unique_email_addresses(direct_email_recipients)
-        cls._validate_recipients(
-            internal=internal,
-            external=external,
-            direct_emails=direct_emails,
-        )
+        uploaded_files = list(uploaded_files)
+        document_version_ids = list(document_version_ids)
+        if (external or direct_emails) and document_version_ids and not confirm_external_files:
+            raise ValidationError("Confirmez l'envoi des pièces jointes à l'extérieur.")
+        uploaded_size = sum(getattr(uploaded, "size", 0) or 0 for uploaded in uploaded_files)
+        if (external or direct_emails) and uploaded_size > 20 * 1024 * 1024:
+            raise ValidationError("Les pièces jointes envoyées par e-mail ne doivent pas dépasser 20 Mo au total.")
         cls._validate_recipients(
             internal=internal,
             external=external,
@@ -80,12 +87,46 @@ class CommunicationService:
         cls._create_internal_distributions(message, internal, recipient_purposes)
         cls._create_external_distributions(message, external, recipient_purposes)
         cls._create_direct_email_distributions(message, direct_emails, recipient_purposes)
+        cls._create_document_attachments(
+            message=message, author=author, recipients=internal,
+            external=external, direct_emails=direct_emails,
+            version_ids=document_version_ids,
+            uploaded_size=uploaded_size,
+        )
         cls._create_uploaded_attachments(
             message=message,
             author=author,
             uploaded_files=uploaded_files,
         )
         return message
+
+    @staticmethod
+    def _create_document_attachments(*, message, author, recipients, external, direct_emails, version_ids, uploaded_size):
+        raw_ids = list(version_ids)
+        if not raw_ids:
+            return
+        if len(raw_ids) > 20:
+            raise ValidationError("Vous pouvez joindre au maximum 20 documents GED.")
+        try:
+            ids = {UUID(str(item)) for item in raw_ids}
+        except (ValueError, TypeError, AttributeError):
+            raise ValidationError("Une pièce jointe documentaire est invalide.")
+        versions = list(DocumentVersion.objects.select_related("document", "document__project").filter(
+            pk__in=ids,
+            document__project__in=ProjectAccessService.get_accessible_projects(author),
+            document__trashed_at__isnull=True,
+            technical_type=DocumentVersion.TechnicalType.IMAGE,
+        ).filter(document__project__in=message.conversation.projects.all()))
+        if len(versions) != len(ids):
+            raise ValidationError("Choisissez des photos accessibles appartenant à un projet lié au message.")
+        if (external or direct_emails) and uploaded_size + sum(version.file_size for version in versions) > 20 * 1024 * 1024:
+            raise ValidationError("Les pièces jointes envoyées par e-mail ne doivent pas dépasser 20 Mo au total.")
+        for version in versions:
+            if any(not ProjectAccessService.can_access_project(user=recipient, project=version.document.project) for recipient in recipients):
+                raise ValidationError("Un destinataire n'a pas accès au projet de la photo sélectionnée.")
+            attachment = CommunicationMessageAttachment(message=message, document_version=version, uploaded_by=author, original_filename=version.original_filename, mime_type=version.mime_type, file_size=version.file_size)
+            attachment.full_clean()
+            attachment.save()
 
     @classmethod
     @transaction.atomic

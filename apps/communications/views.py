@@ -1,5 +1,7 @@
 
 
+
+
 from __future__ import annotations
 
 from django.contrib.auth.mixins import LoginRequiredMixin
@@ -27,6 +29,7 @@ from apps.communications.models import (
 from apps.communications.services import CommunicationService
 from apps.projects.services.access import ProjectAccessService
 from apps.users.models import User
+from apps.documents.storage import get_document_storage
 
 
 class CommunicationInboxView(
@@ -207,6 +210,7 @@ class CommunicationMessageCreateView(
                         uploaded_files=request.FILES.getlist(
                             "attachments",
                         ),
+                        document_version_ids=request.POST.getlist("document_versions"),
                     )
                 )
 
@@ -417,6 +421,16 @@ class CommunicationAttachmentDownloadView(
             .distinct(),
             pk=self.kwargs["pk"],
         )
+
+        if attachment.document_version_id:
+            version = attachment.document_version
+            if (version.document.trashed_at is not None or not ProjectAccessService.can_access_project(user=request.user, project=version.document.project)):
+                raise Http404("Le document joint n'est pas disponible.")
+            try:
+                file_handle = get_document_storage().open(version.storage_key)
+            except (FileNotFoundError, OSError):
+                raise Http404("Le document joint est introuvable.")
+            return FileResponse(file_handle, as_attachment=True, filename=version.original_filename, content_type=version.mime_type or "application/octet-stream")
 
         if not attachment.uploaded_file:
             raise Http404(

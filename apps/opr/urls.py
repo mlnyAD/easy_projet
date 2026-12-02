@@ -2,6 +2,8 @@
 
 from django.urls import path
 
+from .photo_views import ReservePhotoListView, ReservePhotoAddView, ReservePhotoImportView, ReservePhotoRemoveView, ReservePhotoAnnotateView
+
 from .views import (
     OprCreateView,
     OprListByProjectView,
@@ -20,6 +22,11 @@ app_name = "opr"
 
 
 urlpatterns = [
+    path("reserves/<uuid:pk>/photos/<uuid:photo_pk>/annotate/", ReservePhotoAnnotateView.as_view(), name="reserve-photo-annotate"),
+    path("reserves/<uuid:pk>/photos/", ReservePhotoListView.as_view(), name="reserve-photos"),
+    path("reserves/<uuid:pk>/photos/add/", ReservePhotoAddView.as_view(), name="reserve-photo-add"),
+    path("reserves/<uuid:pk>/photos/import/", ReservePhotoImportView.as_view(), name="reserve-photo-import"),
+    path("reserves/<uuid:pk>/photos/<uuid:photo_pk>/remove/", ReservePhotoRemoveView.as_view(), name="reserve-photo-remove"),
     path("", OprListView.as_view(), name="list"),
     path("new/", OprCreateView.as_view(), name="create"),
     path(

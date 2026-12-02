@@ -1,5 +1,7 @@
 
 
+
+
 {% extends "layout/base.html" %}
 
 {% block content %}
@@ -22,6 +24,9 @@
     </form>
 
     {% if object.pk %}
+        <div class="mt-4">
+            <a class="ep-button ep-button-secondary" href="{% url 'opr:reserve-photos' object.pk %}">Photos de la réserve</a>
+        </div>
         <section class="ep-form-extra-section">
             <div class="ep-form-extra-section-header">
                 <div>

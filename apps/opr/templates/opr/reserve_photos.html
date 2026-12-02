@@ -1,0 +1,37 @@
+
+
+{% extends "layout/base.html" %}
+{% block title %}Photos de la réserve{% endblock %}
+{% block content %}
+<div class="ep-page space-y-6">
+    <a class="ep-button ep-button-secondary" href="{{ return_url }}">Retour à la réserve</a>
+    <h1 class="text-xl font-semibold">Photos : {{ reserve.reference }} — {{ reserve.title }}</h1>
+    <p class="text-sm">La suppression d'une association ne supprime pas le document de la GED.</p>
+    <section class="space-y-4">
+        <h2 class="text-lg font-semibold">Photos associées</h2>
+        <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
+        {% for photo in photos %}
+            <article class="rounded-lg border border-axcio-border-light bg-axcio-surface p-3 dark:border-axcio-border-dark dark:bg-axcio-surface-dark">
+                <a href="{% url 'documents:version-view' photo.version.pk %}"><img class="h-48 w-full object-contain" src="{% url 'documents:version-view' photo.version.pk %}" alt="{{ photo.version.document.title }}"></a>
+                <p class="mt-2 font-medium">{{ photo.version.document.title }}</p>
+                {% if photo.annotated_document and not photo.annotated_document.trashed_at and photo.annotated_document.current_version %}
+                    <a class="ep-button ep-button-secondary mt-2" href="{% url 'documents:version-view' photo.annotated_document.current_version.pk %}">Voir la photo annotée</a>
+                    <a class="ep-button ep-button-secondary mt-2" href="{% url 'documents:version-download' photo.annotated_document.current_version.pk %}">Télécharger la photo annotée</a>
+                {% endif %}
+                {% if can_edit %}<a class="ep-button ep-button-secondary mt-2" href="{% url 'opr:reserve-photo-annotate' reserve.pk photo.pk %}">Annoter</a><form method="post" action="{% url 'opr:reserve-photo-remove' reserve.pk photo.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><button class="ep-button ep-button-secondary mt-2" type="submit">Retirer de la réserve</button></form>{% endif %}
+            </article>
+        {% empty %}<p>Aucune photo associée à cette réserve.</p>{% endfor %}
+        </div>
+    </section>
+    {% if can_edit %}
+    <section class="space-y-3"><h2 class="text-lg font-semibold">Ajouter des photos</h2>
+        <form method="post" enctype="multipart/form-data" action="{% url 'opr:reserve-photo-import' reserve.pk %}" class="space-y-3">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}">{{ form.as_p }}<p>JPEG, PNG ou WebP, 10 photos maximum, 20 Mo par photo.</p><button class="ep-button" type="submit">Importer et associer</button></form>
+    </section>
+    <section class="space-y-3"><h2 class="text-lg font-semibold">Choisir dans la documentation du projet</h2>
+        {% for version in available %}
+        <form method="post" action="{% url 'opr:reserve-photo-add' reserve.pk %}">{% csrf_token %}<input type="hidden" name="next" value="{{ request.get_full_path }}"><input type="hidden" name="version" value="{{ version.pk }}"><span>{{ version.document.title }} — {{ version.document.folder.name }}</span> <button class="ep-button ep-button-secondary" type="submit">Associer</button></form>
+        {% empty %}<p>Aucune autre image disponible.</p>{% endfor %}
+    </section>
+    {% endif %}
+</div>
+{% endblock %}

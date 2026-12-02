@@ -1,6 +1,7 @@
 
 
 {% extends "chantier/base.html" %}
+{% load communication_tags %}
 
 {% block title %}
     Conversation — Chantier
@@ -90,6 +91,16 @@
                     <div class="mt-3 text-sm leading-6">
                         {{ message.body|linebreaksbr }}
                     </div>
+
+                    {% if message.author_id == request.user.id %}
+                        {% for recipient in message.recipients.all %}
+                            {% if recipient.channel == "EMAIL" %}
+                                <p class="mt-2 text-sm text-axcio-text-muted dark:text-axcio-text-muted-dark">
+                                    E-mail à {{ recipient.destination_email }} : {{ recipient.get_status_display }}
+                                </p>
+                            {% endif %}
+                        {% endfor %}
+                    {% endif %}
 
                     {% if message.attachments.all %}
                         <div class="mt-4 space-y-2">
@@ -185,6 +196,7 @@
                         >
                     </div>
 
+                    {% communication_photo_picker "chantier-reply-document-photos" conversation %}
                     <button
                         type="submit"
                         class="inline-flex min-h-11 items-center

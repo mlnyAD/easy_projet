@@ -1,9 +1,13 @@
 
 
+
+
 from __future__ import annotations
 
 from django import template
 from django.db.models import Q
+from django.db.models import F
+from apps.documents.models import DocumentVersion
 
 from apps.communications.models import (
     CommunicationConversation,
@@ -13,6 +17,22 @@ from apps.projects.services.access import ProjectAccessService
 from apps.users.models import User
 
 register = template.Library()
+
+
+@register.inclusion_tag("communications/document_photo_picker.html", takes_context=True)
+def communication_photo_picker(context, picker_id, conversation=None):
+    request = context.get("request")
+    if request is None or not request.user.is_authenticated:
+        return {"photos": (), "picker_id": picker_id}
+    photos = DocumentVersion.objects.filter(
+        document__project__in=ProjectAccessService.get_accessible_projects(request.user),
+        document__trashed_at__isnull=True,
+        document__current_version_id=F("pk"),
+        technical_type=DocumentVersion.TechnicalType.IMAGE,
+    ).select_related("document", "document__project").order_by("document__project__reference", "document__title")
+    if conversation is not None:
+        photos = photos.filter(document__project__in=conversation.projects.all())
+    return {"photos": photos, "picker_id": picker_id}
 
 
 @register.simple_tag(
