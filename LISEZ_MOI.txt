@@ -1,22 +1,10 @@
-MENU UTILISATEUR CHANTIER
+AFFICHAGE DE L'INDICATEUR RÉSERVES
 
-Ce lot utilise les sources de la topbar Chantier, de l'URL de réponse et
-du menu Bureau transmises précédemment. Comparez les fichiers avant de les
-remplacer si vous les avez modifiés depuis, notamment sidebar.html et urls.py.
+Le ZIP remplace deux fichiers de l'accueil : apps/core/views.py et apps/core/templates/core/home.html, reconstruits d'après les sources transmises. Il remplace aussi apps/opr/tests/test_dashboard_reserves.py, pour ajouter un test d'affichage à l'accueil aux quatre tests précédemment corrigés. Comparez les fichiers en cas d'autres modifications locales non communiquées.
 
-Copiez apps et templates à la racine D:\easy_projet en fusionnant les
-dossiers. Le logo doit rester dans static\easy_projet_logo.png.
-
+Extraire à la racine du projet. Aucune migration nécessaire.
 python manage.py check
-python manage.py test apps.chantier.tests.test_account_menu
-python manage.py test apps.chantier.tests
+python manage.py test apps.opr.tests.test_dashboard_reserves
+python manage.py test apps.opr.tests apps.projects.tests
 
-Recompilez les CSS avec la commande habituelle, puis rechargez le navigateur.
-Le nom ouvre le menu. Mon compte réutilise le formulaire et les validations
-Bureau, mais s'affiche dans Chantier ; Enregistrer et Annuler retournent à
-l'accueil Chantier. Vérifiez la photo et le changement de mot de passe.
-
-Support reste désactivé comme dans Bureau. La version utilisée par les menus
-Bureau et Chantier est définie dans templates/layout/version_lines.html.
-Le pied de page Bureau existant n'est pas modifié par ce lot.
-Aucune migration n'est nécessaire. Tests Django non exécutés ici.
+Si nécessaire, recompiler les CSS et actualiser la page. Les tests Django n'ont pas été exécutés dans l'environnement de préparation.

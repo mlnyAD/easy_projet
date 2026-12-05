@@ -2,6 +2,7 @@
 
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from apps.client_configuration.models import DocumentFolderTemplate, DocumentFolderTemplateFolder
 
 from apps.catalogs.models import CatalogType, CatalogValue
 from apps.companies.models import Company
@@ -402,6 +403,7 @@ class ProjectAuthorizedViewTests(TestCase):
             "city": "",
             "country": "",
             "planned_workload_hours": "0",
+            "progress_percent": "0",
             "initial_start_date": "",
             "initial_end_date": "",
             "start_date": "",
@@ -571,6 +573,12 @@ class ProjectAuthorizedViewTests(TestCase):
             reference="CREATE-A-001",
         )
 
+        template = DocumentFolderTemplate.objects.create(
+            client_environment=self.environment_a, name="Arborescence de test",
+        )
+        DocumentFolderTemplateFolder.objects.create(template=template, name="Documents")
+        data["document_folder_template"] = str(template.pk)
+
         response = self.client.post(
             self.get_create_url(),
             data,
@@ -675,7 +683,8 @@ class ProjectAuthorizedViewTests(TestCase):
 
         self.assertContains(
             response,
-            self.get_update_url(
-                self.project_a1
+            reverse(
+                "projects:workspace",
+                kwargs={"pk": self.project_a1.pk},
             ),
         )

@@ -6,6 +6,7 @@ Tests d'intégration de ProjectCompany dans les vues Projet.
 
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from apps.client_configuration.models import DocumentFolderTemplate, DocumentFolderTemplateFolder
 
 from apps.catalogs.models import CatalogType, CatalogValue
 from apps.companies.models import Company
@@ -101,6 +102,7 @@ class ProjectCompanyViewTests(TestCase):
             "city": "",
             "country": "",
             "planned_workload_hours": "0",
+            "progress_percent": "0",
             "initial_start_date": "",
             "initial_end_date": "",
             "start_date": "",
@@ -133,6 +135,12 @@ class ProjectCompanyViewTests(TestCase):
             name="Projet création",
             company=self.company,
         )
+
+        template = DocumentFolderTemplate.objects.create(
+            client_environment=self.client_environment, name="Arborescence de test",
+        )
+        DocumentFolderTemplateFolder.objects.create(template=template, name="Documents")
+        data["document_folder_template"] = str(template.pk)
 
         response = self.client.post(
             reverse("projects:create"),

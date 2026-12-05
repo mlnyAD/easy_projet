@@ -16,6 +16,7 @@ from .reserve_views import (
     OprReserveListView,
     OprReserveUpdateView,
 )
+from .dashboard_views import PortfolioReserveListView
 
 
 app_name = "opr"
@@ -33,6 +34,11 @@ urlpatterns = [
         "projects/<uuid:project_pk>/",
         OprListByProjectView.as_view(),
         name="list-by-project",
+    ),
+    path(
+        "dashboard/reserves/",
+        PortfolioReserveListView.as_view(),
+        name="dashboard-reserves",
     ),
     path(
         "<uuid:opr_pk>/reserves/",

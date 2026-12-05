@@ -1,6 +1,7 @@
 
 
 from django.urls import path
+from .portfolio_views import PortfolioProjectsView
 
 from .views import (
     ProjectCreateView,
@@ -16,6 +17,7 @@ from .views import (
 app_name = "projects"
 
 urlpatterns = [
+    path("dashboard/projects/", PortfolioProjectsView.as_view(), name="portfolio-projects"),
     path(
         "",
         ProjectListView.as_view(),

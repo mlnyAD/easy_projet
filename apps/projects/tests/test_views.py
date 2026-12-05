@@ -2,6 +2,8 @@
 
 from django.test import TestCase, override_settings
 from django.urls import reverse
+from apps.client_configuration.models import DocumentFolderTemplate, DocumentFolderTemplateFolder
+from apps.core.models import ClientEnvironmentMembership
 from datetime import date
 
 from apps.catalogs.models import (
@@ -246,6 +248,7 @@ class ProjectViewTests(TestCase):
             "city": "",
             "country": "",
             "planned_workload_hours": "0",
+            "progress_percent": "0",
             "initial_start_date": "",
             "initial_end_date": "",
             "start_date": "",
@@ -434,6 +437,11 @@ class ProjectViewTests(TestCase):
     # --------------------------------------------------------------
 
     def test_update_adds_internal_participant(self):
+        ClientEnvironmentMembership.objects.create(
+            client_environment=self.client_environment,
+            user=self.new_participant_user,
+            is_active=True,
+        )
         data = self.build_project_data()
 
         data.update(
@@ -767,6 +775,12 @@ class ProjectViewTests(TestCase):
         self,
     ):
         data = self.build_project_data()
+
+        template = DocumentFolderTemplate.objects.create(
+            client_environment=self.client_environment, name="Arborescence de test",
+        )
+        DocumentFolderTemplateFolder.objects.create(template=template, name="Documents")
+        data["document_folder_template"] = str(template.pk)
 
         data.update(
             {

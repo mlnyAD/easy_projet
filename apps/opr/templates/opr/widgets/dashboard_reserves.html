@@ -1,0 +1,8 @@
+<section class="rounded-lg border border-axcio-border-light bg-axcio-surface p-5 dark:border-axcio-border-dark dark:bg-axcio-surface-dark">
+    <h2 class="text-lg font-semibold">Réserves actives</h2>
+    <p class="mt-2 text-3xl font-semibold">{{ summary.total }}</p>
+    <ul class="mt-2 space-y-1 text-sm text-axcio-text-muted dark:text-axcio-text-muted-dark">
+        {% for status in summary.statuses %}<li>{{ status.label }} : {{ status.count }}</li>{% endfor %}
+    </ul>
+    <a class="ep-button ep-button-cancel mt-4" href="{% url 'opr:dashboard-reserves' %}"><span class="ep-button-label">Voir les réserves</span></a>
+</section>

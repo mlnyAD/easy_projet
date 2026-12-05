@@ -1,0 +1,6 @@
+<section class="rounded-lg border border-axcio-border-light bg-axcio-surface p-5 dark:border-axcio-border-dark dark:bg-axcio-surface-dark">
+    <h2 class="text-lg font-semibold">Projets en cours et en validation</h2>
+    <p class="mt-2 text-3xl font-semibold">{{ summary.total }}</p>
+    <p class="mt-2 text-sm text-axcio-text-muted dark:text-axcio-text-muted-dark">En cours : {{ summary.in_progress }} · En validation : {{ summary.in_validation }}</p>
+    <a class="ep-button ep-button-cancel mt-4" href="{% url 'projects:portfolio-projects' %}"><span class="ep-button-label">Voir les projets</span></a>
+</section>

@@ -14,6 +14,8 @@ from apps.core.models import ClientEnvironmentMembership
 from apps.core.services.presentation_mode import (
     PresentationModeService,
 )
+from apps.projects.services.portfolio_dashboard import PortfolioDashboardService
+from apps.opr.dashboard_service import ReserveDashboardService
 
 
 class HomeView(
@@ -71,6 +73,8 @@ class HomeView(
             )
         )
 
+        context["portfolio_summary"] = PortfolioDashboardService.summary(user=self.request.user)
+        context["reserve_summary"] = ReserveDashboardService.summary(user=self.request.user)
         return context
 
 
