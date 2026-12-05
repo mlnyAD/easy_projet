@@ -65,7 +65,7 @@ class ChantierMessageRecipientsTests(TestCase):
     def test_forged_recipient_is_rejected_on_send(self):
         response = self.client.post(reverse("chantier:message-create"), {"project": str(self.project_a.pk), "recipients": [str(self.recipient_b.pk)], "subject": "Test", "body": "Bonjour"})
         self.assertEqual(response.status_code, 200)
-        self.assertIn("Chaque destinataire doit participer au projet sélectionné.", response.context["form"].non_field_errors())
+        self.assertIn("recipients",response.context["form"].errors,)
         self.assertFalse(CommunicationMessage.objects.filter(author=self.user).exists())
 
     def test_login_required(self):

@@ -1,43 +1,22 @@
-REGROUPEMENT DES SCRIPTS JAVASCRIPT
+MENU UTILISATEUR CHANTIER
 
-1. Une sauvegarde Git est recommandée avant l'installation.
-   L'archive est construite à partir des sources mov_scripts.zip reçues.
-   Comparez les cinq templates si vous les avez modifiés depuis cet envoi.
+Ce lot utilise les sources de la topbar Chantier, de l'URL de réponse et
+du menu Bureau transmises précédemment. Comparez les fichiers avant de les
+remplacer si vous les avez modifiés depuis, notamment sidebar.html et urls.py.
 
-2. Copiez le contenu des dossiers apps et static de cette archive à la
-   racine du projet D:\easy_projet en fusionnant les dossiers et en
-   remplaçant les cinq templates existants. Ne supprimez pas les anciens
-   scripts à ce stade : les nouveaux fichiers sont des copies identiques.
-
-3. Dans PowerShell, depuis D:\easy_projet, vérifiez les nouveaux chemins :
+Copiez apps et templates à la racine D:\easy_projet en fusionnant les
+dossiers. Le logo doit rester dans static\easy_projet_logo.png.
 
 python manage.py check
-python manage.py findstatic js/opr/photo_editor.js js/chantier/message_recipients.js js/documents/explorer.js js/documents/tree_commands.js js/documents/photo_album.js js/documents/favorites.js js/framework/notifications.js js/planning/planning_ai_panel.js --verbosity 2
+python manage.py test apps.chantier.tests.test_account_menu
+python manage.py test apps.chantier.tests
 
-   Relancez le serveur si nécessaire puis vérifiez l'éditeur de photos,
-   le choix des destinataires, la documentation, les favoris, l'album
-   photo et les notifications. Actualisez le navigateur et contrôlez
-   l'absence d'erreurs 404 dans la console réseau.
+Recompilez les CSS avec la commande habituelle, puis rechargez le navigateur.
+Le nom ouvre le menu. Mon compte réutilise le formulaire et les validations
+Bureau, mais s'affiche dans Chantier ; Enregistrer et Annuler retournent à
+l'accueil Chantier. Vérifiez la photo et le changement de mot de passe.
 
-4. Après validation, supprimez UNIQUEMENT les huit copies ci-dessous,
-   depuis D:\easy_projet :
-
-Remove-Item -LiteralPath 'apps\opr\static\opr\photo_editor.js'
-Remove-Item -LiteralPath 'apps\chantier\static\chantier\message_recipients.js'
-Remove-Item -LiteralPath 'apps\documents\static\documents\js\explorer.js'
-Remove-Item -LiteralPath 'apps\documents\static\documents\js\tree_commands.js'
-Remove-Item -LiteralPath 'apps\documents\static\documents\js\favorites.js'
-Remove-Item -LiteralPath 'apps\documents\static\documents\js\photo_album.js'
-Remove-Item -LiteralPath 'apps\notifications\static\js\framework\notifications.js'
-Remove-Item -LiteralPath 'apps\planning\static\planning\js\planning_ai_panel.js'
-
-   Ces commandes ne suppriment pas les dossiers ni leurs autres contenus.
-   Vérifiez avec git status, puis créez un commit après les tests.
-
-Le script notifications conserve son URL js/framework/notifications.js.
-Le script planning_ai_panel.js n'a pas de référence trouvée dans les
-sources fournies ; il a été conservé dans static/js/planning/.
-
-Aucune modification de settings.py ni migration n'est nécessaire avec la
-configuration fournie. Si votre déploiement utilise collectstatic,
-effectuez à nouveau la collecte selon votre procédure de déploiement.
+Support reste désactivé comme dans Bureau. La version utilisée par les menus
+Bureau et Chantier est définie dans templates/layout/version_lines.html.
+Le pied de page Bureau existant n'est pas modifié par ce lot.
+Aucune migration n'est nécessaire. Tests Django non exécutés ici.

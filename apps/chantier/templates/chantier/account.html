@@ -1,0 +1,21 @@
+{% extends "chantier/base.html" %}
+{% load static %}
+{% block title %}Mon compte — Chantier{% endblock %}
+{% block content %}
+<form method="post" enctype="multipart/form-data" novalidate class="ep-form">
+    {% csrf_token %}
+    {% include "edf/form/header.html" %}
+    {% include "edf/form/messages.html" %}
+    {% include "edf/form/sections.html" %}
+    {% if form_view.collections %}
+        <div class="ep-form-collections">{% for collection in form_view.collections %}{% include "edf/form/collection.html" %}{% endfor %}</div>
+    {% endif %}
+    {% include "edf/form/actions.html" %}
+</form>
+{% include "edf/catalogs/incremental_dialog.html" %}
+{% if form_extra_template %}{% include form_extra_template %}{% endif %}
+<script src="{% static 'js/forms/form_behaviors.js' %}?v=2" defer></script>
+<script src="{% static 'js/forms/catalog_incremental.js' %}?v=3" defer></script>
+<script src="{% static 'js/framework/file_upload.js' %}?v=1" defer></script>
+<script src="{% static 'js/framework/form_collection.js' %}" defer></script>
+{% endblock %}

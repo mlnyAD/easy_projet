@@ -9,6 +9,36 @@
     "
 >
 
+    <details>
+        <summary class="block cursor-pointer" style="list-style: none;">
+            <span class="ep-communication-summary-heading">
+                <span class="min-w-0 flex-1 truncate font-semibold">
+                    {% if message.author_id == request.user.id %}
+                        {% with recipient=message.recipients.all.0 %}
+                            {% if recipient.user %}
+                                {{ recipient.user }}
+                            {% elif recipient.external_participant %}
+                                {{ recipient.external_participant }}
+                            {% elif recipient.destination_email %}
+                                {{ recipient.destination_email }}
+                            {% else %}
+                                Destinataire non disponible
+                            {% endif %}
+                        {% endwith %}
+                    {% elif message.author %}
+                        {{ message.author }}
+                    {% else %}
+                        {{ message.sender_name|default:message.sender_email|default:"Système" }}
+                    {% endif %}
+                </span>
+                <span class="ep-communication-summary-trash" role="img" aria-label="Suppression à venir" title="Suppression à venir">
+                    <i data-lucide="trash-2" class="h-4 w-4" aria-hidden="true"></i>
+                </span>
+            </span>
+            <span class="mt-1 block truncate text-sm">{{ message.subject|default:"Message" }}</span>
+            <time class="mt-1 block text-xs text-axcio-text-muted dark:text-axcio-text-muted-dark" datetime="{{ message.created_at|date:'c' }}">{{ message.created_at|date:"d/m/Y H:i" }}</time>
+        </summary>
+
     <div class="ep-communication-message-header">
 
         {% if message.author %}
@@ -338,4 +368,6 @@
 
     {% endif %}
 
+    <a href="{% url 'communications:reply' message.pk %}" data-communication-reply class="inline-flex min-h-10 items-center rounded-md px-3 py-2 text-sm font-medium text-axcio-light">Répondre à ce message</a>
+    </details>
 </article>

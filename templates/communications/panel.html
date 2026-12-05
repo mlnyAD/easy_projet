@@ -2,6 +2,7 @@
 
 
 
+{% load static %}
 <aside
     class="ep-communication-panel"
     aria-label="Messagerie"
@@ -53,6 +54,10 @@
         </div>
     </header>
 
+    <div data-unread-notice hidden style="padding: 0.5rem 0.75rem;">
+        <span>Nouveau message disponible.</span>
+        <button type="button" data-unread-refresh class="text-sm font-medium text-axcio-light">Actualiser la liste</button>
+    </div>
     <div
         class="ep-communication-panel-thread"
         data-communication-thread
@@ -79,6 +84,11 @@
         {% endif %}
     </div>
 
+    <section data-communication-reply-panel aria-label="Réponse au message" style="display: none; flex: 1 1 0%; min-height: 0; overflow-y: auto; padding: 0.75rem;">
+        <button type="button" data-communication-reply-close class="min-h-11 text-sm font-medium text-axcio-light">← Retour aux messages</button>
+        <p data-communication-reply-status role="status" aria-live="polite"></p>
+        <div data-communication-reply-content></div>
+    </section>
     <footer class="ep-communication-composer">
         <button
             type="button"
@@ -130,9 +140,33 @@
                 enctype="multipart/form-data"
                 action="{% url 'communications:message-create' %}"
                 data-communication-form
+                data-recipients-url="{% url 'communications:recipients' %}"
             >
                 {% csrf_token %}
 
+                <div class="ep-communication-subject-field" data-scope-environment>
+                    <label for="communication-environment" class="ep-communication-recipient-label">Environnement client</label>
+                    <select id="communication-environment" name="environment" class="ep-communication-subject-input" data-scope-environment-select>
+                        <option value="">Choisissez un environnement client</option>
+                        {% for environment in communication_environments %}<option value="{{ environment.pk }}">{{ environment }}</option>{% endfor %}
+                    </select>
+                </div>
+                <div class="ep-communication-recipient-field">
+                    <span class="ep-communication-recipient-label">Destinataires</span>
+                    <label><input type="checkbox" data-scope-all> Tous les opérateurs connus</label>
+                    <p data-scope-status role="status" aria-live="polite"></p>
+                    <div class="ep-communication-recipient-group" data-scope-list></div>
+                </div>
+                <div class="ep-communication-subject-field">
+                    <label for="communication-external-to" class="ep-communication-recipient-label">Adresses externes À</label>
+                    <textarea id="communication-external-to" name="external_to" rows="2" maxlength="2540" class="ep-communication-subject-input" placeholder="Une adresse par ligne"></textarea>
+                </div>
+                <div class="ep-communication-subject-field">
+                    <label for="communication-external-cc" class="ep-communication-recipient-label">Adresses externes CC</label>
+                    <textarea id="communication-external-cc" name="external_cc" rows="2" maxlength="2540" class="ep-communication-subject-input" placeholder="Une adresse par ligne"></textarea>
+                    <p class="text-sm">Les adresses sont visibles par les destinataires du même e-mail.</p>
+                </div>
+                {% comment %}
                 <div class="ep-communication-recipient-field">
                     <span class="ep-communication-recipient-label">
                         Destinataires
@@ -205,6 +239,7 @@
                     {% endif %}
                 </div>
 
+                {% endcomment %}
                 <div class="ep-communication-subject-field">
                     <label
                         for="communication-subject"
@@ -235,17 +270,19 @@
                     <select
                         id="communication-projects"
                         name="projects"
-                        multiple
+                        data-scope-project
                         class="ep-communication-subject-input"
                     >
+                        <option value="">Aucun projet associé</option>
                         {% for project in communication_projects %}
-                            <option value="{{ project.pk }}">
+                            <option value="{{ project.pk }}" {% if communication_current_project.pk == project.pk %}selected{% endif %}>
                                 {{ project.reference }} — {{ project.name }}
                             </option>
                         {% endfor %}
                     </select>
                 </div>
 
+                <label class="inline-flex items-start gap-2 text-sm"><input type="checkbox" name="confirm_external_files"> Je confirme l’envoi des pièces jointes à l’extérieur.</label>
                 {% load communication_tags %}
                 {% communication_photo_picker "bureau-document-photos" %}
                 <textarea
@@ -286,19 +323,21 @@
                             ep-communication-composer-secondary-actions
                         "
                     >
-                        <button
-                            type="button"
-                            class="ep-communication-composer-button"
-                            title="Joindre des fichiers"
-                            aria-label="Joindre des fichiers"
-                            data-communication-file-button
-                        >
-                            <i
-                                data-lucide="paperclip"
-                                class="ep-communication-panel-icon"
-                                aria-hidden="true"
-                            ></i>
-                        </button>
+                    <button
+                        type="button"
+                        class="ep-communication-composer-button ep-communication-composer-button--labeled"
+                        title="Joindre des fichiers"
+                        aria-label="Joindre des fichiers"
+                        data-communication-file-button
+                    >
+                        <i
+                            data-lucide="paperclip"
+                            class="ep-communication-panel-icon"
+                            aria-hidden="true"
+                        ></i>
+
+                        <span>Joindre des fichiers</span>
+                    </button>
                     </div>
 
                     <button
@@ -322,3 +361,4 @@
         </div>
     </footer>
 </aside>
+<script src="{% static 'js/framework/message_scope.js' %}?v=1" defer></script>

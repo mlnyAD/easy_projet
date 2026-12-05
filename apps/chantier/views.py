@@ -565,6 +565,7 @@ class ChantierMessageDetailView(
     """
 
     template_name = "chantier/message_detail.html"
+    http_method_names = ["get", "head", "options"]
 
     def get(
         self,
@@ -631,7 +632,7 @@ class ChantierMessageDetailView(
             CommunicationService.send_message(
                 conversation=conversation,
                 author=request.user,
-                subject=conversation.title,
+                subject=conversation.chantier_messages[0].subject,
                 body=form.cleaned_data["body"],
                 internal_recipients=[recipient],
                 allow_cross_company_internal=True,
@@ -695,6 +696,7 @@ class ChantierMessageDetailView(
                     ChantierMessageService
                     .get_conversation_messages(
                         conversation=conversation,
+                        user=request.user,
                     )
                 ),
                 "reply_recipient": (

@@ -5,6 +5,7 @@ from django.core.validators import validate_email
 import re
 
 from apps.projects.models import Project
+from apps.core.models import ClientEnvironment
 from apps.users.models import User
 
 
@@ -92,6 +93,12 @@ class ChantierNewMessageForm(ChantierMessageForm):
         },
     )
 
+    environment = forms.ModelChoiceField(
+        label="Environnement client", queryset=ClientEnvironment.objects.none(),
+        required=False, empty_label="Choisissez un environnement client",
+        widget=forms.Select(attrs={"class": FIELD_CLASSES}),
+    )
+
     external_emails = forms.CharField(
         label="Destinataires externes par e-mail",
         required=False,
@@ -137,6 +144,7 @@ class ChantierNewMessageForm(ChantierMessageForm):
         *args,
         projects,
         recipients,
+        environments=None,
         **kwargs,
     ):
         super().__init__(
@@ -146,6 +154,8 @@ class ChantierNewMessageForm(ChantierMessageForm):
 
         self.fields["project"].queryset = projects
         self.fields["recipients"].queryset = recipients
+        if environments is not None:
+            self.fields["environment"].queryset = environments
 
 
 class ChantierTaskMessageForm(ChantierMessageForm):

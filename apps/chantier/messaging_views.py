@@ -23,6 +23,10 @@ from apps.chantier.services.messages import (
 from apps.communications.services import (
     CommunicationService,
 )
+from apps.communications.recipient_scope import CommunicationRecipientScope
+from apps.chantier.services.project_context import ChantierProjectContextService
+from apps.users.models import User
+from apps.projects.services.access import ProjectAccessService
 
 
 class ChantierMessageRecipientsView(LoginRequiredMixin, View):
@@ -89,8 +93,9 @@ class ChantierMessageCreateView(
 
         try:
             if recipients:
-                ChantierMessageService.validate_new_message_recipients(
+                CommunicationRecipientScope.validate_recipients(
                     user=request.user, recipients=recipients, project=project,
+                    environment_id=form.cleaned_data["environment"].pk if form.cleaned_data["environment"] else None,
                 )
 
             with transaction.atomic():
@@ -147,18 +152,31 @@ class ChantierMessageCreateView(
         *,
         data=None,
     ):
+        projects = CommunicationRecipientScope.projects(user=self.request.user)
+        environments = CommunicationRecipientScope.environments(user=self.request.user)
+        project = None
+        environment_id = None
+        initial = {}
+        if data is not None:
+            try:
+                if data.get("project"):
+                    project = projects.filter(pk=data.get("project")).first()
+            except (ValidationError, ValueError):
+                pass
+            environment_id = data.get("environment") or None
+        else:
+            project = ChantierProjectContextService.get_current_project(user=self.request.user, session=self.request.session)
+            if project and projects.filter(pk=project.pk).exists():
+                initial["project"] = project.pk
+            else:
+                project = None
+        try:
+            recipients = CommunicationRecipientScope.recipients(user=self.request.user, project=project, environment_id=environment_id)
+        except ValidationError:
+            recipients = User.objects.none()
         return ChantierNewMessageForm(
             data=data,
-            projects=(
-                ChantierMessageService.get_message_projects(
-                    user=self.request.user,
-                )
-            ),
-            recipients=(
-                ChantierMessageService.get_message_recipients(
-                    user=self.request.user,
-                )
-            ),
+            projects=projects, recipients=recipients, environments=environments, initial=initial,
         )
 
     def render_form(

@@ -2,7 +2,7 @@
 
 
 
-{% load communication_tags %}
+{% load communication_tags static %}
 
 
 
@@ -431,6 +431,8 @@
             aria-expanded="false"
             title="Messagerie"
             data-communication-toggle
+            data-unread-url="{% url 'communications:unread-status' %}"
+            data-unread-style="bureau"
         >
             <i
                 data-lucide="messages-square"
@@ -451,6 +453,7 @@
                 </span>
             {% endif %}
         </button>
+        <script src="{% static 'js/framework/unread_messages.js' %}" defer></script>
 
         {# ----------------------------------------------------------- #}
         {# Assistant IA                                                #}

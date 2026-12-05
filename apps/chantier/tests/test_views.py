@@ -558,10 +558,13 @@ def test_home_contains_only_accessible_projects(
             message.conversation.title,
         )
 
-        self.assertContains(
+        self.assertNotContains(
             response,
             message.body,
         )
+
+        self.assertContains(response, str(message.author))
+        self.assertContains(response, message.subject)
 
     def test_opening_conversation_marks_current_user_message_as_read(
         self,
@@ -617,13 +620,14 @@ def test_home_contains_only_accessible_projects(
 
         response = self.client.post(
             reverse(
-                "chantier:message-detail",
+                "chantier:message-reply",
                 kwargs={
-                    "conversation_pk": conversation.pk,
+                    "message_pk": first_message.pk,
                 },
             ),
             {
                 "body": "Oui, je suis sur place.",
+                "recipients": [str(self.project_manager.pk)],
             },
         )
 

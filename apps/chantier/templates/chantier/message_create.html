@@ -51,7 +51,7 @@
             enctype="multipart/form-data"
             class="space-y-5"
             data-recipient-form
-            data-recipients-url="{% url 'chantier:message-recipients' %}"
+            data-recipients-url="{% url 'communications:recipients' %}"
         >
             {% csrf_token %}
 
@@ -68,6 +68,11 @@
 
             {% endif %}
 
+            <section data-scope-environment class="rounded-lg border border-axcio-border-light bg-axcio-surface p-4 dark:border-axcio-border-dark dark:bg-axcio-surface-dark">
+                <label for="{{ form.environment.id_for_label }}" class="mb-2 block text-sm font-semibold">{{ form.environment.label }}</label>
+                {{ form.environment }}
+                {% for error in form.environment.errors %}<p class="mt-2 text-sm text-red-600">{{ error }}</p>{% endfor %}
+            </section>
             <section
                 class="
                     rounded-lg border border-axcio-border-light
@@ -120,8 +125,10 @@
                         dark:text-axcio-text-muted-dark
                     "
                 >
-                    Seuls les participants de vos projets sont proposés.
+                    La liste dépend du projet ou de l’environnement choisi.
                 </p>
+
+                <label class="mt-3 flex items-center gap-2 text-sm"><input type="checkbox" data-scope-all> Tous les opérateurs connus</label>
 
                 <p class="mt-2 text-sm text-axcio-text-muted dark:text-axcio-text-muted-dark" data-recipient-status role="status" aria-live="polite"></p>
                 <button type="button" class="text-sm font-medium text-axcio-light" data-retry-recipients hidden>Réessayer</button>
@@ -218,7 +225,7 @@
                     type="file"
                     name="attachments"
                     multiple
-                    class="block w-full text-sm"
+                    class="ep-file ep-file--button"
                 >
 
                 <p
@@ -259,6 +266,6 @@
 
     </section>
 
-    <script src="{% static 'js/chantier/message_recipients.js' %}?v=1" defer></script>
+    <script src="{% static 'js/framework/message_scope.js' %}?v=1" defer></script>
 
 {% endblock %}

@@ -14,6 +14,7 @@ from apps.communications.models import (
     CommunicationMessageRecipient,
 )
 from apps.projects.services.access import ProjectAccessService
+from apps.communications.recipient_scope import CommunicationRecipientScope
 from apps.users.models import User
 
 register = template.Library()
@@ -229,8 +230,10 @@ def communication_panel(
             internal_recipients
         ),
         "communication_projects": (
-            ProjectAccessService
-            .get_accessible_projects(user)
+            CommunicationRecipientScope
+            .projects(user=user)
             .order_by("reference")
         ),
+        "communication_environments": CommunicationRecipientScope.environments(user=user),
+        "communication_current_project": project if project and CommunicationRecipientScope.projects(user=user).filter(pk=project.pk).exists() else None,
     }

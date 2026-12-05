@@ -4,8 +4,11 @@
 
 from __future__ import annotations
 
+import re
+
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import ValidationError
+from django.core.validators import validate_email
 from django.db import transaction
 from django.db.models import Q
 from django.http import (
@@ -27,9 +30,31 @@ from apps.communications.models import (
     CommunicationMessageRecipient,
 )
 from apps.communications.services import CommunicationService
+from apps.communications.recipient_scope import CommunicationRecipientScope
 from apps.projects.services.access import ProjectAccessService
 from apps.users.models import User
 from apps.documents.storage import get_document_storage
+
+
+class CommunicationRecipientsView(LoginRequiredMixin, View):
+    def get(self, request):
+        project_id = request.GET.get("project", "").strip()
+        environment_id = request.GET.get("environment", "").strip() or None
+        try:
+            project = None
+            if project_id:
+                try:
+                    project = CommunicationRecipientScope.projects(user=request.user).filter(pk=project_id).first()
+                except (ValidationError, ValueError):
+                    project = None
+                if project is None:
+                    raise ValidationError("Ce projet n'est pas accessible.")
+            recipients = CommunicationRecipientScope.recipients(user=request.user, project=project, environment_id=environment_id)
+            response = JsonResponse({"recipients": [{"id": str(u.pk), "label": str(u)} for u in recipients]})
+        except ValidationError as error:
+            response = JsonResponse({"error": error.messages[0]}, status=400)
+        response["Cache-Control"] = "private, no-store"
+        return response
 
 
 class CommunicationInboxView(
@@ -104,20 +129,16 @@ class CommunicationMessageCreateView(
         internal_ids = request.POST.getlist(
             "internal_recipients"
         )
-        project_ids = request.POST.getlist(
-            "projects"
-        )
+        project_ids = [value for value in request.POST.getlist("projects") if value.strip()]
 
         try:
-            internal_recipients = (
-                self.get_internal_recipients(
-                    recipient_ids=internal_ids,
-                )
-            )
-
             projects = self.get_projects(
                 project_ids=project_ids,
             )
+
+            if len(project_ids) > 1:
+                raise ValidationError("Sélectionnez un seul projet au maximum.")
+            internal_recipients = list(User.objects.filter(pk__in=internal_ids, is_active=True))
 
             if (
                 len(internal_recipients)
@@ -142,7 +163,33 @@ class CommunicationMessageCreateView(
                     }
                 )
 
+            if internal_recipients:
+                CommunicationRecipientScope.validate_recipients(
+                    user=request.user, recipients=internal_recipients,
+                    project=projects[0] if projects else None,
+                    environment_id=request.POST.get("environment") or None,
+                )
+
             recipient_purposes = {}
+            external_emails = {}
+            for field, purpose in (("external_to", "ACTION"), ("external_cc", "INFORMATION")):
+                raw = request.POST.get(field, "")
+                if len(raw) > 2540:
+                    raise ValidationError("La liste des adresses e-mail est trop longue.")
+                for value in re.split(r"[,;\n]+", raw):
+                    email = value.strip().lower()
+                    if not email:
+                        continue
+                    validate_email(email)
+                    if email in external_emails and external_emails[email] != purpose:
+                        raise ValidationError("Une adresse ne peut pas être à la fois en À et en CC.")
+                    external_emails[email] = purpose
+            if len(external_emails) > 10:
+                raise ValidationError("Dix adresses e-mail maximum sont autorisées.")
+            recipient_purposes.update(external_emails)
+            confirmed = request.POST.get("confirm_external_files") == "on"
+            if external_emails and (request.FILES.getlist("attachments") or request.POST.getlist("document_versions")) and not confirmed:
+                raise ValidationError("Confirmez l'envoi des pièces jointes à l'extérieur.")
 
             for recipient in internal_recipients:
                 recipient_purposes[
@@ -204,6 +251,8 @@ class CommunicationMessageCreateView(
                         internal_recipients=(
                             internal_recipients
                         ),
+                        direct_email_recipients=list(external_emails),
+                        allow_cross_company_internal=True,
                         recipient_purposes=(
                             recipient_purposes
                         ),
@@ -211,6 +260,7 @@ class CommunicationMessageCreateView(
                             "attachments",
                         ),
                         document_version_ids=request.POST.getlist("document_versions"),
+                        confirm_external_files=confirmed,
                     )
                 )
 
@@ -294,10 +344,8 @@ class CommunicationMessageCreateView(
             return []
 
         return list(
-            ProjectAccessService
-            .get_accessible_projects(
-                self.request.user
-            )
+            CommunicationRecipientScope
+            .projects(user=self.request.user)
             .filter(
                 pk__in=project_ids,
             )
@@ -416,8 +464,10 @@ class CommunicationAttachmentDownloadView(
                 )
                 | Q(
                     message__recipients__user=request.user,
+                    message__recipients__channel=CommunicationMessageRecipient.Channel.INTERNAL,
                 )
             )
+            .filter(message__is_active=True, message__conversation__is_active=True)
             .distinct(),
             pk=self.kwargs["pk"],
         )

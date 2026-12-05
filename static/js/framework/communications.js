@@ -357,6 +357,137 @@
         refreshIcons();
     }
 
+    // Ouvre le formulaire existant dans le volet, sans changer de page.
+    const replyPanel = panel.querySelector("[data-communication-reply-panel]");
+    const replyContent = panel.querySelector("[data-communication-reply-content]");
+    const replyStatus = panel.querySelector("[data-communication-reply-status]");
+    const replyClose = panel.querySelector("[data-communication-reply-close]");
+    const composer = panel.querySelector(".ep-communication-composer");
+    let replyUrl = null;
+    let replyBusy = false;
+    let replySequence = 0;
+    let replyController = null;
+
+    function replyHasDraft() {
+        const body = replyContent.querySelector('textarea[name="body"]');
+        const files = replyContent.querySelector('input[type="file"]');
+        return Boolean((body && body.value.trim()) || (files && files.files.length));
+    }
+
+    function closeReply(sent) {
+        if (replyBusy) return;
+        if (!sent && replyHasDraft() && !window.confirm("Abandonner la réponse en cours ?")) return;
+        replySequence += 1;
+        if (replyController) replyController.abort();
+        replyPanel.style.display = "none";
+        thread.style.display = "";
+        if (composer) composer.style.display = "";
+        replyContent.replaceChildren();
+        replyStatus.textContent = "";
+        replyUrl = null;
+    }
+
+    async function loadReply(url) {
+        if (replyController) replyController.abort();
+        replyController = new AbortController();
+        const sequence = ++replySequence;
+        replyStatus.textContent = "Chargement de la réponse…";
+        try {
+            const response = await fetch(url, {credentials: "same-origin", signal: replyController.signal});
+            if (!response.ok || response.redirected) throw new Error();
+            const html = await response.text();
+            const doc = new DOMParser().parseFromString(html, "text/html");
+            const fragment = doc.querySelector("[data-reply-fragment]");
+            if (!fragment) throw new Error();
+            if (sequence !== replySequence) return;
+            replyUrl = response.url;
+            replyContent.replaceChildren(fragment);
+            const back = replyContent.querySelector("[data-reply-page-back]");
+            if (back) back.remove();
+            replyStatus.textContent = "";
+        } catch (error) {
+            if (error.name === "AbortError" || sequence !== replySequence) return;
+            replyStatus.textContent = "Impossible de charger la réponse. Revenez aux messages et réessayez.";
+        }
+    }
+
+    if (replyPanel && replyContent && replyStatus && replyClose && thread) {
+        replyClose.addEventListener("click", () => closeReply(false));
+        thread.addEventListener("click", function (event) {
+            const link = event.target.closest("a[data-communication-reply]");
+            if (!link || !thread.contains(link)) return;
+            event.preventDefault();
+            setComposerOpen(false);
+            thread.style.display = "none";
+            if (composer) composer.style.display = "none";
+            replyPanel.style.display = "block";
+            replyContent.replaceChildren();
+            loadReply(link.href);
+        });
+        replyContent.addEventListener("click", function (event) {
+            const link = event.target.closest("a[href^='?mode=']");
+            if (!link || !replyUrl || replyBusy) return;
+            event.preventDefault();
+            if (replyHasDraft() && !window.confirm("Changer de sélection effacera la réponse en cours. Continuer ?")) return;
+            loadReply(new URL(link.getAttribute("href"), replyUrl).href);
+        });
+        replyContent.addEventListener("submit", async function (event) {
+            const form = event.target;
+            if (!(form instanceof HTMLFormElement) || !replyUrl || replyBusy) return;
+            event.preventDefault();
+            const method = (form.method || "get").toLowerCase();
+            if (method === "get") {
+                if (replyHasDraft() && !window.confirm("Changer d’environnement effacera la réponse en cours. Continuer ?")) return;
+                const url = new URL(replyUrl);
+                url.search = new URLSearchParams(new FormData(form)).toString();
+                await loadReply(url.href);
+                return;
+            }
+            replyBusy = true;
+            const button = form.querySelector('button[type="submit"]');
+            if (button) button.disabled = true;
+            replyStatus.textContent = "Envoi en cours…";
+            try {
+                const response = await fetch(replyUrl, {
+                    method: "POST", body: new FormData(form), credentials: "same-origin",
+                    headers: {"X-Requested-With": "XMLHttpRequest"},
+                });
+                if (!response.ok || response.redirected) throw new Error();
+                if ((response.headers.get("content-type") || "").includes("application/json")) {
+                    const data = await response.json();
+                    if (!data.ok) throw new Error();
+                    replyBusy = false;
+                    closeReply(true);
+                    try {
+                        const page = await fetch(window.location.href, {credentials: "same-origin"});
+                        if (!page.ok || page.redirected) throw new Error();
+                        const doc = new DOMParser().parseFromString(await page.text(), "text/html");
+                        const updatedThread = doc.querySelector("[data-communication-panel] [data-communication-thread]");
+                        if (!updatedThread) throw new Error();
+                        thread.innerHTML = updatedThread.innerHTML;
+                        refreshIcons();
+                        scrollToBottom();
+                    } catch {
+                        window.alert("Réponse envoyée. Actualisez la page pour l’afficher.");
+                    }
+                } else {
+                    const doc = new DOMParser().parseFromString(await response.text(), "text/html");
+                    const fragment = doc.querySelector("[data-reply-fragment]");
+                    if (!fragment) throw new Error();
+                    replyContent.replaceChildren(fragment);
+                    const back = replyContent.querySelector("[data-reply-page-back]");
+                    if (back) back.remove();
+                    replyStatus.textContent = "Vérifiez les informations du formulaire.";
+                }
+            } catch {
+                replyStatus.textContent = "L'envoi n'a pas pu être confirmé. Vérifiez la conversation avant de réessayer.";
+            } finally {
+                replyBusy = false;
+                if (button) button.disabled = false;
+            }
+        });
+    }
+
     toggle.addEventListener(
         "click",
         function () {

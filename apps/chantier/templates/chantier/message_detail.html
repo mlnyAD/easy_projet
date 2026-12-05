@@ -33,7 +33,7 @@
             </p>
 
             <h1 class="mt-1 text-xl font-semibold">
-                {{ conversation.title|default:"Conversation" }}
+                {{ conversation.chantier_messages.0.subject|default:"Conversation" }}
             </h1>
 
             {% if conversation.projects.all %}
@@ -82,6 +82,25 @@
                         </p>
                     </div>
 
+                    {% if message.recipients.all %}
+                        <div class="mt-3 space-y-1 text-sm text-axcio-text-muted dark:text-axcio-text-muted-dark" aria-label="Destinataires du message">
+                            {% for recipient in message.recipients.all %}
+                                <p class="break-words">
+                                    {% if recipient.purpose == "ACTION" %}À{% else %}CC{% endif %} :
+                                    {% if recipient.user %}
+                                        {{ recipient.user }}
+                                    {% elif recipient.destination_email %}
+                                        {{ recipient.destination_email }}
+                                    {% elif recipient.external_participant %}
+                                        {{ recipient.external_participant }}
+                                    {% else %}
+                                        Destinataire non disponible
+                                    {% endif %}
+                                </p>
+                            {% endfor %}
+                        </div>
+                    {% endif %}
+
                     {% if message.subject %}
                         <p class="mt-3 font-medium">
                             {{ message.subject }}
@@ -123,6 +142,7 @@
                             {% endfor %}
                         </div>
                     {% endif %}
+                    <a href="{% url 'chantier:message-reply' message.pk %}" class="mt-4 inline-flex min-h-11 items-center rounded-md bg-axcio-light px-4 py-2 text-sm font-medium text-white">Répondre à ce message</a>
                 </article>
 
             {% empty %}
@@ -135,7 +155,8 @@
             {% endfor %}
         </div>
 
-        {% if reply_recipient %}
+        {% comment %}L'ancien formulaire répondait au dernier auteur de la conversation.{% endcomment %}
+        {% if False and reply_recipient %}
             <section
                 class="rounded-lg border border-axcio-border-light
                        bg-axcio-surface p-4

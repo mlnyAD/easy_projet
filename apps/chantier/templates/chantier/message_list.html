@@ -56,6 +56,10 @@
             Nouveau message
         </a>
 
+        <div data-unread-chantier-notice hidden class="rounded-lg border border-axcio-light p-3 text-sm">
+            Nouveau message disponible.
+            <button type="button" data-unread-chantier-refresh class="font-medium text-axcio-light">Actualiser la liste</button>
+        </div>
         <div class="space-y-3">
             {% for conversation in conversations %}
 
@@ -77,23 +81,19 @@
                             class="flex items-start justify-between gap-3"
                         >
                             <div class="min-w-0">
-                                <p class="font-semibold">
-                                    {{ conversation.title|default:"Message" }}
+                                <p class="truncate font-semibold">
+                                    {% if last_message.author %}
+                                        {{ last_message.author }}
+                                    {% else %}
+                                        {{ last_message.sender_name|default:last_message.sender_email|default:"Système" }}
+                                    {% endif %}
                                 </p>
-
-                                {% if last_message %}
-                                    <p
-                                        class="mt-1 text-sm
-                                               text-axcio-text-muted
-                                               dark:text-axcio-text-muted-dark"
-                                    >
-                                        {% if last_message.author %}
-                                            {{ last_message.author }}
-                                        {% else %}
-                                            {{ last_message.sender_name }}
-                                        {% endif %}
-                                    </p>
-                                {% endif %}
+                                <p class="mt-1 truncate text-sm">
+                                    {{ last_message.subject|default:"Message" }}
+                                </p>
+                                <p class="mt-1 text-xs text-axcio-text-muted dark:text-axcio-text-muted-dark">
+                                    {{ last_message.created_at|date:"d/m/Y H:i" }}
+                                </p>
                             </div>
 
                             {% if conversation.has_unread %}
@@ -107,35 +107,6 @@
                             {% endif %}
                         </div>
 
-                        {% if conversation.projects.all %}
-                            <p
-                                class="mt-2 truncate text-xs
-                                       text-axcio-text-muted
-                                       dark:text-axcio-text-muted-dark"
-                            >
-                                {% for project in conversation.projects.all %}
-                                    {{ project.reference }}{% if not forloop.last %} · {% endif %}
-                                {% endfor %}
-                            </p>
-                        {% endif %}
-
-                        {% if last_message %}
-                            <p
-                                class="mt-3 truncate text-sm
-                                       text-axcio-text-muted
-                                       dark:text-axcio-text-muted-dark"
-                            >
-                                {{ last_message.body }}
-                            </p>
-
-                            <p
-                                class="mt-3 text-xs
-                                       text-axcio-text-muted
-                                       dark:text-axcio-text-muted-dark"
-                            >
-                                {{ last_message.created_at|date:"d/m/Y H:i" }}
-                            </p>
-                        {% endif %}
                     </a>
                 {% endwith %}
 

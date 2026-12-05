@@ -1,0 +1,90 @@
+{% extends "layout/base.html" %}
+{% load communication_tags %}
+{% block title %}Répondre au message{% endblock %}
+{% block content %}
+<section class="space-y-5" data-reply-fragment>
+    <a href="{% url 'communications:inbox' %}" data-reply-page-back class="inline-flex min-h-11 items-center text-sm font-medium text-axcio-light">← Retour à la messagerie</a>
+    <h1 class="text-xl font-semibold">Répondre au message</h1>
+    <article class="rounded-lg border border-axcio-border-light bg-axcio-surface p-4 dark:border-axcio-border-dark dark:bg-axcio-surface-dark">
+        <p class="font-semibold">{{ original.author|default:original.sender_name }} — {{ original.created_at|date:"d/m/Y H:i" }}</p>
+        <p class="mt-2 text-sm">{{ original.body|linebreaksbr }}</p>
+    </article>
+    {% if not project %}
+        <form method="get" class="space-y-2">
+            <input type="hidden" name="mode" value="{{ mode }}">
+            <label for="reply-environment" class="block text-sm font-semibold">Environnement client</label>
+            <select id="reply-environment" name="environment" class="w-full rounded-lg border border-axcio-border-light bg-axcio-surface p-3 dark:border-axcio-border-dark dark:bg-axcio-surface-dark">
+                <option value="">Sélection automatique si unique</option>
+                {% for environment in environments %}<option value="{{ environment.pk }}" {% if environment_id == environment.pk|stringformat:"s" %}selected{% endif %}>{{ environment }}</option>{% endfor %}
+            </select>
+            <button
+                type="submit"
+                class="ep-button ep-button-cancel"
+            >
+                <span class="ep-button-label">
+                    Choisir cet environnement
+                </span>
+            </button>
+        </form>
+    {% endif %}
+    {% if scope_error %}<p role="alert" class="text-sm text-red-600">{{ scope_error }}</p>{% endif %}
+    <div class="flex flex-wrap gap-3">
+
+        <a
+            href="?mode=author{% if environment_id %}&amp;environment={{ environment_id|urlencode }}{% endif %}"
+            class="ep-button ep-button-cancel"
+        >
+            <span class="ep-button-label">
+                Répondre à l’auteur
+            </span>
+        </a>
+
+        <a
+            href="?mode=all{% if environment_id %}&amp;environment={{ environment_id|urlencode }}{% endif %}"
+            class="ep-button ep-button-cancel"
+        >
+            <span class="ep-button-label">
+                Répondre à tous
+            </span>
+        </a>
+
+    </div>
+    <form method="post" enctype="multipart/form-data" class="space-y-4">
+        {% csrf_token %}
+        <input type="hidden" name="environment" value="{{ environment_id }}">
+        {% if form.non_field_errors %}<div role="alert" class="rounded-lg border border-red-300 bg-red-50 p-3 text-sm text-red-800">{{ form.non_field_errors }}</div>{% endif %}
+        <fieldset class="space-y-2"><legend class="font-semibold">Destinataires internes</legend>
+            {% for row in rows %}
+                <div class="flex min-h-11 items-center justify-between gap-3">
+                    <label class="flex items-center gap-2"><input type="checkbox" name="recipients" value="{{ row.user.pk }}" {% if row.checked %}checked{% endif %}> {{ row.user }}</label>
+                    <select name="purpose_{{ row.user.pk }}" aria-label="Type pour {{ row.user }}" class="rounded-md border p-2"><option value="ACTION" {% if row.purpose == 'ACTION' %}selected{% endif %}>À</option><option value="INFORMATION" {% if row.purpose == 'INFORMATION' %}selected{% endif %}>CC</option></select>
+                </div>
+            {% empty %}<p class="text-sm">Aucun destinataire interne disponible.</p>{% endfor %}
+            {% for person in unavailable %}<p class="text-sm text-axcio-text-muted"><s>{{ person }}</s> — accès indisponible</p>{% endfor %}
+            {{ form.recipients.errors }}
+        </fieldset>
+        <div><label for="{{ form.external_to.id_for_label }}" class="block font-semibold">{{ form.external_to.label }}</label>{{ form.external_to }}{{ form.external_to.errors }}</div>
+        <div><label for="{{ form.external_cc.id_for_label }}" class="block font-semibold">{{ form.external_cc.label }}</label>{{ form.external_cc }}{{ form.external_cc.errors }}<p class="text-sm">Une adresse par ligne ou séparée par une virgule. Les adresses sont visibles par les destinataires du courriel.</p></div>
+        <div><label for="{{ form.body.id_for_label }}" class="mb-2 block font-semibold">Votre réponse</label>{{ form.body }}{{ form.body.errors }}</div>
+        <div><label for="reply-attachments" class="block font-semibold">Pièces jointes</label>
+            <input
+                id="reply-attachments"
+                type="file"
+                name="attachments"
+                multiple
+                class="ep-file ep-file--button"
+            >
+        </div>
+        {% communication_photo_picker "chantier-reply-document-photos" original.conversation %}
+        <label class="flex items-start gap-2">{{ form.confirm_external_files }} {{ form.confirm_external_files.label }}</label>
+        <button
+            type="submit"
+            class="ep-button ep-button-execute w-full"
+        >
+            <span class="ep-button-label">
+                Envoyer la réponse
+            </span>
+        </button>
+    </form>
+</section>
+{% endblock %}

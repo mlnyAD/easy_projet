@@ -20,6 +20,8 @@ from .views import (
     ChantierTaskMessageView,
 )
 from .reporting_views import ChantierActivityReportView
+from .reply_views import ChantierMessageReplyView
+from .account_views import ChantierAccountView
 from .messaging_views import (
     ChantierMessageCreateView,
     ChantierMessageRecipientsView,
@@ -29,6 +31,7 @@ app_name = "chantier"
 
 
 urlpatterns = [
+    path("account/", ChantierAccountView.as_view(), name="account"),
     path(
         "",
         ChantierHomeView.as_view(),
@@ -103,6 +106,11 @@ urlpatterns = [
         "messages/recipients/",
         ChantierMessageRecipientsView.as_view(),
         name="message-recipients",
+    ),
+    path(
+        "messages/reply/<uuid:message_pk>/",
+        ChantierMessageReplyView.as_view(),
+        name="message-reply",
     ),
     path(
         "messages/<uuid:conversation_pk>/",

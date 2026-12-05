@@ -5,10 +5,10 @@ from __future__ import annotations
 from django.core.exceptions import ValidationError
 from django.db.models import (
     Exists,
-    Max,
     OuterRef,
     Prefetch,
     Q,
+    Subquery,
 )
 from django.utils import timezone
 
@@ -212,9 +212,11 @@ class ChantierMessageService:
             .filter(
                 is_active=True,
             )
+            .filter(Q(author=user) | Q(recipients__user=user, recipients__channel=CommunicationMessageRecipient.Channel.INTERNAL))
             .select_related(
                 "author",
             )
+            .distinct()
             .order_by(
                 "-created_at",
             )
@@ -224,24 +226,17 @@ class ChantierMessageService:
             CommunicationConversation.objects
             .filter(
                 is_active=True,
-                messages__is_active=True,
-            )
-            .filter(
-                Q(
-                    messages__author=user,
-                )
-                | Q(
-                    messages__recipients__user=user,
-                )
             )
             .annotate(
                 has_unread=Exists(
                     unread_recipients,
                 ),
-                last_message_at=Max(
-                    "messages__created_at",
+                last_message_at=Subquery(
+                    messages.filter(conversation_id=OuterRef("pk"))
+                    .order_by("-created_at").values("created_at")[:1]
                 ),
             )
+            .filter(last_message_at__isnull=False)
             .prefetch_related(
                 "projects",
                 Prefetch(
@@ -278,12 +273,15 @@ class ChantierMessageService:
     def get_conversation_messages(
         *,
         conversation: CommunicationConversation,
+        user: User,
     ):
         return (
             conversation.messages
             .filter(
                 is_active=True,
             )
+            .filter(Q(author=user) | Q(recipients__user=user, recipients__channel=CommunicationMessageRecipient.Channel.INTERNAL))
+            .distinct()
             .select_related(
                 "author",
             )
@@ -354,6 +352,8 @@ class ChantierMessageService:
                 is_active=True,
                 author__isnull=False,
                 author__is_active=True,
+                recipients__user=user,
+                recipients__channel=CommunicationMessageRecipient.Channel.INTERNAL,
             )
             .exclude(
                 author=user,

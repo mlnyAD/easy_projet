@@ -87,36 +87,36 @@
         >
             <a
                 href="{% url 'chantier:home' %}"
-                class="flex items-center gap-2"
+                class="flex shrink-0 items-center"
             >
-                <span
-                    class="
-                        flex h-10 w-10 items-center justify-center
-                        rounded-lg bg-axcio-light text-white
-                    "
+                <img
+                    src="{% static 'easy_projet_logo.png' %}"
+                    alt="Accueil Chantier"
+                    class="h-10 w-10 shrink-0 object-contain"
                 >
-                    <i
-                        data-lucide="hard-hat"
-                        class="h-5 w-5"
-                        aria-hidden="true"
-                    ></i>
-                </span>
 
-                <span>
-                    <span class="block text-sm font-semibold">
-                        Easy Projet
-                    </span>
-
-                    <span
-                        class="
-                            block text-xs text-axcio-text-muted
-                            dark:text-axcio-text-muted-dark
-                        "
-                    >
-                        Chantier
-                    </span>
-                </span>
             </a>
+
+            <details class="relative min-w-0 flex-1">
+                <summary class="flex min-h-11 cursor-pointer items-center gap-1 text-sm font-semibold" style="list-style: none;">
+                    <span class="truncate">
+                        {% if request.user.first_name or request.user.last_name %}
+                            {{ request.user.first_name }} {{ request.user.last_name }}
+                        {% else %}
+                            {{ request.user.email }}
+                        {% endif %}
+                    </span>
+                    <i data-lucide="chevron-down" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
+                </summary>
+                <div class="absolute left-0 top-full z-50 mt-1 w-64 max-w-[80vw] rounded-lg border border-axcio-border-light bg-axcio-surface p-2 shadow-lg dark:border-axcio-border-dark dark:bg-axcio-surface-dark">
+                    <p class="truncate px-3 py-2 text-xs text-axcio-text-muted dark:text-axcio-text-muted-dark">{{ request.user.email }}</p>
+                    <a href="{% url 'chantier:account' %}" class="flex min-h-11 items-center gap-2 rounded-md px-3 text-sm hover:bg-axcio-surface-alt dark:hover:bg-axcio-surface-alt-dark"><i data-lucide="user-round" class="h-4 w-4" aria-hidden="true"></i>Mon compte</a>
+                    <button type="button" disabled title="Support bientôt disponible" class="flex min-h-11 w-full items-center gap-2 px-3 text-left text-sm text-axcio-text-muted"><i data-lucide="circle-help" class="h-4 w-4" aria-hidden="true"></i>Support</button>
+                    <div class="border-t border-axcio-border-light px-3 py-2 text-xs text-axcio-text-muted dark:border-axcio-border-dark dark:text-axcio-text-muted-dark">
+                        {% include "layout/version_lines.html" %}
+                    </div>
+                </div>
+            </details>
 
             <div class="flex items-center gap-1">
 
@@ -129,6 +129,8 @@
                     "
                     aria-label="Mes messages"
                     title="Mes messages"
+                    data-unread-url="{% url 'communications:unread-status' %}"
+                    data-unread-style="chantier"
                 >
                     <i
                         data-lucide="messages-square"
@@ -139,6 +141,7 @@
                     {% if unread_message_count %}
 
                         <span
+                            data-unread-badge
                             class="
                                 absolute -right-1 -top-1 flex h-5 min-w-5
                                 items-center justify-center rounded-full
@@ -198,6 +201,7 @@
         src="https://unpkg.com/lucide@latest"
         defer
     ></script>
+    <script src="{% static 'js/framework/unread_messages.js' %}" defer></script>
 
     <script>
         document.addEventListener(
