@@ -148,6 +148,7 @@ class CompanyCreateViewTests(TestCase):
             reverse("companies:create"),
             data={
                 "name": "SOCIETE TEST",
+                "weekly_working_hours": "35.00",
                 "siret": "12345678900012",
                 "vat_number": "FR12345678901",
                 "email": "contact@test.fr",

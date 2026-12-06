@@ -63,6 +63,7 @@ class CompanyForm(forms.ModelForm):
 
         fields = (
             "name",
+            "weekly_working_hours",
             "logo",
             "siret",
             "vat_number",
@@ -86,6 +87,9 @@ class CompanyForm(forms.ModelForm):
         }
 
         widgets = {
+            "weekly_working_hours": forms.NumberInput(
+                attrs={"min": "0.01", "max": "168", "step": "0.01", "inputmode": "decimal"}
+            ),
             "logo": FileUploadInput(),
             "name": forms.TextInput(
                 attrs={

@@ -57,6 +57,10 @@ COMPANY_FORM_DEFINITION = FormDefinition(
                     width=FieldWidth.SM,
                 ),
                 FieldDefinition(
+                    name="weekly_working_hours",
+                    width=FieldWidth.SM,
+                ),
+                FieldDefinition(
                     name="is_active",
                     required=False,
                     width=FieldWidth.SM,

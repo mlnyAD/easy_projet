@@ -16,6 +16,7 @@ from apps.core.services.presentation_mode import (
 )
 from apps.projects.services.portfolio_dashboard import PortfolioDashboardService
 from apps.opr.dashboard_service import ReserveDashboardService
+from apps.risks.dashboard_service import RiskDashboardService
 
 
 class HomeView(
@@ -75,6 +76,7 @@ class HomeView(
 
         context["portfolio_summary"] = PortfolioDashboardService.summary(user=self.request.user)
         context["reserve_summary"] = ReserveDashboardService.summary(user=self.request.user)
+        context["risk_summary"] = RiskDashboardService.summary(user=self.request.user)
         return context
 
 

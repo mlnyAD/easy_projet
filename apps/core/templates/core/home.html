@@ -23,6 +23,10 @@
             {% include "opr/widgets/dashboard_reserves.html" with summary=reserve_summary %}
         {% endif %}
 
+        {% if risk_summary %}
+            {% include "risks/widgets/dashboard_risks.html" with summary=risk_summary %}
+        {% endif %}
+
         {# Les prochains indicateurs seront ajoutés ici. #}
     </div>
 {% endblock %}

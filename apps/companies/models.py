@@ -1,8 +1,9 @@
 
 
 import uuid
+from decimal import Decimal
 
-from django.core.validators import RegexValidator
+from django.core.validators import MaxValueValidator, MinValueValidator, RegexValidator
 from django.db import models
 
 from common.constants.company import (
@@ -39,6 +40,15 @@ class Company(TimeStampedModel):
     name = models.CharField(
         max_length=COMPANY_NAME_LENGTH,
         verbose_name="Nom usuel",
+    )
+
+    weekly_working_hours = models.DecimalField(
+        max_digits=5,
+        decimal_places=2,
+        default=Decimal("35.00"),
+        validators=[MinValueValidator(Decimal("0.01")), MaxValueValidator(Decimal("168.00"))],
+        verbose_name="Durée hebdomadaire de référence (h)",
+        help_text="Base par personne utilisée pour les estimations de charge, sans tenir compte des absences ni des temps partiels.",
     )
 
     logo = models.ImageField(
