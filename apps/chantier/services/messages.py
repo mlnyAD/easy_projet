@@ -16,6 +16,7 @@ from apps.communications.models import (
     CommunicationConversation,
     CommunicationMessage,
     CommunicationMessageRecipient,
+    CommunicationMessageUserDeletion,
 )
 from apps.projects.models import (
     Project,
@@ -205,6 +206,7 @@ class ChantierMessageService:
                 message__is_active=True,
                 message__conversation_id=OuterRef("pk"),
             )
+            .exclude(message__user_deletions__user=user)
         )
 
         messages = (
@@ -213,6 +215,7 @@ class ChantierMessageService:
                 is_active=True,
             )
             .filter(Q(author=user) | Q(recipients__user=user, recipients__channel=CommunicationMessageRecipient.Channel.INTERNAL))
+            .exclude(user_deletions__user=user)
             .select_related(
                 "author",
             )
@@ -281,6 +284,7 @@ class ChantierMessageService:
                 is_active=True,
             )
             .filter(Q(author=user) | Q(recipients__user=user, recipients__channel=CommunicationMessageRecipient.Channel.INTERNAL))
+            .annotate(personal_deleted=Exists(CommunicationMessageUserDeletion.objects.filter(user=user, message_id=OuterRef("pk"))))
             .distinct()
             .select_related(
                 "author",
@@ -312,6 +316,7 @@ class ChantierMessageService:
                 message__is_active=True,
                 message__conversation__is_active=True,
             )
+            .exclude(message__user_deletions__user=user)
             .count()
         )
 
@@ -331,7 +336,7 @@ class ChantierMessageService:
             read_at__isnull=True,
             message__conversation=conversation,
             message__is_active=True,
-        ).update(
+        ).exclude(message__user_deletions__user=user).update(
             status=(
                 CommunicationMessageRecipient
                 .Status
@@ -358,6 +363,7 @@ class ChantierMessageService:
             .exclude(
                 author=user,
             )
+            .exclude(user_deletions__user=user)
             .select_related(
                 "author",
             )

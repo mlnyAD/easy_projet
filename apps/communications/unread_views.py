@@ -16,6 +16,6 @@ def unread_status(request):
         read_at__isnull=True,
         message__is_active=True,
         message__conversation__is_active=True,
-    )
+    ).exclude(message__user_deletions__user=request.user)
     latest = recipients.order_by("-message__created_at").values_list("message__created_at", flat=True).first()
     return JsonResponse({"count": recipients.count(), "latest": latest.isoformat() if latest else None})

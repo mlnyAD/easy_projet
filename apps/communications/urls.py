@@ -3,6 +3,7 @@
 from django.urls import path
 from .reply_views import CommunicationReplyView
 from .unread_views import unread_status
+from .trash_views import CommunicationTrashListView, CommunicationTrashActionView, CommunicationTrashEmptyView
 
 from .views import (
     CommunicationAttachmentDownloadView,
@@ -17,6 +18,9 @@ app_name = "communications"
 
 
 urlpatterns = [
+    path("trash/", CommunicationTrashListView.as_view(), name="trash"),
+    path("trash/empty/", CommunicationTrashEmptyView.as_view(), name="trash-empty"),
+    path("messages/<uuid:message_pk>/trash/<str:action>/", CommunicationTrashActionView.as_view(), name="trash-action"),
     path("unread-status/", unread_status, name="unread-status"),
     path("messages/<uuid:message_pk>/reply/", CommunicationReplyView.as_view(), name="reply"),
     path("recipients/", CommunicationRecipientsView.as_view(), name="recipients"),

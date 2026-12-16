@@ -237,3 +237,18 @@ class CommunicationMessageAttachment(TimeStampedModel):
         self.original_filename = (self.original_filename or "").strip()
         self.mime_type = (self.mime_type or "").strip().lower()
         super().save(*args, **kwargs)
+
+
+class CommunicationMessageUserDeletion(models.Model):
+    """État personnel de suppression, sans modifier le message partagé."""
+
+    id = models.BigAutoField(primary_key=True)
+    message = models.ForeignKey(CommunicationMessage, on_delete=models.CASCADE, related_name="user_deletions")
+    user = models.ForeignKey(User, on_delete=models.CASCADE, related_name="communication_deletions")
+    trashed_at = models.DateTimeField(verbose_name="Mis à la corbeille le")
+    permanently_deleted_at = models.DateTimeField(null=True, blank=True, verbose_name="Supprimé définitivement le")
+
+    class Meta:
+        db_table = "communication_message_user_deletion"
+        constraints = [models.UniqueConstraint(fields=["message", "user"], name="uniq_comm_message_user_deletion")]
+        indexes = [models.Index(fields=["user", "permanently_deleted_at", "trashed_at"], name="comm_trash_user_status_idx")]

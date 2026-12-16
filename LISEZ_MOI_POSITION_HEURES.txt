@@ -1,6 +1,0 @@
-Déplacement de la durée hebdomadaire dans Informations générales, après SIRET et TVA (troisième colonne en affichage 4 colonnes).
-Le ZIP remplace uniquement apps/companies/form_definition.py, établi à partir de la version livrée précédemment. Comparez si d'autres modifications ont été apportées depuis.
-Extraire à la racine du projet. Aucune migration nécessaire.
-python manage.py check
-python manage.py test apps.companies.test_weekly_hours apps.companies
-Vérifier la fiche Société sur grand écran et sur écran étroit. Les tests Django n'ont pas été exécutés dans l'environnement de préparation.

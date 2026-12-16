@@ -19,7 +19,7 @@ class CommunicationReplyService:
                 is_active=True, conversation__is_active=True,
             ).filter(
                 Q(author=user) | Q(recipients__user=user, recipients__channel=CommunicationMessageRecipient.Channel.INTERNAL)
-            ).select_related("conversation", "author").distinct().filter(pk=message_id).first())
+            ).exclude(user_deletions__user=user).select_related("conversation", "author").distinct().filter(pk=message_id).first())
         except (ValidationError, ValueError, TypeError):
             message = None
         if message is None:

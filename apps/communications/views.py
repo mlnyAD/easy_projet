@@ -10,7 +10,7 @@ from django.contrib.auth.mixins import LoginRequiredMixin
 from django.core.exceptions import ValidationError
 from django.core.validators import validate_email
 from django.db import transaction
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from django.http import (
     FileResponse,
     Http404,
@@ -82,14 +82,12 @@ class CommunicationInboxView(
             .filter(
                 is_active=True,
             )
-            .filter(
-                Q(
-                    messages__author=self.request.user,
-                )
-                | Q(
-                    messages__recipients__user=self.request.user,
-                )
-            )
+            .annotate(has_visible_message=Exists(
+                CommunicationMessage.objects.filter(conversation_id=OuterRef("pk"), is_active=True)
+                .filter(Q(author=self.request.user) | Q(recipients__user=self.request.user, recipients__channel=CommunicationMessageRecipient.Channel.INTERNAL))
+                .exclude(user_deletions__user=self.request.user)
+            ))
+            .filter(has_visible_message=True)
             .prefetch_related(
                 "projects",
             )
@@ -413,6 +411,7 @@ class CommunicationMarkReadView(
                 message__is_active=True,
                 message__conversation__is_active=True,
             )
+            .exclude(message__user_deletions__user=request.user)
             .update(
                 status=(
                     CommunicationMessageRecipient
@@ -468,6 +467,7 @@ class CommunicationAttachmentDownloadView(
                 )
             )
             .filter(message__is_active=True, message__conversation__is_active=True)
+            .exclude(message__user_deletions__user=request.user)
             .distinct(),
             pk=self.kwargs["pk"],
         )

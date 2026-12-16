@@ -5,13 +5,15 @@
 from __future__ import annotations
 
 from django import template
-from django.db.models import Q
+from django.db.models import Exists, OuterRef, Q
 from django.db.models import F
 from apps.documents.models import DocumentVersion
 
 from apps.communications.models import (
     CommunicationConversation,
+    CommunicationMessage,
     CommunicationMessageRecipient,
+    CommunicationMessageUserDeletion,
 )
 from apps.projects.services.access import ProjectAccessService
 from apps.communications.recipient_scope import CommunicationRecipientScope
@@ -63,6 +65,7 @@ def communication_unread_count(
             message__is_active=True,
             message__conversation__is_active=True,
         )
+        .exclude(message__user_deletions__user=request.user)
         .count()
     )
 
@@ -185,11 +188,19 @@ def communication_panel(
         )
     )
 
+    deletion = CommunicationMessageUserDeletion.objects.filter(user=user, message_id=OuterRef("pk"))
+    other_visible = CommunicationMessage.objects.filter(
+        conversation_id=OuterRef("conversation_id"), is_active=True,
+    ).filter(
+        Q(author=user) | Q(recipients__user=user, recipients__channel=CommunicationMessageRecipient.Channel.INTERNAL)
+    ).exclude(user_deletions__user=user).exclude(pk=OuterRef("pk"))
     visible_messages = (
         messages.model.objects
         .filter(
             pk__in=visible_message_ids,
         )
+        .annotate(personal_deleted=Exists(deletion), has_visible_sibling=Exists(other_visible))
+        .filter(Q(personal_deleted=False) | Q(has_visible_sibling=True))
         .select_related(
             "author",
             "imported_by",

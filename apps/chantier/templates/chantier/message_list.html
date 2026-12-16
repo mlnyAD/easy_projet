@@ -38,6 +38,11 @@
             </a>
         </div>
 
+        <a href="{% url 'communications:trash' %}?source=chantier" class="ep-button ep-button-cancel">
+            <i data-lucide="trash-2" class="h-4 w-4" aria-hidden="true"></i>
+            Voir la corbeille
+        </a>
+
         <a
             href="{% url 'chantier:message-create' %}"
             class="
@@ -64,10 +69,11 @@
             {% for conversation in conversations %}
 
                 {% with last_message=conversation.chantier_messages.0 %}
+                    <div class="ep-chantier-message-card">
                     <a
                         href="{% url 'chantier:message-detail' conversation.pk %}"
                         class="
-                            block rounded-lg border p-4
+                            ep-chantier-message-link block rounded-lg border p-4
                             {% if conversation.has_unread %}
                                 border-axcio-light bg-axcio-light/5
                             {% else %}
@@ -77,9 +83,7 @@
                             {% endif %}
                         "
                     >
-                        <div
-                            class="flex items-start justify-between gap-3"
-                        >
+                        <div>
                             <div class="min-w-0">
                                 <p class="truncate font-semibold">
                                     {% if last_message.author %}
@@ -94,8 +98,6 @@
                                 <p class="mt-1 text-xs text-axcio-text-muted dark:text-axcio-text-muted-dark">
                                     {{ last_message.created_at|date:"d/m/Y H:i" }}
                                 </p>
-                            </div>
-
                             {% if conversation.has_unread %}
                                 <span
                                     class="shrink-0 rounded-full
@@ -105,9 +107,20 @@
                                     Nouveau
                                 </span>
                             {% endif %}
+                            </div>
                         </div>
 
                     </a>
+                    {% if last_message %}
+                        <form method="post" action="{% url 'communications:trash-action' last_message.pk 'trash' %}" class="ep-chantier-message-trash">
+                            {% csrf_token %}
+                            <input type="hidden" name="source" value="chantier">
+                            <button type="submit" class="ep-chantier-message-trash-button" title="Placer le dernier message dans la corbeille" aria-label="Placer le dernier message dans la corbeille">
+                                <i data-lucide="trash-2" class="h-4 w-4" aria-hidden="true"></i>
+                            </button>
+                        </form>
+                    {% endif %}
+                    </div>
                 {% endwith %}
 
             {% empty %}

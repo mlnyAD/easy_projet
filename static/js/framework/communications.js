@@ -27,6 +27,41 @@
     const thread = panel.querySelector(
         "[data-communication-thread]"
     );
+    if (thread) {
+        thread.addEventListener("submit", async function (event) {
+            const form = event.target.closest("form[data-message-trash-form]");
+            if (!form) return;
+            event.preventDefault();
+            const button = form.querySelector("button[type=submit]");
+            if (button.disabled) return;
+            button.disabled = true;
+            try {
+                const response = await fetch(form.action, {
+                    method: "POST", body: new FormData(form), credentials: "same-origin",
+                    headers: {"X-Requested-With": "XMLHttpRequest"}
+                });
+                if (!response.ok) throw new Error("Échec de suppression");
+                const card = form.closest("[data-message-card]");
+                const siblings = Array.from(thread.querySelectorAll("[data-message-card]"))
+                    .filter(item => item !== card && item.dataset.conversationId === card.dataset.conversationId && !item.dataset.personalDeleted);
+                if (siblings.length) {
+                    card.replaceChildren();
+                    const notice = document.createElement("p");
+                    notice.textContent = "Message placé dans la corbeille.";
+                    card.dataset.personalDeleted = "true";
+                    card.appendChild(notice);
+                } else {
+                    thread.querySelectorAll("[data-message-card][data-personal-deleted]").forEach(item => {
+                        if (item.dataset.conversationId === card.dataset.conversationId) item.remove();
+                    });
+                    card.remove();
+                }
+            } catch (error) {
+                window.alert("Impossible de placer le message dans la corbeille. Réessayez.");
+                button.disabled = false;
+            }
+        });
+    }
     const form = panel.querySelector(
         "[data-communication-form]"
     );
@@ -63,6 +98,20 @@
     const selectedFiles = panel.querySelector(
         "[data-communication-selected-files]"
     );
+    const trashLink = panel.querySelector("[data-communication-open-trash]");
+    if (trashLink) {
+        trashLink.addEventListener("click", function (event) {
+            const externalTo = panel.querySelector('[name="external_to"]');
+            const externalCc = panel.querySelector('[name="external_cc"]');
+            const replyBody = panel.querySelector('[data-communication-reply-content] textarea[name="body"]');
+            const replyFiles = panel.querySelector('[data-communication-reply-content] input[type="file"]');
+            const draft = (input && input.value.trim()) || (subject && subject.value.trim()) ||
+                (fileInput && fileInput.files.length) || (externalTo && externalTo.value.trim()) ||
+                (externalCc && externalCc.value.trim()) || panel.querySelector('[name="internal_recipients"]:checked') ||
+                (replyBody && replyBody.value.trim()) || (replyFiles && replyFiles.files.length);
+            if (draft && !window.confirm("Ouvrir la corbeille abandonnera le message en cours. Continuer ?")) event.preventDefault();
+        });
+    }
     const appMain = panel.closest(".ep-app-main");
     const pinnedStorageKey = (
         "easy-projet-communication-pinned"
@@ -484,6 +533,112 @@
             } finally {
                 replyBusy = false;
                 if (button) button.disabled = false;
+            }
+        });
+    }
+
+    // La corbeille réutilise les pages et formulaires existants dans le volet.
+    const trashPanel = panel.querySelector("[data-communication-trash-panel]");
+    const trashContent = panel.querySelector("[data-communication-trash-content]");
+    const trashStatus = panel.querySelector("[data-communication-trash-status]");
+    const trashClose = panel.querySelector("[data-communication-trash-close]");
+    let trashUrl = null;
+    let trashBusy = false;
+
+    async function showTrashResponse(response) {
+        if (!response.ok || new URL(response.url).origin !== window.location.origin) throw new Error();
+        const doc = new DOMParser().parseFromString(await response.text(), "text/html");
+        const fragment = doc.querySelector("[data-trash-fragment]");
+        if (!fragment) throw new Error();
+        trashUrl = response.url;
+        const pageBack = fragment.querySelector("[data-trash-page-back]");
+        if (pageBack) pageBack.remove();
+        trashContent.replaceChildren(fragment);
+        trashStatus.textContent = "";
+        refreshIcons();
+    }
+
+    async function loadTrash(url) {
+        if (trashBusy) return;
+        trashBusy = true;
+        trashStatus.textContent = "Chargement de la corbeille…";
+        try {
+            await showTrashResponse(await fetch(url, {credentials: "same-origin"}));
+        } catch {
+            trashStatus.textContent = "Impossible de charger la corbeille. Réessayez.";
+        } finally {
+            trashBusy = false;
+        }
+    }
+
+    async function closeTrash() {
+        if (trashBusy) return;
+        trashBusy = true;
+        trashStatus.textContent = "Actualisation des messages…";
+        try {
+            const response = await fetch(window.location.href, {credentials: "same-origin"});
+            if (!response.ok || response.redirected) throw new Error();
+            const doc = new DOMParser().parseFromString(await response.text(), "text/html");
+            const updatedThread = doc.querySelector("[data-communication-panel] [data-communication-thread]");
+            if (!updatedThread) throw new Error();
+            thread.innerHTML = updatedThread.innerHTML;
+            refreshIcons();
+        } catch {
+            window.alert("Impossible d’actualiser les messages. Actualisez la page pour voir les changements.");
+        } finally {
+            trashBusy = false;
+        }
+        trashPanel.style.display = "none";
+        thread.style.display = "";
+        if (composer) composer.style.display = "";
+        trashContent.replaceChildren();
+        trashStatus.textContent = "";
+        scrollToBottom();
+    }
+
+    if (trashLink && trashPanel && trashContent && trashStatus && trashClose && thread) {
+        trashLink.addEventListener("click", function (event) {
+            if (event.defaultPrevented) return;
+            event.preventDefault();
+            if (replyBusy || trashBusy) return;
+            if (replyController) replyController.abort();
+            replySequence += 1;
+            if (replyPanel) replyPanel.style.display = "none";
+            if (replyContent) replyContent.replaceChildren();
+            if (replyStatus) replyStatus.textContent = "";
+            thread.style.display = "none";
+            if (composer) composer.style.display = "none";
+            trashPanel.style.display = "block";
+            trashContent.replaceChildren();
+            loadTrash(trashLink.href);
+        });
+        trashClose.addEventListener("click", closeTrash);
+        trashContent.addEventListener("click", function (event) {
+            const link = event.target.closest("a[href]");
+            if (!link || !trashContent.contains(link) || !trashUrl) return;
+            const url = new URL(link.getAttribute("href"), trashUrl);
+            if (url.origin !== window.location.origin) return;
+            event.preventDefault();
+            loadTrash(url.href);
+        });
+        trashContent.addEventListener("submit", async function (event) {
+            const form = event.target;
+            if (!(form instanceof HTMLFormElement) || !trashUrl) return;
+            event.preventDefault();
+            if (trashBusy) return;
+            const url = new URL(form.getAttribute("action") || trashUrl, trashUrl);
+            if (url.origin !== window.location.origin) return;
+            trashBusy = true;
+            trashStatus.textContent = "Traitement en cours…";
+            try {
+                const response = await fetch(url.href, {
+                    method: "POST", body: new FormData(form), credentials: "same-origin",
+                });
+                await showTrashResponse(response);
+            } catch {
+                trashStatus.textContent = "Action non confirmée. Rechargez la corbeille avant de réessayer.";
+            } finally {
+                trashBusy = false;
             }
         });
     }

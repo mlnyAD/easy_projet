@@ -4669,9 +4669,52 @@ body.ep-dialog-open {
   padding: 1rem;
 }
 .ep-communication-message {
+  position: relative;
   width: 100%;
   max-width: 100%;
   align-self: flex-start;
+}
+.ep-communication-message > details > summary {
+  padding-right: 2.5rem;
+}
+.ep-communication-trash-action {
+  position: absolute;
+  top: 0;
+  right: 0;
+  z-index: 1;
+}
+.ep-communication-trash-navigation {
+  display: flex;
+  justify-content: flex-end;
+  flex-shrink: 0;
+  padding: 0.5rem 1rem;
+}
+.ep-communication-trash-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.375rem;
+  color: var(--color-axcio-light);
+  font-size: 0.875rem;
+  font-weight: 500;
+}
+.ep-chantier-message-card {
+  position: relative;
+}
+a.ep-chantier-message-link {
+  padding-right: 3.75rem;
+}
+.ep-chantier-message-trash {
+  position: absolute;
+  top: 0.5rem;
+  right: 0.5rem;
+}
+.ep-chantier-message-trash-button {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2.75rem;
+  height: 2.75rem;
+  color: var(--color-axcio-text-muted);
 }
 .ep-communication-summary-heading {
   display: flex;
@@ -4682,6 +4725,10 @@ body.ep-dialog-open {
 }
 .ep-communication-summary-trash {
   display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  width: 2rem;
+  height: 2rem;
   flex-shrink: 0;
   margin-left: auto;
   color: var(--color-axcio-text-muted);

@@ -54,6 +54,13 @@
         </div>
     </header>
 
+    <div class="ep-communication-trash-navigation">
+        <a href="{% url 'communications:trash' %}" data-communication-open-trash class="ep-communication-trash-link">
+            <i data-lucide="trash-2" class="ep-communication-panel-icon" aria-hidden="true"></i>
+            <span>Voir la corbeille</span>
+        </a>
+    </div>
+
     <div data-unread-notice hidden style="padding: 0.5rem 0.75rem;">
         <span>Nouveau message disponible.</span>
         <button type="button" data-unread-refresh class="text-sm font-medium text-axcio-light">Actualiser la liste</button>
@@ -84,6 +91,11 @@
         {% endif %}
     </div>
 
+    <section data-communication-trash-panel aria-label="Corbeille des messages" style="display: none; flex: 1 1 0%; min-height: 0; overflow-y: auto; padding: 0.75rem;">
+        <button type="button" data-communication-trash-close class="min-h-11 text-sm font-medium text-axcio-light">← Retour aux messages</button>
+        <p data-communication-trash-status role="status" aria-live="polite"></p>
+        <div data-communication-trash-content></div>
+    </section>
     <section data-communication-reply-panel aria-label="Réponse au message" style="display: none; flex: 1 1 0%; min-height: 0; overflow-y: auto; padding: 0.75rem;">
         <button type="button" data-communication-reply-close class="min-h-11 text-sm font-medium text-axcio-light">← Retour aux messages</button>
         <p data-communication-reply-status role="status" aria-live="polite"></p>
