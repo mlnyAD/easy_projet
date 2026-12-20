@@ -30,8 +30,6 @@ USER_FORM_DEFINITION = FormDefinition(
                     name="is_active",
                     required=False,
                     width=FieldWidth.SM,
-                    checked_label="Actif",
-                    unchecked_label="Inactif",
                 ),
             ],
         ),

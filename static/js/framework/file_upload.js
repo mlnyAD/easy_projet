@@ -233,6 +233,10 @@
                 if (clearInput) {
                     clearInput.checked =
                         false;
+
+                    clearInput.dispatchEvent(
+                        new Event("change")
+                    );
                 }
 
                 updateSelection(
@@ -243,22 +247,89 @@
         );
 
 
+        const deleteButton = component.querySelector(
+            "[data-file-upload-delete]"
+        );
+
+        const deleteLabel = component.querySelector(
+            "[data-file-upload-delete-label]"
+        );
+
+        const nameElement = getNameElement(component);
+        const originalName = nameElement
+            ? nameElement.textContent
+            : "";
+
+        function renderDeleteState() {
+            if (!deleteButton) {
+                return;
+            }
+
+            deleteButton.setAttribute(
+                "aria-pressed",
+                String(clearInput.checked)
+            );
+
+            deleteButton.classList.toggle(
+                "ep-file-upload-delete-active",
+                clearInput.checked
+            );
+
+            if (deleteLabel) {
+                deleteLabel.textContent = clearInput.checked
+                    ? deleteButton.dataset.undoLabel
+                    : deleteButton.dataset.deleteLabel;
+            }
+        }
+
         if (clearInput) {
             clearInput.addEventListener(
                 "change",
                 function () {
+                    renderDeleteState();
 
                     if (!clearInput.checked) {
+                        const image = getPreviewImage(component);
+
+                        if (image && image.dataset.originalSrc) {
+                            image.src = image.dataset.originalSrc;
+                            image.classList.remove("hidden");
+                        }
+
+                        if (nameElement) {
+                            nameElement.textContent = originalName;
+                        }
+
                         return;
                     }
 
                     fileInput.value = "";
+
+                    const image = getPreviewImage(component);
+
+                    if (image && image.getAttribute("src")) {
+                        image.dataset.originalSrc =
+                            image.getAttribute("src");
+                    }
 
                     clearPreview(
                         component
                     );
                 }
             );
+
+            if (deleteButton) {
+                deleteButton.addEventListener(
+                    "click",
+                    function () {
+                        clearInput.checked = !clearInput.checked;
+
+                        clearInput.dispatchEvent(
+                            new Event("change")
+                        );
+                    }
+                );
+            }
         }
     }
 

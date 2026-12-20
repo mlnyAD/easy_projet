@@ -61,8 +61,6 @@ EXTERNAL_INTEGRATION_FORM_DEFINITION = FormDefinition(
                 FieldDefinition(
                     name="is_active",
                     required=False,
-                    checked_label="Active",
-                    unchecked_label="Inactive",
                 ),
             ],
         ),

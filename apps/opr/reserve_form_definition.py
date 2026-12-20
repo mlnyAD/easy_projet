@@ -44,8 +44,6 @@ OPR_RESERVE_FORM_DEFINITION = FormDefinition(
                     name="is_active",
                     required=False,
                     width=FieldWidth.FULL,
-                    checked_label="Active",
-                    unchecked_label="Inactive",
                 ),
             ],
         ),

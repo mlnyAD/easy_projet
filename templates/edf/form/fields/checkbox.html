@@ -8,10 +8,7 @@
     class="ep-field ep-field-checkbox"
     data-checkbox-field
 >
-    <div class="ep-checkbox-status-layout">
-
-        {{ field.bound_field }}
-
+    <div class="ep-field-label-row">
         <label
             for="{{ field.id_for_label }}"
             class="ep-field-label ep-field-label-checkbox"
@@ -30,10 +27,14 @@
                 ></i>
             </span>
         {% endif %}
+    </div>
 
-        {# Conservé pour le script générique et les lecteurs d'écran. #}
+    <div class="ep-checkbox-status-layout">
+
+        {{ field.bound_field }}
+
         <span
-            class="sr-only"
+            class="ep-checkbox-status"
             data-checkbox-status
             data-checked-label="{{ field.checked_label }}"
             data-unchecked-label="{{ field.unchecked_label }}"

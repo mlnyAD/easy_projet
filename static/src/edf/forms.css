@@ -1095,3 +1095,26 @@
     @apply mt-1 text-xs text-red-600;
     @apply dark:text-red-400;
 }
+
+
+/* Case de suppression réelle : masquée, pilotée par le bouton Supprimer. */
+.ep-file-upload-clear {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    opacity: 0;
+    pointer-events: none;
+}
+
+.ep-file-upload-delete {
+    color: var(--color-axcio-danger);
+}
+
+.ep-file-upload-delete:hover:not(:disabled) {
+    background-color: color-mix(in srgb, var(--color-axcio-danger) 10%, transparent);
+}
+
+.ep-file-upload-delete-active {
+    border-color: var(--color-axcio-danger);
+    background-color: color-mix(in srgb, var(--color-axcio-danger) 10%, transparent);
+}

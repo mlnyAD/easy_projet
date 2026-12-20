@@ -3444,6 +3444,29 @@ html, body.ep-app-body {
     color: var(--color-red-400);
   }
 }
+.ep-file-upload-clear {
+  position: absolute;
+  width: 1px;
+  height: 1px;
+  opacity: 0;
+  pointer-events: none;
+}
+.ep-file-upload-delete {
+  color: var(--color-axcio-danger);
+}
+.ep-file-upload-delete:hover:not(:disabled) {
+  background-color: color-mix(in srgb, #DC2626 10%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in srgb, var(--color-axcio-danger) 10%, transparent);
+  }
+}
+.ep-file-upload-delete-active {
+  border-color: var(--color-axcio-danger);
+  background-color: color-mix(in srgb, #DC2626 10%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in srgb, var(--color-axcio-danger) 10%, transparent);
+  }
+}
 .ep-button {
   display: inline-flex;
   align-items: center;
@@ -3528,6 +3551,11 @@ html, body.ep-app-body {
 }
 .ep-button-label {
   display: inline-block;
+}
+.ep-button-sm {
+  padding: 0.25rem 0.625rem;
+  font-size: 0.8125rem;
+  line-height: 1.25rem;
 }
 .ep-text-muted {
   color: var(--color-axcio-text-muted);
@@ -6093,13 +6121,13 @@ a.ep-chantier-message-link {
 .ep-list-header-cell, .dark .ep-list-header-cell {
   color: var(--ep-brand);
 }
-.ep-form-section, .ep-card {
+.ep-form-section, .ep-card, .ep-form-collection {
   border-top: 3px solid var(--ep-brand-accent);
 }
-.ep-form-section-title, .dark .ep-form-section-title, .ep-card-title, .dark .ep-card-title {
+.ep-form-section-title, .dark .ep-form-section-title, .ep-card-title, .dark .ep-card-title, .ep-form-collection-title, .dark .ep-form-collection-title {
   color: var(--ep-brand);
 }
-.ep-card-header, .dark .ep-card-header {
+.ep-card-header, .dark .ep-card-header, .ep-form-collection-header, .dark .ep-form-collection-header {
   background-color: var(--ep-brand-tint);
 }
 @property --tw-rotate-x {

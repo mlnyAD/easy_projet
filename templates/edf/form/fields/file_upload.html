@@ -72,9 +72,10 @@
 
                             <label
                                 for="{{ bound_field.id_for_label }}"
-                                class="ep-file-upload-action"
+                                class="ep-button ep-button-secondary ep-button-sm"
                             >
-                                Remplacer
+                                <i data-lucide="upload" class="ep-button-icon" aria-hidden="true"></i>
+                                <span class="ep-button-label">Remplacer</span>
                             </label>
 
                         {% endif %}
@@ -82,20 +83,27 @@
 
                         {% if field.upload.allow_delete %}
 
-                            <label
-                                class="ep-file-upload-delete"
+                            {# Case réelle conservée pour le protocole HTTP, pilotée par le bouton. #}
+                            <input
+                                type="checkbox"
+                                name="{{ bound_field.html_name }}-clear"
+                                class="ep-file-upload-clear"
+                                tabindex="-1"
+                                aria-hidden="true"
+                                data-file-upload-clear
                             >
-                                <input
-                                    type="checkbox"
-                                    name="{{ bound_field.html_name }}-clear"
-                                    class="ep-checkbox"
-                                    data-file-upload-clear
-                                >
 
-                                <span>
-                                    Supprimer
-                                </span>
-                            </label>
+                            <button
+                                type="button"
+                                class="ep-button ep-button-secondary ep-button-sm ep-file-upload-delete"
+                                data-file-upload-delete
+                                data-delete-label="Supprimer"
+                                data-undo-label="Annuler la suppression"
+                                aria-pressed="false"
+                            >
+                                <i data-lucide="trash-2" class="ep-button-icon" aria-hidden="true"></i>
+                                <span class="ep-button-label" data-file-upload-delete-label>Supprimer</span>
+                            </button>
 
                         {% endif %}
 
@@ -125,16 +133,17 @@
                         {% endif %}
                     </span>
 
-                    <label
-                        for="{{ bound_field.id_for_label }}"
-                        class="ep-file-upload-action"
-                    >
-                        {% if field.upload.multiple %}
-                            Choisir des fichiers
-                        {% else %}
-                            Choisir un fichier
-                        {% endif %}
-                    </label>
+                    <div class="ep-file-upload-actions">
+                        <label
+                            for="{{ bound_field.id_for_label }}"
+                            class="ep-button ep-button-secondary ep-button-sm"
+                        >
+                            <i data-lucide="upload" class="ep-button-icon" aria-hidden="true"></i>
+                            <span class="ep-button-label">
+                                {% if field.upload.multiple %}Choisir des fichiers{% else %}Choisir un fichier{% endif %}
+                            </span>
+                        </label>
+                    </div>
 
                 </div>
 

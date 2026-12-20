@@ -40,8 +40,6 @@ PROJECT_FORM_DEFINITION = FormDefinition(
                     name="is_active",
                     required=False,
                     width=FieldWidth.XS,
-                    checked_label="Actif",
-                    unchecked_label="Inactif",
                 ),
             ],
         ),

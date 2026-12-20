@@ -70,18 +70,23 @@
 
 /* Sections de formulaire et cartes. */
 .ep-form-section,
-.ep-card {
+.ep-card,
+.ep-form-collection {
     border-top: 3px solid var(--ep-brand-accent);
 }
 
 .ep-form-section-title,
 .dark .ep-form-section-title,
 .ep-card-title,
-.dark .ep-card-title {
+.dark .ep-card-title,
+.ep-form-collection-title,
+.dark .ep-form-collection-title {
     color: var(--ep-brand);
 }
 
 .ep-card-header,
-.dark .ep-card-header {
+.dark .ep-card-header,
+.ep-form-collection-header,
+.dark .ep-form-collection-header {
     background-color: var(--ep-brand-tint);
 }

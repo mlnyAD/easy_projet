@@ -186,3 +186,14 @@
 .ep-button-label {
     display: inline-block;
 }
+
+
+/*
+ * ep-button-sm
+ * Variante compacte, pour les actions placées dans un champ de formulaire.
+ */
+.ep-button-sm {
+    padding: 0.25rem 0.625rem;
+    font-size: 0.8125rem;
+    line-height: 1.25rem;
+}

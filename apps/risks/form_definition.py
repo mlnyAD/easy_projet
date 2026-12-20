@@ -39,8 +39,6 @@ RISK_FORM_DEFINITION = FormDefinition(
                     name="is_active",
                     required=False,
                     width=FieldWidth.FULL,
-                    checked_label="Actif",
-                    unchecked_label="Inactif",
                 ),
             ],
         ),
