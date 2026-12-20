@@ -2,7 +2,7 @@
 
 
 
-{% load communication_tags static %}
+{% load communication_tags %}
 
 
 
@@ -453,8 +453,7 @@
                 </span>
             {% endif %}
         </button>
-        <script src="{% static 'js/framework/unread_messages.js' %}" defer></script>
-
+    
         {# ----------------------------------------------------------- #}
         {# Assistant IA                                                #}
         {# ----------------------------------------------------------- #}
@@ -474,7 +473,7 @@
                 aria-hidden="true"
             ></i>
 
-            <span>IA</span>
+            <span class="ep-topbar-text-label">IA</span>
         </button>
 
         {# ----------------------------------------------------------- #}
@@ -511,30 +510,30 @@
                 data-notification-dropdown
                 style="width: 360px; max-width: calc(100vw - 32px);"
             >
-                <div class="border-b border-axcio-border-light px-3 py-2 text-sm font-medium dark:border-axcio-border-dark">
+                <div class="ep-topbar-dropdown-header">
                     Notifications
                 </div>
 
                 {% for notification in topbar_notifications %}
                     <a
                         href="{% url 'notifications:open' pk=notification.pk %}"
-                        class="block border-b border-axcio-border-light px-3 py-2 text-sm hover:bg-axcio-surface-alt dark:border-axcio-border-dark dark:hover:bg-axcio-surface-alt-dark {% if not notification.is_read %}bg-axcio-info-soft dark:bg-axcio-info-soft-dark{% endif %}"
+                        class="ep-topbar-dropdown-link{% if not notification.is_read %} ep-topbar-dropdown-link-unread{% endif %}"
                         role="menuitem"
                     >
-                        <span class="block font-medium">{{ notification.title }}</span>
+                        <span class="ep-topbar-dropdown-link-title">{{ notification.title }}</span>
                         {% if notification.body %}
-                            <span class="mt-1 block text-xs text-axcio-text-muted">{{ notification.body }}</span>
+                            <span class="ep-text-muted-xs ep-topbar-dropdown-link-body">{{ notification.body }}</span>
                         {% endif %}
                     </a>
                 {% empty %}
-                    <div class="px-3 py-4 text-center text-sm text-axcio-text-muted">
+                    <div class="ep-topbar-dropdown-empty">
                         Aucune notification.
                     </div>
                 {% endfor %}
 
                 <a
                     href="{% url 'notifications:list' %}"
-                    class="block px-3 py-2 text-center text-sm font-medium text-axcio-light hover:bg-axcio-surface-alt dark:hover:bg-axcio-surface-alt-dark"
+                    class="ep-topbar-dropdown-footer"
                     role="menuitem"
                 >
                     Toutes mes notifications
@@ -558,7 +557,7 @@
 
             type="button"
 
-            class="ep-topbar-icon-button"
+            class="ep-topbar-icon-button ep-topbar-help"
 
             aria-label="Aide en ligne"
 

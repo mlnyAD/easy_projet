@@ -25,9 +25,9 @@ Statut : à faire / en cours / fait.
 | M2 | Menu latéral | Variantes réduit (icônes + infobulle), déplié et mobile. | M | fait (2026-12-20) : infobulle EDF au survol et au focus, filets entre sections, libellés accessibles. |
 | M3 | Menu latéral | Un seul style pour élément actif, sous-menus et compteurs. | S | fait (2026-12-20) : style unique `ep-nav-item` (actif, survol, focus). Sous-menus et compteurs : pas d’usage actuel, à ajouter quand le besoin apparaît. |
 | M4 | Bas du menu latéral (`footer.html`, `version_lines.html`) | Harmoniser avec le menu : style, version, comportement quand le menu est réduit. | S | fait (2026-12-20) : zone utilisateur en composant `edf/nav/user_menu.html` (classes `ep-user-*`), menu correctement dimensionné quand la sidebar est réduite. À trancher : `footer.html` n’est inclus nulle part (code mort) ; les versions affichées dans `version_lines.html` sont écrites en dur (V2.5) et ne correspondent pas à `VERSION.json` (1.1.0). |
-| T1 | Barre supérieure (`topbar.html`, 585 lignes) | Sortir le script embarqué vers un fichier JS ; menus utilisateur, notifications et recherche en composants `edf`. | M | à faire |
-| T2 | Barre supérieure | Petits écrans : recherche repliée, libellés masqués. | S | à faire |
-| T3 | Barre supérieure | Harmoniser avec `edf/notifications`. | S | à faire |
+| T1 | Barre supérieure (`topbar.html`, 585 lignes) | Sortir le script embarqué vers un fichier JS ; menus utilisateur, notifications et recherche en composants `edf`. | M | fait (2026-12-20) : il n’y avait pas de script embarqué (seulement une balise vers `unread_messages.js`, déplacée dans `base.html`) ; les JS restent dans `static/js/framework`. Menu des notifications passé en classes `ep-topbar-dropdown-*`. |
+| T2 | Barre supérieure | Petits écrans : recherche repliée, libellés masqués. | S | fait (2026-12-20) : < 1024 px libellé du projet masqué ; < 768 px projet, aide et libellé IA masqués ; < 480 px recherche masquée. |
+| T3 | Barre supérieure | Harmoniser avec `edf/notifications`. | S | fait (2026-12-20) : menu déroulant des notifications aligné sur les composants de la barre (clair/sombre). |
 
 ## 3. Applications
 
