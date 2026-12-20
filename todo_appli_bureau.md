@@ -154,12 +154,12 @@ Listes : vérifier le POST « Colonnes affichées » sur les listes de configura
 ### Tests existants en échec (avant 2026-12-20)
 Corrigés le 2026-12-20 (champ siret_display du dictionnaire société, identifier dans le repr de ListDefinition) : les 322 tests passent.
 
-### Gestion des versions (à décider)
-Constat : le menu utilisateur affiche « Application V2.5 du 14/03/2026 » et « BD V1.8 du 05/04/2026 », écrits en dur dans templates/layout/version_lines.html (partagé avec l'application chantier). VERSION.json indique application 1.1.0, framework 1.0.0, base 1.0.0 : aucun code ne le lit. Les deux sources sont incohérentes.
-Proposition :
-- Version applicative : numéro SemVer dans VERSION.json, modifié à la main lors d'une livraison (une seule source). Date, branche et commit ajoutés automatiquement (git) au démarrage ; affichage par un context processor, plus de texte en dur.
-- Base de données : pas de numéro tenu à la main. Le « niveau de schéma » se déduit des migrations Django appliquées (dernière migration de chaque application, table django_migrations). Affichage possible : dernière migration appliquée et date.
-- À trancher : numérotation de départ (2.5 ou 1.1.0), affichage dans le menu utilisateur et dans le bas de l'écran de connexion, lien avec le CHANGELOG.md.
+### Gestion des versions (à traiter quand l'application sera terminée)
+Constat (2026-12-20) : le menu utilisateur affiche « Application V2.5 du 14/03/2026 » et « BD V1.8 du 05/04/2026 », écrits en dur dans templates/layout/version_lines.html (partagé avec l'application chantier). VERSION.json indique application 1.1.0 ; aucun code ne le lit.
+Décision : 
+- version applicative : utiliser VERSION.json comme source unique, modifiée à la main à chaque livraison ; date, branche et commit lus automatiquement depuis git ; affichage par un context processor à la place du texte en dur ;
+- base de données : pas de suivi de version (le schéma n'est pas maîtrisé par l'équipe) ; retirer la ligne « BD » de l'affichage au moment de ce chantier.
+Rien à faire avant la fin du développement.
 
 ### Fin recherche sécurité niveau 1
 Sujet restant	Nature	Priorité / moment
