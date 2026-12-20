@@ -1,0 +1,84 @@
+{# Zone utilisateur du bas du menu latéral : avatar, menu, version. #}
+<div class="ep-user-area" data-user-menu-container>
+
+    <div class="ep-panel ep-user-menu hidden" data-user-menu>
+
+        <div class="ep-user-menu-header">
+            <p class="ep-user-name">
+                {{ request.user.first_name }} {{ request.user.last_name|upper }}
+            </p>
+            <p class="ep-text-muted-xs ep-user-line">{{ request.user.email }}</p>
+        </div>
+
+        <div class="ep-user-menu-body">
+
+            <a href="{% url 'users:account' %}" class="ep-menu-item">
+                <i data-lucide="user-round" class="ep-nav-icon-sm" aria-hidden="true"></i>
+                <span>Mon compte</span>
+            </a>
+
+            <button
+                type="button"
+                class="ep-menu-item"
+                title="Support bientôt disponible"
+                disabled
+            >
+                <i data-lucide="circle-help" class="ep-nav-icon-sm" aria-hidden="true"></i>
+                <span>Support</span>
+            </button>
+
+            <div class="ep-text-muted-xs ep-user-version">
+                <div class="ep-user-version-title">
+                    <i data-lucide="info" class="ep-nav-icon-sm" aria-hidden="true"></i>
+                    <span>Easy Projet</span>
+                </div>
+                <div class="ep-user-version-lines">
+                    {% include "layout/version_lines.html" %}
+                </div>
+            </div>
+
+            <div class="ep-divider ep-user-separator"></div>
+
+            <form method="post" action="{% url 'users:logout' %}">
+                {% csrf_token %}
+                <button type="submit" class="ep-menu-item">
+                    <i data-lucide="log-out" class="ep-nav-icon-sm" aria-hidden="true"></i>
+                    <span>Déconnexion</span>
+                </button>
+            </form>
+
+        </div>
+    </div>
+
+    <button
+        type="button"
+        class="ep-user-trigger"
+        aria-label="Ouvrir le menu utilisateur"
+        aria-expanded="false"
+        data-user-menu-toggle
+    >
+        <span class="ep-avatar">
+            {% if request.user.photo %}
+                <img src="{{ request.user.photo.url }}" alt="">
+            {% else %}
+                {{ request.user.initials }}
+            {% endif %}
+        </span>
+
+        <span class="ep-user-identity" data-sidebar-label>
+            <span class="ep-user-name">
+                {{ request.user.first_name }} {{ request.user.last_name|upper }}
+            </span>
+            <span class="ep-text-muted-xs ep-user-line">{{ request.user.company.name }}</span>
+        </span>
+
+        <i
+            data-lucide="chevron-up"
+            class="ep-nav-icon-sm ep-user-chevron"
+            aria-hidden="true"
+            data-user-menu-chevron
+            data-sidebar-label
+        ></i>
+    </button>
+
+</div>

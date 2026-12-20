@@ -130,3 +130,186 @@
     height: 1.25rem;
     flex-shrink: 0;
 }
+
+
+/* ==========================================================================
+   ZONE UTILISATEUR (bas du menu latéral)
+   ========================================================================== */
+
+.ep-nav-icon-sm {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+}
+
+.ep-user-area {
+    position: relative;
+    flex-shrink: 0;
+    padding: 0.75rem;
+    border-top: 1px solid var(--color-axcio-border-light);
+}
+
+.dark .ep-user-area {
+    border-top-color: var(--color-axcio-border-dark);
+}
+
+.ep-user-trigger {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.75rem;
+    padding: 0.5rem 0.75rem;
+    border-radius: 0.5rem;
+    text-align: left;
+    transition: background-color 150ms;
+}
+
+.ep-user-trigger:hover {
+    background-color: var(--color-axcio-surface-alt);
+}
+
+.dark .ep-user-trigger:hover {
+    background-color: var(--color-axcio-surface-alt-dark);
+}
+
+.ep-user-trigger:focus-visible {
+    outline: 2px solid var(--color-axcio-light);
+    outline-offset: -2px;
+}
+
+.ep-avatar {
+    display: flex;
+    width: 2.25rem;
+    height: 2.25rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 9999px;
+    background-color: var(--color-axcio-surface-alt);
+    color: var(--color-axcio-text-secondary);
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.ep-avatar img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+.dark .ep-avatar {
+    background-color: var(--color-axcio-surface-alt-dark);
+    color: var(--color-axcio-text-secondary-dark);
+}
+
+.ep-user-identity {
+    display: block;
+    min-width: 0;
+    flex: 1 1 0%;
+}
+
+.ep-user-name {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+    color: var(--color-axcio-text);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 500;
+}
+
+.dark .ep-user-name {
+    color: var(--color-axcio-text-dark);
+}
+
+.ep-user-line {
+    display: block;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ep-user-chevron {
+    color: var(--color-axcio-text-muted);
+    transition: transform 150ms;
+}
+
+.dark .ep-user-chevron {
+    color: var(--color-axcio-text-muted-dark);
+}
+
+.ep-user-trigger[aria-expanded="true"] .ep-user-chevron {
+    transform: rotate(180deg);
+}
+
+/* Menu déployé au-dessus du bouton. */
+.ep-user-menu {
+    position: absolute;
+    bottom: 100%;
+    left: 0.75rem;
+    right: 0.75rem;
+    z-index: 50;
+    margin-bottom: 0.5rem;
+    overflow: hidden;
+    box-shadow: 0 10px 15px -3px rgb(0 0 0 / 0.1),
+                0 4px 6px -4px rgb(0 0 0 / 0.1);
+}
+
+/* Menu réduit : le bouton ne montre que l'avatar, le menu garde sa largeur. */
+@media (min-width: 1024px) {
+    .ep-sidebar[data-sidebar-collapsed="true"] .ep-user-menu {
+        right: auto;
+        width: 16rem;
+    }
+
+    .ep-sidebar[data-sidebar-collapsed="true"] .ep-user-trigger {
+        justify-content: center;
+        padding-inline: 0.5rem;
+    }
+}
+
+.ep-user-menu-header {
+    padding: 0.75rem 1rem;
+    border-bottom: 1px solid var(--color-axcio-border-light);
+}
+
+.dark .ep-user-menu-header {
+    border-bottom-color: var(--color-axcio-border-dark);
+}
+
+.ep-user-menu-body {
+    padding: 0.375rem;
+}
+
+.ep-user-menu-body .ep-menu-item {
+    gap: 0.75rem;
+    border-radius: 0.375rem;
+}
+
+.ep-user-menu-body .ep-menu-item:disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.ep-user-version {
+    padding: 0.5rem 0.75rem;
+    line-height: 1rem;
+}
+
+.ep-user-version-title {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    font-weight: 500;
+}
+
+.ep-user-version-lines {
+    margin-top: 0.25rem;
+    padding-left: 1.5rem;
+}
+
+.ep-user-separator {
+    margin-block: 0.25rem;
+}
