@@ -15,7 +15,7 @@ Statut : à faire / en cours / fait.
 | G3 | Mode sombre | Contrôler que les gabarits de layout respectent les tokens `.dark`. | S | à faire |
 | G4 | Composants manquants | Bouton secondaire discret, carte de tableau de bord (`ep-card`), matrice, pastilles d'état, fil d'Ariane. | M | à faire |
 | G5 | Tests visuels | Chaque écran migré, en clair, sombre et écran étroit, dans un navigateur. | M | à faire |
-| G6 | Tests en échec | Corriger `test_company_dictionary_contains_expected_fields` et `ListDefinitionTests.test_repr` (échecs antérieurs au chantier IHM). | S | à faire |
+| G6 | Tests en échec | Corriger `test_company_dictionary_contains_expected_fields` et `ListDefinitionTests.test_repr` (échecs antérieurs au chantier IHM). | S | fait (2026-12-20) : 322 tests OK. |
 
 ## 2. Cadre de l'application
 

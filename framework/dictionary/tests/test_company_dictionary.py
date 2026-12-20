@@ -28,6 +28,7 @@ class CompanyDictionaryTests(unittest.TestCase):
             "id",
             "name",
             "siret",
+            "siret_display",
             "vat_number",
             "email",
             "phone",

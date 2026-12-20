@@ -364,6 +364,7 @@ class ListDefinitionTests(unittest.TestCase):
             (
                 "ListDefinition("
                 "entity='company', "
+                "identifier='company', "
                 "columns=3, "
                 "default_sort='name', "
                 "page_size=50"
