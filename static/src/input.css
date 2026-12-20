@@ -13,6 +13,7 @@
 @import "./edf/project.css";
 @import "./edf/planning.css";
 @import "./edf/communications.css";
+@import "./edf/brand.css";
 
 @source "../../templates/**/*.html";
 @source "../../apps/**/*.html";

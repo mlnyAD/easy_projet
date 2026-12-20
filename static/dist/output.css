@@ -5991,6 +5991,61 @@ a.ep-chantier-message-link {
     transform: translateX(0);
   }
 }
+:root {
+  --ep-brand: var(--color-axcio-dark);
+  --ep-brand-accent: var(--color-axcio-light);
+  --ep-brand-tint: color-mix(
+        in srgb, #248A8D 10%, #FFFFFF
+    );
+  @supports (color: color-mix(in lab, red, red)) {
+    --ep-brand-tint: color-mix(
+        in srgb, var(--color-axcio-light) 10%, var(--color-axcio-surface)
+    );
+  }
+}
+.dark {
+  --ep-brand: var(--color-axcio-light);
+  --ep-brand-accent: var(--color-axcio-light);
+  --ep-brand-tint: color-mix(
+        in srgb, #248A8D 16%, #171717
+    );
+  @supports (color: color-mix(in lab, red, red)) {
+    --ep-brand-tint: color-mix(
+        in srgb, var(--color-axcio-light) 16%, var(--color-axcio-surface-dark)
+    );
+  }
+}
+.ep-nav-title, .dark .ep-nav-title {
+  padding-bottom: 0.25rem;
+  border-bottom: 2px solid var(--ep-brand-accent);
+  color: var(--ep-brand);
+  font-weight: 700;
+}
+.ep-page-header, .dark .ep-page-header {
+  border-left: 4px solid var(--ep-brand-accent);
+  background-color: var(--ep-brand-tint);
+}
+.ep-page-title, .dark .ep-page-title {
+  color: var(--ep-brand);
+}
+.ep-list-table-container {
+  border-top: 3px solid var(--ep-brand-accent);
+}
+.ep-list-header, .dark .ep-list-header {
+  background-color: var(--ep-brand-tint);
+}
+.ep-list-header-cell, .dark .ep-list-header-cell {
+  color: var(--ep-brand);
+}
+.ep-form-section, .ep-card {
+  border-top: 3px solid var(--ep-brand-accent);
+}
+.ep-form-section-title, .dark .ep-form-section-title, .ep-card-title, .dark .ep-card-title {
+  color: var(--ep-brand);
+}
+.ep-card-header, .dark .ep-card-header {
+  background-color: var(--ep-brand-tint);
+}
 @property --tw-rotate-x {
   syntax: "*";
   inherits: false;

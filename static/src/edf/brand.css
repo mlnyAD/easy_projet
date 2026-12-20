@@ -1,0 +1,87 @@
+/* ==========================================================================
+   EASY PROJET UI - IDENTITÉ DE MARQUE
+   ==========================================================================
+
+   Met en avant les deux couleurs corporate :
+   - axcio-dark  (#0D5262) : titres, texte d'accent en mode clair ;
+   - axcio-light (#248A8D) : filets, barres d'accent ; texte d'accent
+     en mode sombre.
+
+   Ce fichier est importé en dernier : il surcharge volontairement la
+   présentation neutre des autres fichiers. Pour revenir à un rendu
+   sobre, il suffit de retirer son import dans input.css.
+   ========================================================================== */
+
+:root {
+    --ep-brand: var(--color-axcio-dark);
+    --ep-brand-accent: var(--color-axcio-light);
+    --ep-brand-tint: color-mix(
+        in srgb, var(--color-axcio-light) 10%, var(--color-axcio-surface)
+    );
+}
+
+.dark {
+    --ep-brand: var(--color-axcio-light);
+    --ep-brand-accent: var(--color-axcio-light);
+    --ep-brand-tint: color-mix(
+        in srgb, var(--color-axcio-light) 16%, var(--color-axcio-surface-dark)
+    );
+}
+
+
+/* Menu latéral : titres de section. */
+.ep-nav-title,
+.dark .ep-nav-title {
+    padding-bottom: 0.25rem;
+    border-bottom: 2px solid var(--ep-brand-accent);
+    color: var(--ep-brand);
+    font-weight: 700;
+}
+
+
+/* En-tête de page : bandeau teinté avec barre d'accent. */
+.ep-page-header,
+.dark .ep-page-header {
+    border-left: 4px solid var(--ep-brand-accent);
+    background-color: var(--ep-brand-tint);
+}
+
+.ep-page-title,
+.dark .ep-page-title {
+    color: var(--ep-brand);
+}
+
+
+/* Listes : filet d'accent, en-tête de colonnes teinté. */
+.ep-list-table-container {
+    border-top: 3px solid var(--ep-brand-accent);
+}
+
+.ep-list-header,
+.dark .ep-list-header {
+    background-color: var(--ep-brand-tint);
+}
+
+.ep-list-header-cell,
+.dark .ep-list-header-cell {
+    color: var(--ep-brand);
+}
+
+
+/* Sections de formulaire et cartes. */
+.ep-form-section,
+.ep-card {
+    border-top: 3px solid var(--ep-brand-accent);
+}
+
+.ep-form-section-title,
+.dark .ep-form-section-title,
+.ep-card-title,
+.dark .ep-card-title {
+    color: var(--ep-brand);
+}
+
+.ep-card-header,
+.dark .ep-card-header {
+    background-color: var(--ep-brand-tint);
+}
