@@ -82,6 +82,13 @@ body.ep-app-body {
         margin-right 180ms ease;
 }
 
+/* Écrans étroits : marges latérales réduites. */
+@media (max-width: 639px) {
+    .ep-main-content {
+        padding-inline: 0.75rem;
+    }
+}
+
 .dark .ep-main-content {
     background-color: var(--color-axcio-page-dark);
 }

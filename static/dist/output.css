@@ -692,12 +692,6 @@
   .max-w-3xl {
     max-width: var(--container-3xl);
   }
-  .max-w-4xl {
-    max-width: var(--container-4xl);
-  }
-  .max-w-6xl {
-    max-width: var(--container-6xl);
-  }
   .max-w-\[80vw\] {
     max-width: 80vw;
   }
@@ -1907,6 +1901,11 @@ html, body.ep-app-body {
   padding: 0.5rem 1.5rem 0.75rem;
   transition: margin-right 180ms ease;
 }
+@media (max-width: 639px) {
+  .ep-main-content {
+    padding-inline: 0.75rem;
+  }
+}
 .dark .ep-main-content {
   background-color: var(--color-axcio-page-dark);
 }
@@ -2242,6 +2241,19 @@ html, body.ep-app-body {
   display: flex;
   flex-direction: column;
   gap: 0.375rem;
+}
+.ep-page-roomy {
+  gap: 1.5rem;
+}
+.ep-page-narrow, .ep-page-wide {
+  width: 100%;
+  margin-inline: auto;
+}
+.ep-page-narrow {
+  max-width: 48rem;
+}
+.ep-page-wide {
+  max-width: 72rem;
 }
 .ep-page-header {
   display: flex;

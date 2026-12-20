@@ -21,6 +21,34 @@
 
 
 /*
+ * Variantes de ep-page (gabarit de page unique).
+ *
+ * - ep-page-roomy  : pages composées de plusieurs blocs (tableaux de bord,
+ *                    détails) ; espacement vertical de 1,5 rem ;
+ * - ep-page-narrow : formulaires ; largeur limitée à 48 rem ;
+ * - ep-page-wide   : écrans de consultation ; largeur limitée à 72 rem.
+ *
+ * Les largeurs limitées sont centrées dans la zone de contenu.
+ */
+.ep-page-roomy {
+    gap: 1.5rem;
+}
+
+.ep-page-narrow,
+.ep-page-wide {
+    width: 100%;
+    margin-inline: auto;
+}
+
+.ep-page-narrow {
+    max-width: 48rem;
+}
+
+.ep-page-wide {
+    max-width: 72rem;
+}
+
+/*
  * ep-page-header
  * En-tête standard d'une page.
  *
