@@ -13,3 +13,5 @@ class ButtonAction(StrEnum):
     CANCEL = "cancel"
 
     DANGER = "danger"
+
+    SECONDARY = "secondary"

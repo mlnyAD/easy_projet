@@ -1,0 +1,10 @@
+<nav class="ep-breadcrumb" aria-label="Fil d'Ariane">
+    {% for label, url in items %}
+        {% if url %}
+            <a href="{{ url }}">{{ label }}</a>
+            <i data-lucide="chevron-right" class="ep-breadcrumb-separator" aria-hidden="true"></i>
+        {% else %}
+            <span aria-current="page">{{ label }}</span>
+        {% endif %}
+    {% endfor %}
+</nav>

@@ -148,3 +148,35 @@
         justify-content: flex-start;
     }
 }
+
+
+/*
+ * ep-breadcrumb
+ * Fil d'Ariane placé au-dessus du titre de la page.
+ * Alimenté par la variable de contexte page_breadcrumb :
+ * liste de couples (libellé, url) ; url vide pour la page courante.
+ */
+.ep-breadcrumb {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.25rem;
+    margin-bottom: 0.125rem;
+    color: var(--color-axcio-text-muted);
+    font-size: 0.75rem;
+    line-height: 1rem;
+}
+
+.ep-breadcrumb a:hover {
+    color: var(--color-axcio-light);
+    text-decoration: underline;
+}
+
+.ep-breadcrumb-separator {
+    width: 0.75rem;
+    height: 0.75rem;
+}
+
+.dark .ep-breadcrumb {
+    color: var(--color-axcio-text-muted-dark);
+}

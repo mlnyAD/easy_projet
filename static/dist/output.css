@@ -2314,6 +2314,27 @@ html, body.ep-app-body {
     justify-content: flex-start;
   }
 }
+.ep-breadcrumb {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.25rem;
+  margin-bottom: 0.125rem;
+  color: var(--color-axcio-text-muted);
+  font-size: 0.75rem;
+  line-height: 1rem;
+}
+.ep-breadcrumb a:hover {
+  color: var(--color-axcio-light);
+  text-decoration: underline;
+}
+.ep-breadcrumb-separator {
+  width: 0.75rem;
+  height: 0.75rem;
+}
+.dark .ep-breadcrumb {
+  color: var(--color-axcio-text-muted-dark);
+}
 .ep-nav {
   min-height: 0;
   flex: 1 1 0%;
@@ -3497,6 +3518,20 @@ html, body.ep-app-body {
 .dark .ep-button-cancel:hover {
   background-color: var(--color-axcio-border-dark);
 }
+.ep-button-secondary {
+  border: 1px solid transparent;
+  background-color: transparent;
+  color: var(--color-axcio-text-secondary);
+}
+.ep-button-secondary:hover:not(:disabled) {
+  background-color: var(--color-axcio-surface-alt);
+}
+.dark .ep-button-secondary {
+  color: var(--color-axcio-text-secondary-dark);
+}
+.dark .ep-button-secondary:hover:not(:disabled) {
+  background-color: var(--color-axcio-surface-alt-dark);
+}
 .ep-button-danger {
   border: 1px solid var(--color-axcio-danger);
   background-color: var(--color-axcio-danger);
@@ -4173,6 +4208,45 @@ html.dark .ep-list-filter-select:hover {
 }
 .dark .ep-alert {
   background-color: var(--color-axcio-danger-soft-dark);
+}
+.ep-card {
+  border: 1px solid var(--color-axcio-border-light);
+  border-radius: 0.5rem;
+  background-color: var(--color-axcio-surface);
+}
+.ep-card-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+  padding: 0.625rem 1rem;
+  border-bottom: 1px solid var(--color-axcio-border-light);
+}
+.ep-card-title {
+  min-width: 0;
+  color: var(--color-axcio-text);
+  font-size: 0.875rem;
+  line-height: 1.25rem;
+  font-weight: 600;
+}
+.ep-card-actions {
+  display: flex;
+  flex-shrink: 0;
+  align-items: center;
+  gap: 0.5rem;
+}
+.ep-card-body {
+  padding: 1rem;
+}
+.dark .ep-card {
+  border-color: var(--color-axcio-border-dark);
+  background-color: var(--color-axcio-surface-dark);
+}
+.dark .ep-card-header {
+  border-bottom-color: var(--color-axcio-border-dark);
+}
+.dark .ep-card-title {
+  color: var(--color-axcio-text-dark);
 }
 .ep-toast-container {
   pointer-events: none;

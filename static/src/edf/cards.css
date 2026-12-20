@@ -101,3 +101,64 @@
 .dark .ep-alert {
     background-color: var(--color-axcio-danger-soft-dark);
 }
+
+
+/*
+ * ep-card
+ * Bloc encadré avec en-tête optionnel : tableaux de bord, synthèses,
+ * regroupements d'informations dans une page de détail.
+ *
+ *   <section class="ep-card">
+ *       <header class="ep-card-header">
+ *           <h2 class="ep-card-title">Titre</h2>
+ *           <div class="ep-card-actions">…</div>
+ *       </header>
+ *       <div class="ep-card-body">…</div>
+ *   </section>
+ */
+.ep-card {
+    border: 1px solid var(--color-axcio-border-light);
+    border-radius: 0.5rem;
+    background-color: var(--color-axcio-surface);
+}
+
+.ep-card-header {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    padding: 0.625rem 1rem;
+    border-bottom: 1px solid var(--color-axcio-border-light);
+}
+
+.ep-card-title {
+    min-width: 0;
+    color: var(--color-axcio-text);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    font-weight: 600;
+}
+
+.ep-card-actions {
+    display: flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.ep-card-body {
+    padding: 1rem;
+}
+
+.dark .ep-card {
+    border-color: var(--color-axcio-border-dark);
+    background-color: var(--color-axcio-surface-dark);
+}
+
+.dark .ep-card-header {
+    border-bottom-color: var(--color-axcio-border-dark);
+}
+
+.dark .ep-card-title {
+    color: var(--color-axcio-text-dark);
+}

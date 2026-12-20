@@ -6,6 +6,10 @@
 
     <div class="ep-page-heading">
 
+        {% if page_breadcrumb %}
+            {% include "edf/components/breadcrumb.html" with items=page_breadcrumb %}
+        {% endif %}
+
         <h1 class="ep-page-title">
             {{ page_title }}
         </h1>

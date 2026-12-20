@@ -13,8 +13,8 @@ Statut : à faire / en cours / fait.
 | G1 | Gabarit de page unique | Fixer les zones de `templates/layout/base.html` (en-tête de page, contenu, pied), marges et largeurs maximales. | S | fait (2026-12-20) : `ep-page` + variantes `ep-page-roomy`, `-narrow`, `-wide` ; marges réduites sur écran étroit. Reste : explorateur et favoris de documents (pleine hauteur), à traiter avec l’application Documents. |
 | G2 | Responsive du cadre | Au-dessus de 1024 px menu fixe ; en dessous menu rétractable ou tiroir. À faire avant les écrans. | M | fait (2026-12-20), à valider dans un navigateur : sidebar en tiroir sous 1024 px (fond assombri, Échap, clic sur un lien). Reste : volet Communications épinglé (24 rem) sur petit écran. |
 | G3 | Mode sombre | Contrôler que les gabarits de layout respectent les tokens `.dark`. | S | à faire |
-| G4 | Composants manquants | Bouton secondaire discret, carte de tableau de bord (`ep-card`), matrice, pastilles d'état, fil d'Ariane. | M | à faire |
-| G5 | Tests visuels | Chaque écran migré, en clair, sombre et écran étroit, dans un navigateur. | M | à faire |
+| G4 | Composants manquants | Bouton secondaire discret, carte de tableau de bord (`ep-card`), matrice, pastilles d'état, fil d'Ariane. | M | fait (2026-12-20) : bouton `secondary` (discret), `ep-card` (+ en-tête, titre, actions, corps), fil d’Ariane (`page_breadcrumb`) ; pastilles `ep-badge` déjà présentes. Reste : composant matrice, à concevoir avec l’écran Planning. |
+| G5 | Tests visuels | Chaque écran migré, en clair, sombre et écran étroit, dans un navigateur. | M | checklist ci-dessous, à dérouler dans un navigateur (non faisable depuis cet outil sans écrire en base). |
 | G6 | Tests en échec | Corriger `test_company_dictionary_contains_expected_fields` et `ListDefinitionTests.test_repr` (échecs antérieurs au chantier IHM). | S | fait (2026-12-20) : 322 tests OK. |
 
 ## 2. Cadre de l'application
@@ -54,3 +54,16 @@ Classes Tailwind brutes restantes (décompte du 2026-12-20) entre parenthèses.
 2. Applications 1 à 5, avec validation visuelle après chacune.
 3. Petites applications, puis contrôle global G5.
 4. Ensuite, passage fonctionnel par fonction (conformité et complétude).
+
+## 5. Checklist de contrôle visuel (G5)
+
+À faire pour chaque écran migré, aux trois largeurs 1280, 800 et 400 px, en clair puis en sombre :
+
+1. Menu latéral : déplié, réduit (infobulles), tiroir sous 1024 px.
+2. Barre supérieure : éléments masqués aux seuils 1024 / 768 / 480 px ; menus thème et notifications.
+3. Page : marges, largeur du contenu, en-tête et boutons qui passent à la ligne.
+4. Liste : défilement horizontal, infobulle des icônes d'action, tri, pagination, colonnes affichées.
+5. Formulaire : champs, messages d'erreur (`ep-alert`), boutons Enregistrer / Annuler.
+6. Mode sombre : aucun texte illisible, aucune zone restée blanche.
+
+Écrans à voir en priorité : sociétés, documents DOE (liste et formulaire), dossiers de modèle, relecture des rapports d'activité, album photo, corbeille des documents.
