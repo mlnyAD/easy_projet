@@ -17,35 +17,45 @@
         return;
     }
 
+    // En dessous de 1024 px, la sidebar est un tiroir (voir layout.css).
+    const drawerQuery = window.matchMedia(
+        "(max-width: 1023px)"
+    );
+
+    const backdrop = document.createElement("div");
+    backdrop.className = "ep-sidebar-backdrop";
+    backdrop.hidden = true;
+    sidebar.parentNode.insertBefore(backdrop, sidebar);
+
+    function isDrawer() {
+        return drawerQuery.matches;
+    }
+
     function isCollapsed() {
         return (
             sidebar.dataset.sidebarCollapsed === "true"
         );
     }
 
-    function renderState(collapsed) {
-        sidebar.dataset.sidebarCollapsed = String(
-            collapsed
-        );
+    function isOpen() {
+        return sidebar.dataset.sidebarOpen === "true";
+    }
+
+    function renderButton(expanded) {
+        if (!toggleButton) {
+            return;
+        }
+
+        const label = expanded
+            ? "Réduire le menu"
+            : "Déployer le menu";
 
         toggleButton.setAttribute(
             "aria-expanded",
-            String(!collapsed)
+            String(expanded)
         );
-
-        toggleButton.setAttribute(
-            "aria-label",
-            collapsed
-                ? "Déployer le menu"
-                : "Réduire le menu"
-        );
-
-        toggleButton.setAttribute(
-            "title",
-            collapsed
-                ? "Déployer le menu"
-                : "Réduire le menu"
-        );
+        toggleButton.setAttribute("aria-label", label);
+        toggleButton.setAttribute("title", label);
 
         const icon = toggleButton.querySelector(
             "[data-sidebar-toggle-icon]"
@@ -54,15 +64,29 @@
         if (icon) {
             icon.setAttribute(
                 "data-lucide",
-                collapsed
-                    ? "panel-left-open"
-                    : "panel-left-close"
+                expanded
+                    ? "panel-left-close"
+                    : "panel-left-open"
             );
 
             if (window.lucide) {
                 window.lucide.createIcons();
             }
         }
+    }
+
+    function renderState(collapsed) {
+        sidebar.dataset.sidebarCollapsed = String(
+            collapsed
+        );
+
+        renderButton(!collapsed);
+    }
+
+    function setOpen(open) {
+        sidebar.dataset.sidebarOpen = String(open);
+        backdrop.hidden = !open;
+        renderButton(open);
     }
 
     function saveState(collapsed) {
@@ -79,16 +103,65 @@
         );
     }
 
+    function applyMode() {
+        if (isDrawer()) {
+            setOpen(false);
+        } else {
+            setOpen(false);
+            renderState(loadState());
+        }
+    }
+
     if (toggleButton) {
-        renderState(loadState());
+        applyMode();
+
+        drawerQuery.addEventListener("change", applyMode);
 
         toggleButton.addEventListener(
             "click",
             function () {
+                if (isDrawer()) {
+                    setOpen(!isOpen());
+                    return;
+                }
+
                 const collapsed = !isCollapsed();
 
                 renderState(collapsed);
                 saveState(collapsed);
+            }
+        );
+
+        backdrop.addEventListener(
+            "click",
+            function () {
+                setOpen(false);
+            }
+        );
+
+        sidebar.addEventListener(
+            "click",
+            function (event) {
+                if (
+                    isDrawer()
+                    && event.target.closest("a[href]")
+                ) {
+                    setOpen(false);
+                }
+            }
+        );
+
+        document.addEventListener(
+            "keydown",
+            function (event) {
+                if (
+                    event.key === "Escape"
+                    && isDrawer()
+                    && isOpen()
+                ) {
+                    setOpen(false);
+                    toggleButton.focus();
+                }
             }
         );
     }

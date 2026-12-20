@@ -11,7 +11,7 @@ Statut : à faire / en cours / fait.
 | # | Action | Détail | Taille | Statut |
 |---|---|---|---|---|
 | G1 | Gabarit de page unique | Fixer les zones de `templates/layout/base.html` (en-tête de page, contenu, pied), marges et largeurs maximales. | S | fait (2026-12-20) : `ep-page` + variantes `ep-page-roomy`, `-narrow`, `-wide` ; marges réduites sur écran étroit. Reste : explorateur et favoris de documents (pleine hauteur), à traiter avec l’application Documents. |
-| G2 | Responsive du cadre | Au-dessus de 1024 px menu fixe ; en dessous menu rétractable ou tiroir. À faire avant les écrans. | M | à faire |
+| G2 | Responsive du cadre | Au-dessus de 1024 px menu fixe ; en dessous menu rétractable ou tiroir. À faire avant les écrans. | M | fait (2026-12-20), à valider dans un navigateur : sidebar en tiroir sous 1024 px (fond assombri, Échap, clic sur un lien). Reste : volet Communications épinglé (24 rem) sur petit écran. |
 | G3 | Mode sombre | Contrôler que les gabarits de layout respectent les tokens `.dark`. | S | à faire |
 | G4 | Composants manquants | Bouton secondaire discret, carte de tableau de bord (`ep-card`), matrice, pastilles d'état, fil d'Ariane. | M | à faire |
 | G5 | Tests visuels | Chaque écran migré, en clair, sombre et écran étroit, dans un navigateur. | M | à faire |
