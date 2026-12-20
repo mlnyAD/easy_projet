@@ -1,0 +1,56 @@
+# Plan IHM de l'application Bureau
+
+Créé le 2026-12-20. Périmètre : application Bureau uniquement (chantier exclu), responsive à garder à l'esprit.
+Les évolutions secondaires découvertes en route restent dans `todo_appli_bureau.md`.
+
+Taille : S = moins d'une heure, M = une demi-journée, L = une journée ou plus.
+Statut : à faire / en cours / fait.
+
+## 1. Socle global
+
+| # | Action | Détail | Taille | Statut |
+|---|---|---|---|---|
+| G1 | Gabarit de page unique | Fixer les zones de `templates/layout/base.html` (en-tête de page, contenu, pied), marges et largeurs maximales. | S | à faire |
+| G2 | Responsive du cadre | Au-dessus de 1024 px menu fixe ; en dessous menu rétractable ou tiroir. À faire avant les écrans. | M | à faire |
+| G3 | Mode sombre | Contrôler que les gabarits de layout respectent les tokens `.dark`. | S | à faire |
+| G4 | Composants manquants | Bouton secondaire discret, carte de tableau de bord (`ep-card`), matrice, pastilles d'état, fil d'Ariane. | M | à faire |
+| G5 | Tests visuels | Chaque écran migré, en clair, sombre et écran étroit, dans un navigateur. | M | à faire |
+| G6 | Tests en échec | Corriger `test_company_dictionary_contains_expected_fields` et `ListDefinitionTests.test_repr` (échecs antérieurs au chantier IHM). | S | à faire |
+
+## 2. Cadre de l'application
+
+| # | Zone | Action | Taille | Statut |
+|---|---|---|---|---|
+| M1 | Menu latéral (`sidebar.html`, 684 lignes) | Séparer les données (entrées, droits, icônes) de l'affichage ; composant `edf/nav`. | M | à faire |
+| M2 | Menu latéral | Variantes réduit (icônes + infobulle), déplié et mobile. | M | à faire |
+| M3 | Menu latéral | Un seul style pour élément actif, sous-menus et compteurs. | S | à faire |
+| M4 | Bas du menu latéral (`footer.html`, `version_lines.html`) | Harmoniser avec le menu : style, version, comportement quand le menu est réduit. | S | à faire |
+| T1 | Barre supérieure (`topbar.html`, 585 lignes) | Sortir le script embarqué vers un fichier JS ; menus utilisateur, notifications et recherche en composants `edf`. | M | à faire |
+| T2 | Barre supérieure | Petits écrans : recherche repliée, libellés masqués. | S | à faire |
+| T3 | Barre supérieure | Harmoniser avec `edf/notifications`. | S | à faire |
+
+## 3. Applications
+
+Classes Tailwind brutes restantes (décompte du 2026-12-20) entre parenthèses.
+
+| Priorité | Application | État | Actions à venir | Taille | Statut |
+|---|---|---|---|---|---|
+| 1 | Configuration client (161) | Listes de modèles migrées | Formulaires de dossiers, commandes, accueil, arbre des dossiers de modèle (`edf/tree`). | M | à faire |
+| 2 | Projets (172) | Liste en cartes | Espace projet (`project_workspace`), portefeuille, formulaires, widgets de tableau de bord. | L | à faire |
+| 3 | Planning (149) | Non migré | Composant matrice (charge de travail), calendrier, formulaires. | L | à faire |
+| 4 | Documents (204) | Corbeille migrée | Explorateur (arbre, contenu, menus contextuels), formulaires, éditeur, DOE. | L | à faire |
+| 5 | Reporting (51) | Liste de relecture migrée | Détail du rapport d'activité (601 lignes), saisie du rapport. | M | à faire |
+| 6 | Réserves OPR (106) | Listes conformes | Tableaux de bord, formulaires. | M | à faire |
+| 7 | Utilisateurs (43) | Listes conformes | Formulaires et profil. | S | à faire |
+| 8 | Risques, tâches, todos, travaux, réunions | Générés par le framework | Contrôle visuel. | S | à faire |
+| 9 | Sociétés, licences, intégrations, notifications, noyau | Listes conformes | Contrôle visuel, formulaires. | S | à faire |
+| 10 | Finance | Module remis en question | En attente de décision. | – | en attente |
+| – | Messagerie | Écran partagé avec le chantier | Reporté. | – | reporté |
+| – | Chantier | Application mobile | Hors périmètre. | – | reporté |
+
+## 4. Ordre proposé
+
+1. Cadre responsive : G2, M1 à M4, T1 à T3.
+2. Applications 1 à 5, avec validation visuelle après chacune.
+3. Petites applications, puis contrôle global G5.
+4. Ensuite, passage fonctionnel par fonction (conformité et complétude).
