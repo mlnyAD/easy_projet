@@ -21,7 +21,7 @@ Statut : à faire / en cours / fait.
 
 | # | Zone | Action | Taille | Statut |
 |---|---|---|---|---|
-| M1 | Menu latéral (`sidebar.html`, 684 lignes) | Séparer les données (entrées, droits, icônes) de l'affichage ; composant `edf/nav`. | M | à faire |
+| M1 | Menu latéral (`sidebar.html`, 684 lignes) | Séparer les données (entrées, droits, icônes) de l'affichage ; composant `edf/nav`. | M | fait (2026-12-20) : entrées définies dans `apps/core/navigation.py`, rendues par `edf/nav/sidebar_nav.html`, style dans `nav.css` ; `sidebar.html` passe de 684 à 251 lignes. |
 | M2 | Menu latéral | Variantes réduit (icônes + infobulle), déplié et mobile. | M | à faire |
 | M3 | Menu latéral | Un seul style pour élément actif, sous-menus et compteurs. | S | à faire |
 | M4 | Bas du menu latéral (`footer.html`, `version_lines.html`) | Harmoniser avec le menu : style, version, comportement quand le menu est réduit. | S | à faire |
