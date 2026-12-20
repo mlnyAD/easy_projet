@@ -204,3 +204,65 @@
 .dark .ep-list-cell-strong {
     color: var(--color-axcio-text-dark);
 }
+
+
+/*
+ * ep-split
+ * Mise en page deux colonnes : contenu principal (2/3) et panneau
+ * latéral (1/3). Sous 1024 px, le panneau passe sous le contenu.
+ */
+.ep-split {
+    display: grid;
+    align-items: start;
+    gap: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+    .ep-split {
+        grid-template-columns: 2fr 1fr;
+    }
+}
+
+.ep-split-main {
+    min-width: 0;
+    overflow: hidden;
+}
+
+/* Masqué sur écran très étroit (colonnes secondaires). */
+@media (max-width: 639px) {
+    .ep-hide-xs {
+        display: none;
+    }
+}
+
+/*
+ * Arborescence présentée sous forme de tableau : l'indentation d'un
+ * dossier dépend de sa profondeur (variable --depth).
+ */
+.ep-outline-name {
+    display: flex;
+    min-width: max-content;
+    align-items: center;
+    gap: 0.5rem;
+    padding-left: calc(var(--depth, 0) * 1.5rem);
+}
+
+.ep-outline-icon {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    color: var(--color-axcio-light);
+}
+
+.ep-outline-inactive {
+    opacity: 0.6;
+}
+
+.ep-list-row-action-danger {
+    color: var(--color-axcio-danger);
+}
+
+.ep-list-row-action-danger:hover {
+    background-color: color-mix(in srgb, var(--color-axcio-danger) 10%, transparent);
+    color: var(--color-axcio-danger);
+}

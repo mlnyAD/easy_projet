@@ -585,10 +585,20 @@ class DocumentFolderTemplateFolderListView(
     un dossier depuis le même volet latéral.
     """
 
-    template_name = (
-        "client_configuration/"
-        "document_folder_template_folder_list.html"
-    )
+    template_name = "client_configuration/template_folders.html"
+
+    folder_tree = {
+        "list_label": "Arborescences documentaires",
+        "subtitle": (
+            "Dossiers créés automatiquement dans les nouveaux projets."
+        ),
+        "list_url": "client_configuration:document-folder-template-list",
+        "update_url": "client_configuration:document-folder-template-update",
+        "folders_url": "client_configuration:document-folder-template-folders",
+        "delete_url": (
+            "client_configuration:document-folder-template-folder-delete"
+        ),
+    }
 
     def get_context_data(self, **kwargs):
         folder_form = kwargs.pop(
@@ -616,6 +626,7 @@ class DocumentFolderTemplateFolderListView(
             folder_form = DocumentFolderTemplateFolderForm(
                 instance=selected_folder,
                 template=template,
+                initial=self._get_initial_parent(),
             )
 
         folders = list(
@@ -636,6 +647,8 @@ class DocumentFolderTemplateFolderListView(
                     self.get_client_environment()
                 ),
                 "document_folder_template": template,
+                "folder_template": template,
+                "folder_tree": self.folder_tree,
                 "folder_rows": self._build_folder_rows(
                     folders=folders,
                 ),
@@ -694,6 +707,16 @@ class DocumentFolderTemplateFolderListView(
                 selected_folder=selected_folder,
             )
         )
+
+    def _get_initial_parent(self) -> dict:
+        """
+        Valeur initiale du parent lorsque l'on ajoute un sous-dossier
+        depuis l'icône d'une ligne (paramètre ?parent=).
+        """
+
+        parent_pk = (self.request.GET.get("parent") or "").strip()
+
+        return {"parent": parent_pk} if parent_pk else {}
 
     def _get_selected_folder(
         self,
@@ -797,6 +820,7 @@ class DocumentFolderTemplateFolderListView(
                     {
                         "folder": folder,
                         "tree_prefix": tree_prefix,
+                        "depth": len(tree_prefix) // 4,
                     }
                 )
 
@@ -1182,10 +1206,18 @@ class DoeTemplateFolderListView(
     d'ajouter ou modifier un dossier dans le volet latéral.
     """
 
-    template_name = (
-        "client_configuration/"
-        "doe_template_folder_list.html"
-    )
+    template_name = "client_configuration/template_folders.html"
+
+    folder_tree = {
+        "list_label": "Modèles de DOE",
+        "subtitle": (
+            "Structure qui sera proposée lors de la génération du DOE."
+        ),
+        "list_url": "client_configuration:doe-template-list",
+        "update_url": "client_configuration:doe-template-update",
+        "folders_url": "client_configuration:doe-template-folders",
+        "delete_url": "client_configuration:doe-template-folder-delete",
+    }
 
     def get_context_data(self, **kwargs):
         folder_form = kwargs.pop(
@@ -1213,6 +1245,7 @@ class DoeTemplateFolderListView(
             folder_form = DoeTemplateFolderForm(
                 instance=selected_folder,
                 template=template,
+                initial=self._get_initial_parent(),
             )
 
         folders = list(
@@ -1231,6 +1264,8 @@ class DoeTemplateFolderListView(
                     self.get_client_environment()
                 ),
                 "doe_template": template,
+                "folder_template": template,
+                "folder_tree": self.folder_tree,
                 "folder_rows": self._build_folder_rows(
                     folders=folders,
                 ),
@@ -1288,6 +1323,16 @@ class DoeTemplateFolderListView(
                 selected_folder=selected_folder,
             )
         )
+
+    def _get_initial_parent(self) -> dict:
+        """
+        Valeur initiale du parent lorsque l'on ajoute un sous-dossier
+        depuis l'icône d'une ligne (paramètre ?parent=).
+        """
+
+        parent_pk = (self.request.GET.get("parent") or "").strip()
+
+        return {"parent": parent_pk} if parent_pk else {}
 
     def _get_selected_folder(
         self,
@@ -1379,6 +1424,7 @@ class DoeTemplateFolderListView(
                     {
                         "folder": folder,
                         "tree_prefix": tree_prefix,
+                        "depth": len(tree_prefix) // 4,
                     }
                 )
 

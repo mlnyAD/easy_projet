@@ -1,0 +1,147 @@
+{% extends "layout/base.html" %}
+{% load ep_buttons ep_forms %}
+
+{% block title %}
+    {{ folder_template.name }}
+{% endblock %}
+
+{% block content %}
+
+    <div class="ep-page ep-page-roomy">
+
+        {% url folder_tree.list_url client_environment.pk as list_url %}
+        {% url folder_tree.update_url client_environment.pk folder_template.pk as update_url %}
+        {% url folder_tree.folders_url client_environment.pk folder_template.pk as folders_url %}
+
+        {% include "edf/page/header.html" with page_title=folder_template.name page_subtitle=folder_tree.subtitle page_back_url=list_url page_back_label=folder_tree.list_label page_action_url=update_url page_action_label="Modifier le modèle" page_action_icon="pen" %}
+
+        <div class="ep-split">
+
+            <section class="ep-card ep-split-main">
+
+                <header class="ep-card-header">
+                    <h2 class="ep-card-title">Arborescence résultante</h2>
+                </header>
+
+                {% if folder_rows %}
+
+                    <div class="ep-list-table-container ep-list-table-embedded">
+                        <table class="ep-list-table">
+
+                            <thead class="ep-list-header">
+                                <tr>
+                                    <th scope="col" class="ep-list-header-cell">Dossier</th>
+                                    <th scope="col" class="ep-list-header-cell ep-hide-xs">Ordre</th>
+                                    <th scope="col" class="ep-list-header-cell ep-list-actions-header">Actions</th>
+                                </tr>
+                            </thead>
+
+                            <tbody class="ep-list-body">
+                                {% for row in folder_rows %}
+                                    <tr class="ep-list-row{% if not row.folder.is_active %} ep-outline-inactive{% endif %}">
+
+                                        <td class="ep-list-cell">
+                                            <div class="ep-outline-name" style="--depth: {{ row.depth }}">
+                                                <i data-lucide="folder" class="ep-outline-icon" aria-hidden="true"></i>
+                                                <span>{{ row.folder.name }}</span>
+                                                {% if not row.folder.is_active %}
+                                                    <span class="ep-badge">Inactif</span>
+                                                {% endif %}
+                                            </div>
+                                        </td>
+
+                                        <td class="ep-list-cell ep-hide-xs">{{ row.folder.sort_order }}</td>
+
+                                        <td class="ep-list-cell ep-list-actions-cell">
+                                            <div class="ep-list-row-actions">
+                                                <a
+                                                    href="?parent={{ row.folder.pk }}"
+                                                    class="ep-list-row-action"
+                                                    data-tooltip="Ajouter un sous-dossier"
+                                                    aria-label="Ajouter un sous-dossier"
+                                                >
+                                                    <i data-lucide="folder-plus" class="ep-list-row-action-icon" aria-hidden="true"></i>
+                                                </a>
+
+                                                <a
+                                                    href="?folder={{ row.folder.pk }}"
+                                                    class="ep-list-row-action"
+                                                    data-tooltip="Modifier le dossier"
+                                                    aria-label="Modifier le dossier"
+                                                >
+                                                    <i data-lucide="pen" class="ep-list-row-action-icon" aria-hidden="true"></i>
+                                                </a>
+
+                                                <form
+                                                    method="post"
+                                                    action="{% url folder_tree.delete_url client_environment.pk folder_template.pk row.folder.pk %}"
+                                                    onsubmit="return window.confirm('Supprimer ce dossier ?');"
+                                                >
+                                                    {% csrf_token %}
+                                                    <button
+                                                        type="submit"
+                                                        class="ep-list-row-action ep-list-row-action-danger"
+                                                        data-tooltip="Supprimer le dossier"
+                                                        aria-label="Supprimer le dossier"
+                                                    >
+                                                        <i data-lucide="trash-2" class="ep-list-row-action-icon" aria-hidden="true"></i>
+                                                    </button>
+                                                </form>
+                                            </div>
+                                        </td>
+
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+
+                {% else %}
+
+                    <div class="ep-empty-state ep-card-empty">
+                        Ce modèle ne contient encore aucun dossier.
+                    </div>
+
+                {% endif %}
+            </section>
+
+            <aside class="ep-card ep-split-side">
+
+                <header class="ep-card-header">
+                    <h2 class="ep-card-title">
+                        {% if selected_folder %}Modifier le dossier{% else %}Ajouter un dossier{% endif %}
+                    </h2>
+                </header>
+
+                <form method="post" action="{{ folders_url }}" novalidate class="ep-form ep-card-body">
+                    {% csrf_token %}
+
+                    {% if selected_folder %}
+                        <input type="hidden" name="folder_pk" value="{{ selected_folder.pk }}">
+                    {% endif %}
+
+                    {% if folder_form.non_field_errors %}
+                        <div class="ep-alert">{{ folder_form.non_field_errors }}</div>
+                    {% endif %}
+
+                    {% ep_form_field folder_form.name %}
+                    {% ep_form_field folder_form.parent %}
+                    {% ep_form_field folder_form.sort_order %}
+                    {% ep_form_field folder_form.is_active %}
+
+                    <div class="ep-form-actions">
+                        {% if selected_folder %}
+                            {% ep_button label="Enregistrer" action="execute" button_type="submit" icon="save" %}
+                            {% ep_button label="Annuler" action="cancel" url=folders_url icon="x" %}
+                        {% else %}
+                            {% ep_button label="Ajouter le dossier" action="execute" button_type="submit" icon="folder-plus" %}
+                        {% endif %}
+                    </div>
+                </form>
+            </aside>
+
+        </div>
+
+    </div>
+
+{% endblock %}

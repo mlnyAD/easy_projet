@@ -37,10 +37,8 @@
     --color-green-950: oklch(26.6% 0.065 152.934);
     --color-emerald-100: oklch(95% 0.052 163.051);
     --color-emerald-200: oklch(90.5% 0.093 164.15);
-    --color-emerald-300: oklch(84.5% 0.143 164.978);
     --color-emerald-500: oklch(69.6% 0.17 162.48);
     --color-emerald-600: oklch(59.6% 0.145 163.225);
-    --color-emerald-700: oklch(50.8% 0.118 165.612);
     --color-emerald-800: oklch(43.2% 0.095 166.913);
     --color-emerald-950: oklch(26.2% 0.051 172.552);
     --color-sky-50: oklch(97.7% 0.013 236.62);
@@ -67,7 +65,6 @@
     --color-black: #000;
     --color-white: #fff;
     --spacing: 0.25rem;
-    --container-xs: 20rem;
     --container-md: 28rem;
     --container-xl: 36rem;
     --container-3xl: 48rem;
@@ -728,9 +725,6 @@
   .min-w-full {
     min-width: 100%;
   }
-  .min-w-max {
-    min-width: max-content;
-  }
   .flex-1 {
     flex: 1;
   }
@@ -954,9 +948,6 @@
   }
   .border-axcio-border-light {
     border-color: var(--color-axcio-border-light);
-  }
-  .border-axcio-danger {
-    border-color: var(--color-axcio-danger);
   }
   .border-axcio-dark {
     border-color: var(--color-axcio-dark);
@@ -1198,9 +1189,6 @@
   .align-top {
     vertical-align: top;
   }
-  .font-mono {
-    font-family: var(--font-mono);
-  }
   .text-2xl {
     font-size: var(--text-2xl);
     line-height: var(--tw-leading, var(--text-2xl--line-height));
@@ -1268,9 +1256,6 @@
   }
   .whitespace-nowrap {
     white-space: nowrap;
-  }
-  .whitespace-pre {
-    white-space: pre;
   }
   .whitespace-pre-line {
     white-space: pre-line;
@@ -1459,14 +1444,6 @@
     .hover\:bg-axcio-border-light:hover {
       background-color: var(--color-axcio-border-light);
     }
-    .hover\:bg-axcio-danger\/10:hover {
-      background-color: color-mix(in srgb, #DC2626 10%, transparent);
-    }
-    @supports (color: color-mix(in lab, red, red)) {
-      .hover\:bg-axcio-danger\/10:hover {
-        background-color: color-mix(in oklab, var(--color-axcio-danger) 10%, transparent);
-      }
-    }
     .hover\:bg-axcio-dark:hover {
       background-color: var(--color-axcio-dark);
     }
@@ -1547,9 +1524,6 @@
   @media (width >= 40rem) {
     .sm\:col-span-2 {
       grid-column: span 2 / span 2;
-    }
-    .sm\:table-cell {
-      display: table-cell;
     }
     .sm\:grid-cols-2 {
       grid-template-columns: repeat(2, minmax(0, 1fr));
@@ -4284,6 +4258,51 @@ html.dark .ep-list-filter-select:hover {
 }
 .dark .ep-list-cell-strong {
   color: var(--color-axcio-text-dark);
+}
+.ep-split {
+  display: grid;
+  align-items: start;
+  gap: 1.5rem;
+}
+@media (min-width: 1024px) {
+  .ep-split {
+    grid-template-columns: 2fr 1fr;
+  }
+}
+.ep-split-main {
+  min-width: 0;
+  overflow: hidden;
+}
+@media (max-width: 639px) {
+  .ep-hide-xs {
+    display: none;
+  }
+}
+.ep-outline-name {
+  display: flex;
+  min-width: max-content;
+  align-items: center;
+  gap: 0.5rem;
+  padding-left: calc(var(--depth, 0) * 1.5rem);
+}
+.ep-outline-icon {
+  width: 1rem;
+  height: 1rem;
+  flex-shrink: 0;
+  color: var(--color-axcio-light);
+}
+.ep-outline-inactive {
+  opacity: 0.6;
+}
+.ep-list-row-action-danger {
+  color: var(--color-axcio-danger);
+}
+.ep-list-row-action-danger:hover {
+  background-color: color-mix(in srgb, #DC2626 10%, transparent);
+  @supports (color: color-mix(in lab, red, red)) {
+    background-color: color-mix(in srgb, var(--color-axcio-danger) 10%, transparent);
+  }
+  color: var(--color-axcio-danger);
 }
 .ep-toast-container {
   pointer-events: none;
