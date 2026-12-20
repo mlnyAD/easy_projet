@@ -5,7 +5,7 @@
     <a
         href="{% url 'risks:update' row.source_object.pk %}?next={{ return_url|urlencode }}"
         class="ep-list-row-action"
-        title="Ouvrir le risque"
+        data-tooltip="Ouvrir le risque"
         aria-label="Ouvrir le risque"
     >
         <i

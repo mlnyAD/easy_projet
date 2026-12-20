@@ -5,7 +5,7 @@
     <a
         href="{% url 'integrations:update' row.source_object.pk %}?next={{ return_url|urlencode }}"
         class="ep-list-row-action"
-        title="Modifier"
+        data-tooltip="Modifier"
         aria-label="Modifier l'intégration externe"
     >
         <i

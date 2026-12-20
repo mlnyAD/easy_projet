@@ -23,7 +23,7 @@
             </h1>
 
             <p
-                class="mt-1 text-sm text-axcio-text-muted dark:text-axcio-text-muted-dark"
+                class="ep-text-muted mt-1"
             >
                 Commandes d'exploitation de l'environnement client.
             </p>
@@ -32,7 +32,7 @@
         {% include "edf/components/tabs.html" with tabs=tabs %}
 
         <section
-            class="rounded-lg border border-axcio-border-light bg-axcio-surface dark:border-axcio-border-dark dark:bg-axcio-surface-dark"
+            class="ep-panel"
         >
             <div
                 class="flex flex-wrap items-center justify-between gap-4 border-b border-axcio-border-light px-5 py-4 dark:border-axcio-border-dark"
@@ -43,7 +43,7 @@
                     </h2>
 
                     <p
-                        class="mt-1 text-sm text-axcio-text-muted dark:text-axcio-text-muted-dark"
+                        class="ep-text-muted mt-1"
                     >
                         Les verrous affichés sont limités aux projets
                         sur lesquels vous êtes autorisé à intervenir.
@@ -82,7 +82,7 @@
                     <table class="w-full text-left text-sm">
 
                         <thead
-                            class="border-b border-axcio-border-light text-xs text-axcio-text-muted dark:border-axcio-border-dark dark:text-axcio-text-muted-dark"
+                            class="ep-text-muted-xs border-b border-axcio-border-light dark:border-axcio-border-dark"
                         >
                             <tr>
                                 <th class="px-5 py-3 font-medium">
@@ -116,7 +116,7 @@
                                         </div>
 
                                         <div
-                                            class="mt-0.5 text-xs text-axcio-text-muted dark:text-axcio-text-muted-dark"
+                                            class="ep-text-muted-xs mt-0.5"
                                         >
                                             {{ edit_lock.document.project.reference }}
                                             — {{ edit_lock.document.project.name }}
@@ -190,7 +190,7 @@
             {% else %}
 
                 <div
-                    class="px-5 py-10 text-center text-sm text-axcio-text-muted dark:text-axcio-text-muted-dark"
+                    class="ep-text-muted px-5 py-10 text-center"
                 >
                     Aucun verrou d’édition dans votre périmètre.
                 </div>

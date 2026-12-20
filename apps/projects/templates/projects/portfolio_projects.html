@@ -6,8 +6,8 @@
     <h1 class="text-2xl font-semibold">Projets en cours et en validation</h1>
     <div class="space-y-3">
         {% for project in projects %}
-        <article class="rounded-lg border border-axcio-border-light bg-axcio-surface p-4 dark:border-axcio-border-dark dark:bg-axcio-surface-dark">
-            <p class="text-sm text-axcio-text-muted dark:text-axcio-text-muted-dark">{{ project.reference }} · {{ project.status.label }}</p>
+        <article class="ep-panel p-4">
+            <p class="ep-text-muted">{{ project.reference }} · {{ project.status.label }}</p>
             <h2 class="mt-1 font-semibold"><a class="text-axcio-light hover:underline" href="{% url 'projects:workspace' project.pk %}">{{ project.name }}</a></h2>
             <p class="mt-2 text-sm">Avancement : {{ project.progress_percent }} %</p>
             <progress class="w-full" value="{{ project.progress_percent }}" max="100" aria-label="Avancement de {{ project.name }}">{{ project.progress_percent }} %</progress>

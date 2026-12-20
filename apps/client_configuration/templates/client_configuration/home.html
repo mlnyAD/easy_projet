@@ -34,26 +34,14 @@
 
                     <a
                         href="{% url 'client_configuration:client-environment' client_environment.pk %}"
-                        class="
-                            rounded-lg border
-                            border-axcio-border-light
-                            bg-axcio-surface p-5
-                            transition-colors
-                            hover:border-axcio-light
-                            dark:border-axcio-border-dark
-                            dark:bg-axcio-surface-dark
-                        "
+                        class="ep-panel p-5 transition-colors hover:border-axcio-light"
                     >
                         <h2 class="font-semibold">
                             {{ client_environment.company.name }}
                         </h2>
 
                         <p
-                            class="
-                                mt-2 text-sm
-                                text-axcio-text-muted
-                                dark:text-axcio-text-muted-dark
-                            "
+                            class="ep-text-muted mt-2"
                         >
                             Gérer les modèles d'arborescences documentaires.
                         </p>
@@ -67,15 +55,7 @@
         {% else %}
 
             <div
-                class="
-                    rounded-lg border
-                    border-axcio-border-light
-                    bg-axcio-surface p-5
-                    text-sm text-axcio-text-muted
-                    dark:border-axcio-border-dark
-                    dark:bg-axcio-surface-dark
-                    dark:text-axcio-text-muted-dark
-                "
+                class="ep-text-muted ep-panel p-5"
             >
                 Vous ne disposez d'aucun environnement client
                 administrable.

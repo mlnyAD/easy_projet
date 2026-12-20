@@ -11,7 +11,7 @@
         <h2 class="text-lg font-semibold">Photos associées</h2>
         <div class="grid grid-cols-1 gap-4 sm:grid-cols-2 lg:grid-cols-3">
         {% for photo in photos %}
-            <article class="rounded-lg border border-axcio-border-light bg-axcio-surface p-3 dark:border-axcio-border-dark dark:bg-axcio-surface-dark">
+            <article class="ep-panel p-3">
                 <a href="{% url 'documents:version-view' photo.version.pk %}"><img class="h-48 w-full object-contain" src="{% url 'documents:version-view' photo.version.pk %}" alt="{{ photo.version.document.title }}"></a>
                 <p class="mt-2 font-medium">{{ photo.version.document.title }}</p>
                 {% if photo.annotated_document and not photo.annotated_document.trashed_at and photo.annotated_document.current_version %}

@@ -12,17 +12,13 @@
 
     <div class="mb-4">
         <h1
-            class="text-xl font-semibold
-                   text-axcio-text
-                   dark:text-axcio-text-dark"
+            class="ep-title"
         >
             Nouveau document
         </h1>
 
         <p
-            class="mt-1 text-sm
-                   text-axcio-text-muted
-                   dark:text-axcio-text-muted-dark"
+            class="ep-text-muted mt-1"
         >
             Projet : {{ project.name }}
         </p>
@@ -71,9 +67,7 @@
 
                     {% if field.help_text %}
                         <p
-                            class="mt-1 text-xs
-                                   text-axcio-text-muted
-                                   dark:text-axcio-text-muted-dark"
+                            class="ep-text-muted-xs mt-1"
                         >
                             {{ field.help_text }}
                         </p>
@@ -91,10 +85,7 @@
         </div>
 
         <div
-            class="mt-6 flex items-center justify-end gap-2
-                   border-t pt-4
-                   border-axcio-border-light
-                   dark:border-axcio-border-dark"
+            class="ep-divider mt-6 flex items-center justify-end gap-2 pt-4"
         >
             {% if form.folder.value %}
                 <a

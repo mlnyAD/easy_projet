@@ -29,24 +29,13 @@
         <form
             method="post"
             novalidate
-            class="
-                space-y-5 rounded-lg border
-                border-axcio-border-light
-                bg-axcio-surface p-5
-                dark:border-axcio-border-dark
-                dark:bg-axcio-surface-dark
-            "
+            class="ep-panel space-y-5 p-5"
         >
             {% csrf_token %}
 
             {% if form.non_field_errors %}
                 <div
-                    class="
-                        rounded-md border
-                        border-axcio-danger
-                        bg-axcio-danger/10 p-3
-                        text-sm text-axcio-danger
-                    "
+                    class="ep-alert"
                 >
                     {{ form.non_field_errors }}
                 </div>
@@ -84,11 +73,7 @@
                 </div>
 
                 <p
-                    class="
-                        mt-1 text-sm
-                        text-axcio-text-muted
-                        dark:text-axcio-text-muted-dark
-                    "
+                    class="ep-text-muted mt-1"
                 >
                     Laissez ce champ vide pour créer un dossier
                     à la racine de l'arborescence.
@@ -138,33 +123,18 @@
             </div>
 
             <div
-                class="
-                    flex flex-wrap justify-end gap-3
-                    border-t border-axcio-border-light
-                    pt-5 dark:border-axcio-border-dark
-                "
+                class="ep-divider flex flex-wrap justify-end gap-3 pt-5"
             >
                 <a
                     href="{% url 'client_configuration:document-folder-template-folders' client_environment.pk document_folder_template.pk %}"
-                    class="
-                        rounded-md border
-                        border-axcio-border-light
-                        px-4 py-2 text-sm
-                        hover:border-axcio-light
-                        dark:border-axcio-border-dark
-                    "
+                    class="ep-button ep-button-cancel"
                 >
                     Annuler
                 </a>
 
                 <button
                     type="submit"
-                    class="
-                        rounded-md bg-axcio-light
-                        px-4 py-2 text-sm font-medium
-                        text-axcio-text-inverse
-                        hover:bg-axcio-dark
-                    "
+                    class="ep-button ep-button-execute"
                 >
                     {{ submit_label }}
                 </button>

@@ -28,22 +28,14 @@
                 </h1>
 
                 <p
-                    class="
-                        mt-1 text-sm text-axcio-text-muted
-                        dark:text-axcio-text-muted-dark
-                    "
+                    class="ep-text-muted mt-1"
                 >
                     {{ project.reference }} — {{ project.name }}
                 </p>
             </div>
 
             <div
-                class="
-                    rounded-lg border border-axcio-border-light
-                    bg-axcio-surface px-4 py-3 text-sm
-                    dark:border-axcio-border-dark
-                    dark:bg-axcio-surface-dark
-                "
+                class="ep-panel px-4 py-3 text-sm"
             >
                 <div>
                     {{ proposal.input_document_count }}
@@ -52,10 +44,7 @@
                 </div>
 
                 <div
-                    class="
-                        mt-1 text-xs text-axcio-text-muted
-                        dark:text-axcio-text-muted-dark
-                    "
+                    class="ep-text-muted-xs mt-1"
                 >
                     Demandée par {{ proposal.requested_by }}
                     le {{ proposal.created_at|date:"d/m/Y H:i" }}
@@ -66,12 +55,7 @@
         {% if proposal.doe_generation.doe_template %}
 
             <div
-                class="
-                    rounded-lg border border-axcio-border-light
-                    bg-axcio-surface px-4 py-3 text-sm
-                    dark:border-axcio-border-dark
-                    dark:bg-axcio-surface-dark
-                "
+                class="ep-panel px-4 py-3 text-sm"
             >
                 Modèle DOE :
                 <span class="font-medium">
@@ -82,25 +66,14 @@
         {% endif %}
 
         <section
-            class="
-                overflow-hidden rounded-lg border
-                border-axcio-border-light
-                bg-axcio-surface
-                dark:border-axcio-border-dark
-                dark:bg-axcio-surface-dark
-            "
+            class="ep-panel overflow-hidden"
         >
             <div class="overflow-x-auto">
 
                 <table class="w-full text-left text-sm">
 
                     <thead
-                        class="
-                            border-b border-axcio-border-light
-                            text-xs text-axcio-text-muted
-                            dark:border-axcio-border-dark
-                            dark:text-axcio-text-muted-dark
-                        "
+                        class="ep-text-muted-xs border-b border-axcio-border-light dark:border-axcio-border-dark"
                     >
                         <tr>
                             <th class="px-4 py-3 font-medium">
@@ -141,10 +114,7 @@
                                     </div>
 
                                     <div
-                                        class="
-                                            mt-1 text-xs text-axcio-text-muted
-                                            dark:text-axcio-text-muted-dark
-                                        "
+                                        class="ep-text-muted-xs mt-1"
                                     >
                                         Emplacement actuel :
                                         {{ item.document.folder.full_path }}
@@ -284,10 +254,7 @@
                                     {% else %}
 
                                         <span
-                                            class="
-                                                text-xs text-axcio-text-muted
-                                                dark:text-axcio-text-muted-dark
-                                            "
+                                            class="ep-text-muted-xs"
                                         >
                                             Revu par {{ item.reviewed_by }}
                                             le {{ item.reviewed_at|date:"d/m/Y H:i" }}
@@ -303,11 +270,7 @@
                             <tr>
                                 <td
                                     colspan="6"
-                                    class="
-                                        px-4 py-8 text-center text-sm
-                                        text-axcio-text-muted
-                                        dark:text-axcio-text-muted-dark
-                                    "
+                                    class="ep-text-muted px-4 py-8 text-center"
                                 >
                                     Aucun document n’a été analysé.
                                 </td>
@@ -322,10 +285,7 @@
         </section>
 
         <p
-            class="
-                text-sm text-axcio-text-muted
-                dark:text-axcio-text-muted-dark
-            "
+            class="ep-text-muted"
         >
             Cette page permet de valider, corriger ou refuser chaque proposition.
             Aucun document source n’est modifié.

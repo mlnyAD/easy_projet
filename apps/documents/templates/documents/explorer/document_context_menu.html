@@ -16,12 +16,7 @@
             <button
                 type="button"
                 id="content-import-document"
-                class="flex w-full items-center gap-2
-                       px-3 py-2 text-left text-sm
-                       text-axcio-text
-                       hover:bg-axcio-surface-alt
-                       dark:text-axcio-text-dark
-                       dark:hover:bg-axcio-surface-alt-dark"
+                class="ep-menu-item"
             >
                 <i
                     data-lucide="upload"
@@ -32,21 +27,12 @@
             </button>
 
             <div
-                class="my-1 border-t
-                    border-axcio-border-light
-                    dark:border-axcio-border-dark"
+                class="ep-divider my-1"
             ></div>
 
             <a
                 href="{% url 'documents:create' project.pk %}?folder={{ current_folder.pk }}&document_format=word"
-                class="
-                    flex w-full items-center gap-2
-                    px-3 py-2 text-left text-sm
-                    text-axcio-text
-                    hover:bg-axcio-surface-alt
-                    dark:text-axcio-text-dark
-                    dark:hover:bg-axcio-surface-alt-dark
-                "
+                class="ep-menu-item"
             >
                 <i
                     data-lucide="file-text"
@@ -59,14 +45,7 @@
 
             <a
                 href="{% url 'documents:create' project.pk %}?folder={{ current_folder.pk }}&document_format=excel"
-                class="
-                    flex w-full items-center gap-2
-                    px-3 py-2 text-left text-sm
-                    text-axcio-text
-                    hover:bg-axcio-surface-alt
-                    dark:text-axcio-text-dark
-                    dark:hover:bg-axcio-surface-alt-dark
-                "
+                class="ep-menu-item"
             >
                 <i
                     data-lucide="sheet"
@@ -79,14 +58,7 @@
 
             <a
                 href="{% url 'documents:create' project.pk %}?folder={{ current_folder.pk }}&document_format=powerpoint"
-                class="
-                    flex w-full items-center gap-2
-                    px-3 py-2 text-left text-sm
-                    text-axcio-text
-                    hover:bg-axcio-surface-alt
-                    dark:text-axcio-text-dark
-                    dark:hover:bg-axcio-surface-alt-dark
-                "
+                class="ep-menu-item"
             >
                 <i
                     data-lucide="presentation"
@@ -115,12 +87,7 @@
     <button
         type="button"
         data-document-action="open"
-        class="flex w-full items-center gap-2
-               px-3 py-2 text-left text-sm
-               text-axcio-text
-               hover:bg-axcio-surface-alt
-               dark:text-axcio-text-dark
-               dark:hover:bg-axcio-surface-alt-dark"
+        class="ep-menu-item"
     >
         <i
             data-lucide="external-link"
@@ -133,12 +100,7 @@
     <button
         type="button"
         data-document-action="download"
-        class="flex w-full items-center gap-2
-               px-3 py-2 text-left text-sm
-               text-axcio-text
-               hover:bg-axcio-surface-alt
-               dark:text-axcio-text-dark
-               dark:hover:bg-axcio-surface-alt-dark"
+        class="ep-menu-item"
     >
         <i
             data-lucide="download"
@@ -151,12 +113,7 @@
     <button
         type="button"
         data-document-action="properties"
-        class="flex w-full items-center gap-2
-               px-3 py-2 text-left text-sm
-               text-axcio-text
-               hover:bg-axcio-surface-alt
-               dark:text-axcio-text-dark
-               dark:hover:bg-axcio-surface-alt-dark"
+        class="ep-menu-item"
     >
         <i
             data-lucide="info"
@@ -171,12 +128,7 @@
         <button
             type="button"
             data-document-action="rename"
-            class="flex w-full items-center gap-2
-                   px-3 py-2 text-left text-sm
-                   text-axcio-text
-                   hover:bg-axcio-surface-alt
-                   dark:text-axcio-text-dark
-                   dark:hover:bg-axcio-surface-alt-dark"
+            class="ep-menu-item"
         >
             <i
                 data-lucide="pencil"
@@ -189,12 +141,7 @@
         <button
             type="button"
             data-document-action="copy"
-            class="flex w-full items-center gap-2
-                   px-3 py-2 text-left text-sm
-                   text-axcio-text
-                   hover:bg-axcio-surface-alt
-                   dark:text-axcio-text-dark
-                   dark:hover:bg-axcio-surface-alt-dark"
+            class="ep-menu-item"
         >
             <i
                 data-lucide="copy"
@@ -207,12 +154,7 @@
         <button
             type="button"
             data-document-action="move"
-            class="flex w-full items-center gap-2
-                   px-3 py-2 text-left text-sm
-                   text-axcio-text
-                   hover:bg-axcio-surface-alt
-                   dark:text-axcio-text-dark
-                   dark:hover:bg-axcio-surface-alt-dark"
+            class="ep-menu-item"
         >
             <i
                 data-lucide="folder-input"
@@ -225,20 +167,13 @@
     {% endif %}
 
     <div
-        class="my-1 border-t
-               border-axcio-border-light
-               dark:border-axcio-border-dark"
+        class="ep-divider my-1"
     ></div>
 
     <button
         type="button"
         data-document-action="favorite"
-        class="flex w-full items-center gap-2
-               px-3 py-2 text-left text-sm
-               text-axcio-text
-               hover:bg-axcio-surface-alt
-               dark:text-axcio-text-dark
-               dark:hover:bg-axcio-surface-alt-dark"
+        class="ep-menu-item"
     >
         <i
             data-document-favorite-icon
@@ -256,12 +191,7 @@
         <button
             type="button"
             data-document-action="sign"
-            class="flex w-full items-center gap-2
-                px-3 py-2 text-left text-sm
-                text-axcio-text
-                hover:bg-axcio-surface-alt
-                dark:text-axcio-text-dark
-                dark:hover:bg-axcio-surface-alt-dark"
+            class="ep-menu-item"
         >
             <i
                 data-lucide="signature"
@@ -272,9 +202,7 @@
         </button>
 
         <div
-            class="my-1 border-t
-                   border-axcio-border-light
-                   dark:border-axcio-border-dark"
+            class="ep-divider my-1"
         ></div>
 
         <button

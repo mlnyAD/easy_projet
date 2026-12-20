@@ -7,7 +7,7 @@
         <a
             href="{% url 'users:client-environment-membership-list' row.source_object.user.pk %}"
             class="ep-list-row-action"
-            title="Gérer les accès client"
+            data-tooltip="Gérer les accès client"
             aria-label="Gérer les accès aux environnements clients"
         >
             <i
@@ -22,7 +22,7 @@
     <a
         href="{% url 'users:update' row.source_object.user.pk %}?next={{ request.get_full_path|urlencode }}"
         class="ep-list-row-action"
-        title="Modifier"
+        data-tooltip="Modifier"
         aria-label="Modifier"
     >
         <i
@@ -48,7 +48,7 @@
         <button
             type="submit"
             class="ep-list-row-action"
-            title="Renvoyer un mot de passe provisoire"
+            data-tooltip="Renvoyer un mot de passe provisoire"
             aria-label="Renvoyer un mot de passe provisoire"
             onclick="return confirm(
                 'Générer et envoyer un nouveau mot de passe provisoire à cet utilisateur ?'

@@ -14,6 +14,9 @@ Transaction : Tester un utilisateur avec plusieurs environnements client
 ### Transaction Licences
 
 ### Transaction client
+Arborescences / modèles DOE : les listes des modèles passent par EPList (fait) ; il reste à décider l'affichage de l'ARBRE des dossiers
+  (client_configuration/*_folder_list.html, 375 et 505 lignes, ~720 classes Tailwind brutes dans l'app) : composant « arbre » EDF existe (templates/edf/tree)
+Écrans commandes / formulaires de dossier : migrer vers edf/form + edf/page
 
 ### Transaction Localisation des projets
 
@@ -43,6 +46,8 @@ A faire :
 ### Transaction Tâches
 
 ### Transaction Planning
+Plan de charge / charge par métier (planning_workload, planning_job_workload) : matrices avec ~600 classes Tailwind brutes ;
+  à intégrer dans EDF (composant « matrice » à créer), pas dans le tableau de liste
 Global : Ajouter des commandes : Tout déplier, tout replier, déplier/replier lot
 Gantt : RAS
 Plan de charge : Aligner les colonnes Semaines 
@@ -57,7 +62,9 @@ Traiter le cas où l'utilisateur ne peut pas créer son propre RA. A saisir par 
 Offrir la possibilité de visualiser les RA déjà émis pour utilisateur (par exemple depuis le popup menu à gauche en bas d'écran)
 
 ### Transaction Validation des RA
-Liste : Adopter le même look que les autres listes (Ultérieurement)
+Liste : FAIT (2026-12-20) - liste EDF standard (EPListViewMixin), tri, filtre État, pagination
+Liste : le filtre Projet n'est piloté que par l'URL (?project=) ; ajouter un sélecteur de projet
+Détail (activity_report_review_detail.html, 601 lignes) : encore en Tailwind brut, à migrer vers EDF
 Transaction : Quand un RA est à traiter par le CP, il faudrait le notifier avec le compteur des notifications.
 
 
@@ -71,6 +78,8 @@ Implémenter Partager et Permissions
 Il faudra ajouter l'administrateur système comme ayant droit de supprimer des fichiers (contenu illicite)
 
 ### Affichage des répertoires
+Explorateur de documents (documents/explorer/content.html) : affichage spécifique, hors tableau de liste ; à reprendre avec les composants EDF (~890 classes Tailwind brutes dans apps/documents)
+Corbeille des messages (communications/trash.html) : écran PARTAGÉ bureau / chantier (base_template + fragment) ; à traiter avec l'application chantier
 
 ### Import photos
 ??? Pour la suite, je garderais en tête deux évolutions seulement : preview_fit différencié entre photo utilisateur (cover) et logo société (contain), puis plus tard une vraie sélection de société active si le modèle multi-société évolue. Pour l’instant, ce n’est pas bloquant. ???
@@ -123,6 +132,16 @@ Revoir la hauteur des sections
 Revoir le nombre de champs de saisie par ligne
 
 ### CSS
+Bibliothèque UI = EDF (templates/edf + static/src/edf), pas de bibliothèque externe (décision 2026-12-20).
+Reste à migrer vers EDF (classes Tailwind brutes, par app) : documents ~890, client_configuration ~720, planning ~610, projects ~500, reporting ~450 (hors chantier : application terrain traitée à part).
+Simplification Tailwind (2026-12-20) : 236 suites d'utilitaires remplacées par ep-text-muted, ep-title*, ep-panel, ep-divider, ep-menu-item, ep-alert, ep-button (static/src/edf/common.css).
+  Reste ~325 chaînes de classes distinctes, surtout uniques : à traiter écran par écran (champs de formulaire bruts, tableaux de bord, matrices).
+Responsive : à vérifier sur chaque écran migré (listes EDF : défilement horizontal du tableau ; infobulle d'action ouverte vers la gauche).
+Boutons : ajouter un style secondaire discret (contour fin) à buttons.css ; aujourd'hui seuls execute / cancel / danger existent.
+Cartes : composant ep-card (non retenu pour les listes) à reconsidérer pour les tableaux de bord de l'application bureau.
+Listes : migrer les 14 vues existantes vers framework/integrations/django/list_view.py (EPListViewMixin) : supprime ~800 lignes dupliquées.
+Listes : remplacer les 14 gabarits *_actions.html par la balise {% ep_row_action %} (icône + infobulle data-tooltip).
+Listes : vérifier le POST « Colonnes affichées » sur les listes de configuration client (non testé).
 
 ### Boites de dialogue
 
@@ -131,6 +150,9 @@ Revoir le nombre de champs de saisie par ligne
 ###     Application bureau
 ###     Travaux d'ensemble
 ### #############################
+
+### Tests existants en échec (avant 2026-12-20)
+framework.dictionary.tests.test_company_dictionary (champs attendus) et framework.list.tests.test_definition.test_repr : à corriger.
 
 ### Fin recherche sécurité niveau 1
 Sujet restant	Nature	Priorité / moment

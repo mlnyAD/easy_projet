@@ -17,9 +17,7 @@
                justify-between gap-2"
     >
         <h2
-            class="text-sm font-semibold
-                   text-axcio-text
-                   dark:text-axcio-text-dark"
+            class="ep-title-sm"
         >
             Risques projet
         </h2>
@@ -39,17 +37,13 @@
     >
         <div>
             <span
-                class="text-xl font-semibold
-                       text-axcio-text
-                       dark:text-axcio-text-dark"
+                class="ep-title"
             >
                 {{ dashboard_risk_count }}
             </span>
 
             <span
-                class="ml-1 text-xs
-                       text-axcio-text-muted
-                       dark:text-axcio-text-muted-dark"
+                class="ep-text-muted-xs ml-1"
             >
                 ouverts
             </span>
@@ -57,17 +51,13 @@
 
         <div>
             <span
-                class="text-xl font-semibold
-                       text-axcio-text
-                       dark:text-axcio-text-dark"
+                class="ep-title"
             >
                 {{ dashboard_major_risk_count }}
             </span>
 
             <span
-                class="ml-1 text-xs
-                       text-axcio-text-muted
-                       dark:text-axcio-text-muted-dark"
+                class="ep-text-muted-xs ml-1"
             >
                 majeurs
             </span>
@@ -127,9 +117,7 @@
         {% empty %}
 
             <span
-                class="text-xs
-                       text-axcio-text-muted
-                       dark:text-axcio-text-muted-dark"
+                class="ep-text-muted-xs"
             >
                 Aucun risque ouvert
             </span>
@@ -140,9 +128,7 @@
 
 
     <div
-        class="mt-auto pt-2 text-xs
-               text-axcio-text-muted
-               dark:text-axcio-text-muted-dark"
+        class="ep-text-muted-xs mt-auto pt-2"
     >
         Voir les risques
     </div>

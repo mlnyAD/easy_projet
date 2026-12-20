@@ -1,0 +1,7 @@
+{% load ep_lists %}
+
+{% url 'reporting:review-detail' row.source_object.pk as detail_url %}
+
+<div class="ep-list-row-actions">
+    {% ep_row_action url=detail_url label="Ouvrir le rapport" icon="pen" %}
+</div>

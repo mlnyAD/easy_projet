@@ -32,11 +32,7 @@
                 </h1>
 
                 <p
-                    class="
-                        mt-1 text-sm
-                        text-axcio-text-muted
-                        dark:text-axcio-text-muted-dark
-                    "
+                    class="ep-text-muted mt-1"
                 >
                     Dossiers créés automatiquement dans les nouveaux projets.
                 </p>
@@ -44,13 +40,7 @@
 
             <a
                 href="{% url 'client_configuration:document-folder-template-update' client_environment.pk document_folder_template.pk %}"
-                class="
-                    rounded-md border
-                    border-axcio-border-light
-                    px-4 py-2 text-sm
-                    hover:border-axcio-light
-                    dark:border-axcio-border-dark
-                "
+                class="ep-button ep-button-cancel"
             >
                 Modifier le modèle
             </a>
@@ -64,14 +54,7 @@
         >
 
             <section
-                class="
-                    lg:col-span-2
-                    overflow-hidden rounded-lg border
-                    border-axcio-border-light
-                    bg-axcio-surface
-                    dark:border-axcio-border-dark
-                    dark:bg-axcio-surface-dark
-                "
+                class="ep-panel lg:col-span-2 overflow-hidden"
             >
                 <div
                     class="
@@ -148,12 +131,7 @@
                                             >
                                                 {% if row.tree_prefix %}
                                                     <span
-                                                        class="
-                                                            whitespace-pre
-                                                            font-mono text-xs
-                                                            text-axcio-text-muted
-                                                            dark:text-axcio-text-muted-dark
-                                                        "
+                                                        class="ep-text-muted-xs whitespace-pre font-mono"
                                                         aria-hidden="true"
                                                     >{{ row.tree_prefix }}</span>
                                                 {% endif %}
@@ -173,14 +151,7 @@
 
                                                 {% if not row.folder.is_active %}
                                                     <span
-                                                        class="
-                                                            rounded-full border
-                                                            border-axcio-border-light
-                                                            px-2 py-0.5 text-xs
-                                                            text-axcio-text-muted
-                                                            dark:border-axcio-border-dark
-                                                            dark:text-axcio-text-muted-dark
-                                                        "
+                                                        class="ep-text-muted-xs rounded-full border border-axcio-border-light px-2 py-0.5 dark:border-axcio-border-dark"
                                                     >
                                                         Inactif
                                                     </span>
@@ -259,11 +230,7 @@
                 {% else %}
 
                     <div
-                        class="
-                            p-5 text-sm
-                            text-axcio-text-muted
-                            dark:text-axcio-text-muted-dark
-                        "
+                        class="ep-text-muted p-5"
                     >
                         Ce modèle ne contient encore aucun dossier.
                     </div>
@@ -272,13 +239,7 @@
             </section>
 
             <aside
-                class="
-                    rounded-lg border
-                    border-axcio-border-light
-                    bg-axcio-surface p-5
-                    dark:border-axcio-border-dark
-                    dark:bg-axcio-surface-dark
-                "
+                class="ep-panel p-5"
             >
                 <div
                     class="
@@ -324,12 +285,7 @@
 
                     {% if folder_form.non_field_errors %}
                         <div
-                            class="
-                                rounded-md border
-                                border-axcio-danger
-                                bg-axcio-danger/10 p-3
-                                text-sm text-axcio-danger
-                            "
+                            class="ep-alert"
                         >
                             {{ folder_form.non_field_errors }}
                         </div>
@@ -406,11 +362,7 @@
                         </select>
 
                         <p
-                            class="
-                                mt-1 text-sm
-                                text-axcio-text-muted
-                                dark:text-axcio-text-muted-dark
-                            "
+                            class="ep-text-muted mt-1"
                         >
                             Laissez vide pour ajouter un dossier à la racine.
                         </p>
@@ -483,12 +435,7 @@
 
                     <button
                         type="submit"
-                        class="
-                            w-full rounded-md bg-axcio-light
-                            px-4 py-2 text-sm font-medium
-                            text-axcio-text-inverse
-                            hover:bg-axcio-dark
-                        "
+                        class="ep-button ep-button-execute w-full"
                     >
                         {% if selected_folder %}
                             Enregistrer les modifications

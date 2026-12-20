@@ -26,7 +26,7 @@
                 </h1>
 
                 <p
-                    class="mt-1 text-sm text-axcio-text-muted dark:text-axcio-text-muted-dark"
+                    class="ep-text-muted mt-1"
                 >
                     Structure qui sera proposée lors de la génération du DOE.
                 </p>
@@ -34,7 +34,7 @@
 
             <a
                 href="{% url 'client_configuration:doe-template-update' client_environment.pk doe_template.pk %}"
-                class="rounded-md border border-axcio-border-light px-4 py-2 text-sm hover:border-axcio-light dark:border-axcio-border-dark"
+                class="ep-button ep-button-cancel"
             >
                 Modifier le modèle
             </a>
@@ -43,13 +43,7 @@
         <div class="grid items-start gap-6 lg:grid-cols-3">
 
             <section
-                class="
-                    overflow-hidden rounded-lg border
-                    border-axcio-border-light bg-axcio-surface
-                    lg:col-span-2
-                    dark:border-axcio-border-dark
-                    dark:bg-axcio-surface-dark
-                "
+                class="ep-panel overflow-hidden lg:col-span-2"
             >
                 <div
                     class="
@@ -103,11 +97,7 @@
                                             >
                                                 {% if row.tree_prefix %}
                                                     <span
-                                                        class="
-                                                            whitespace-pre font-mono text-xs
-                                                            text-axcio-text-muted
-                                                            dark:text-axcio-text-muted-dark
-                                                        "
+                                                        class="ep-text-muted-xs whitespace-pre font-mono"
                                                         aria-hidden="true"
                                                     >{{ row.tree_prefix }}</span>
                                                 {% endif %}
@@ -124,14 +114,7 @@
 
                                                 {% if not row.folder.is_active %}
                                                     <span
-                                                        class="
-                                                            rounded-full border
-                                                            border-axcio-border-light
-                                                            px-2 py-0.5 text-xs
-                                                            text-axcio-text-muted
-                                                            dark:border-axcio-border-dark
-                                                            dark:text-axcio-text-muted-dark
-                                                        "
+                                                        class="ep-text-muted-xs rounded-full border border-axcio-border-light px-2 py-0.5 dark:border-axcio-border-dark"
                                                     >
                                                         Inactif
                                                     </span>
@@ -192,7 +175,7 @@
                 {% else %}
 
                     <div
-                        class="p-5 text-sm text-axcio-text-muted dark:text-axcio-text-muted-dark"
+                        class="ep-text-muted p-5"
                     >
                         Ce modèle ne contient encore aucun dossier.
                     </div>
@@ -201,12 +184,7 @@
             </section>
 
             <aside
-                class="
-                    rounded-lg border border-axcio-border-light
-                    bg-axcio-surface p-5
-                    dark:border-axcio-border-dark
-                    dark:bg-axcio-surface-dark
-                "
+                class="ep-panel p-5"
             >
                 <div class="flex items-center justify-between gap-3">
                     <h2 class="font-semibold">
@@ -245,11 +223,7 @@
 
                     {% if folder_form.non_field_errors %}
                         <div
-                            class="
-                                rounded-md border border-axcio-danger
-                                bg-axcio-danger/10 p-3 text-sm
-                                text-axcio-danger
-                            "
+                            class="ep-alert"
                         >
                             {{ folder_form.non_field_errors }}
                         </div>
@@ -350,15 +324,11 @@
                     </div>
 
                     <div
-                        class="
-                            flex justify-end gap-3 border-t
-                            border-axcio-border-light pt-5
-                            dark:border-axcio-border-dark
-                        "
+                        class="ep-divider flex justify-end gap-3 pt-5"
                     >
                         <button
                             type="submit"
-                            class="rounded-md bg-axcio-light px-4 py-2 text-sm font-medium text-axcio-text-inverse hover:bg-axcio-dark"
+                            class="ep-button ep-button-execute"
                         >
                             {% if selected_folder %}
                                 Enregistrer

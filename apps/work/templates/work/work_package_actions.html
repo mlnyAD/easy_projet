@@ -5,7 +5,7 @@
     <a
         href="{% url 'tasks:list-by-work-package' row.source_object.pk %}"
         class="ep-list-row-action"
-        title="Afficher les tâches"
+        data-tooltip="Afficher les tâches"
         aria-label="Afficher les tâches du lot"
     >
         <i
@@ -18,7 +18,7 @@
     <a
         href="{% url 'work:update' row.source_object.pk %}?next={{ return_url|urlencode }}"
         class="ep-list-row-action"
-        title="Ouvrir le lot de travaux"
+        data-tooltip="Ouvrir le lot de travaux"
         aria-label="Ouvrir le lot de travaux"
     >
         <i

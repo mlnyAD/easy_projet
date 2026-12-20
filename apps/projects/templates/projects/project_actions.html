@@ -5,7 +5,7 @@
     <a
         href="{% url 'projects:workspace' row.source_object.pk %}"
         class="ep-list-row-action"
-        title="Ouvrir le projet"
+        data-tooltip="Ouvrir le projet"
         aria-label="Ouvrir l'environnement du projet"
     >
         <i
@@ -20,7 +20,7 @@
         <a
             href="{% url 'projects:update' row.source_object.pk %}?next={{ request.get_full_path|urlencode }}"
             class="ep-list-row-action"
-            title="Modifier le projet"
+            data-tooltip="Modifier le projet"
             aria-label="Modifier le projet"
         >
             <i

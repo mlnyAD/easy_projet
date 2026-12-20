@@ -18,17 +18,13 @@
     >
         <div>
             <h1
-                class="text-xl font-semibold
-                       text-axcio-text
-                       dark:text-axcio-text-dark"
+                class="ep-title"
             >
                 Rapport d'activité
             </h1>
 
             <p
-                class="mt-1 text-sm
-                       text-axcio-text-muted
-                       dark:text-axcio-text-muted-dark"
+                class="ep-text-muted mt-1"
             >
                 Saisie en heures. Semaine du
                 {{ week_start|date:"d/m/Y" }}
@@ -138,9 +134,7 @@
                 </div>
 
                 <div
-                    class="mt-1 text-xs
-                           text-axcio-text-muted
-                           dark:text-axcio-text-muted-dark"
+                    class="ep-text-muted-xs mt-1"
                 >
                     Statut :
                     {{ report.status.label }}
@@ -220,10 +214,7 @@
                                     </div>
 
                                     <div
-                                        class="mt-1 text-xs
-                                               font-normal
-                                               text-axcio-text-muted
-                                               dark:text-axcio-text-muted-dark"
+                                        class="ep-text-muted-xs mt-1 font-normal"
                                     >
                                         {{ day|date:"d/m" }}
                                     </div>
@@ -285,9 +276,7 @@
 
                                     {% if row.project_label %}
                                         <div
-                                            class="mt-1 text-xs
-                                                   text-axcio-text-muted
-                                                   dark:text-axcio-text-muted-dark"
+                                            class="ep-text-muted-xs mt-1"
                                         >
                                             {{ row.project_label }}
                                         </div>
@@ -412,10 +401,7 @@
                             <tr>
                                 <td
                                     colspan="10"
-                                    class="px-4 py-8 text-center
-                                           text-sm
-                                           text-axcio-text-muted
-                                           dark:text-axcio-text-muted-dark"
+                                    class="ep-text-muted px-4 py-8 text-center"
                                 >
                                     Aucune tâche planifiée pour cette semaine.
                                 </td>
@@ -428,12 +414,7 @@
 
                     {% if report_rows %}
                         <tfoot
-                            class="border-t
-                                   border-axcio-border-light
-                                   bg-axcio-surface-alt
-                                   font-medium
-                                   dark:border-axcio-border-dark
-                                   dark:bg-axcio-surface-alt-dark"
+                            class="ep-divider bg-axcio-surface-alt font-medium dark:bg-axcio-surface-alt-dark"
                         >
                             <tr>
 
@@ -467,10 +448,7 @@
 
 
             <div
-                class="border-t
-                       border-axcio-border-light
-                       p-5
-                       dark:border-axcio-border-dark"
+                class="ep-divider p-5"
             >
 
                 <label
@@ -488,16 +466,7 @@
                     rows="3"
                     maxlength="250"
                     {% if is_submitted %}disabled{% endif %}
-                    class="mt-2 w-full rounded-lg border
-                           border-axcio-border-light
-                           bg-axcio-surface px-3 py-2
-                           text-sm text-axcio-text
-                           focus:border-axcio-light
-                           focus:outline-none focus:ring-1
-                           focus:ring-axcio-light
-                           dark:border-axcio-border-dark
-                           dark:bg-axcio-surface-dark
-                           dark:text-axcio-text-dark"
+                    class="ep-panel mt-2 w-full px-3 py-2 text-sm text-axcio-text focus:border-axcio-light focus:outline-none focus:ring-1 focus:ring-axcio-light dark:text-axcio-text-dark"
                     placeholder="Commentaire éventuel..."
                 >{{ report.global_comment }}</textarea>
 
@@ -507,12 +476,7 @@
             {% if not is_submitted %}
 
                 <div
-                    class="flex flex-wrap items-center
-                           justify-end gap-3
-                           border-t
-                           border-axcio-border-light
-                           p-5
-                           dark:border-axcio-border-dark"
+                    class="ep-divider flex flex-wrap items-center justify-end gap-3 p-5"
                 >
 
                     <button

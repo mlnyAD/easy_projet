@@ -36,14 +36,7 @@
             {% if favorites %}
 
                 <div
-                    class="
-                        grid min-h-9 items-center
-                        border-b border-axcio-border-light
-                        px-3 text-xs font-semibold
-                        text-axcio-text-muted
-                        dark:border-axcio-border-dark
-                        dark:text-axcio-text-muted-dark
-                    "
+                    class="ep-text-muted-xs grid min-h-9 items-center border-b border-axcio-border-light px-3 font-semibold dark:border-axcio-border-dark"
                     style="
                         grid-template-columns:
                         minmax(10rem, 1fr)
@@ -116,11 +109,7 @@
                                 </span>
 
                                 <span
-                                    class="
-                                        truncate text-xs
-                                        text-axcio-text-muted
-                                        dark:text-axcio-text-muted-dark
-                                    "
+                                    class="ep-text-muted-xs truncate"
                                 >
                                     {{ document.folder.full_path }}
                                 </span>
@@ -133,21 +122,13 @@
                                 </span>
 
                                 <span
-                                    class="
-                                        text-xs
-                                        text-axcio-text-muted
-                                        dark:text-axcio-text-muted-dark
-                                    "
+                                    class="ep-text-muted-xs"
                                 >
                                     V{{ document.current_version.version_number }}
                                 </span>
 
                                 <span
-                                    class="
-                                        text-right text-xs
-                                        text-axcio-text-muted
-                                        dark:text-axcio-text-muted-dark
-                                    "
+                                    class="ep-text-muted-xs text-right"
                                 >
                                     {{ document.updated_at|date:"d/m/Y H:i" }}
                                 </span>
@@ -176,11 +157,7 @@
             {% else %}
 
                 <div
-                    class="
-                        flex h-40 items-center justify-center
-                        text-sm text-axcio-text-muted
-                        dark:text-axcio-text-muted-dark
-                    "
+                    class="ep-text-muted flex h-40 items-center justify-center"
                 >
                     Aucun document favori.
                 </div>
@@ -199,46 +176,46 @@
             dark:border-axcio-border-dark dark:bg-axcio-page-dark
         "
     >
-        <button type="button" data-document-action="open" class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-axcio-text hover:bg-axcio-surface-alt dark:text-axcio-text-dark dark:hover:bg-axcio-surface-alt-dark">
+        <button type="button" data-document-action="open" class="ep-menu-item">
             <i data-lucide="external-link" class="h-4 w-4"></i>
             Ouvrir
         </button>
 
-        <button type="button" data-document-action="download" class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-axcio-text hover:bg-axcio-surface-alt dark:text-axcio-text-dark dark:hover:bg-axcio-surface-alt-dark">
+        <button type="button" data-document-action="download" class="ep-menu-item">
             <i data-lucide="download" class="h-4 w-4"></i>
             Télécharger
         </button>
 
-        <button type="button" data-document-action="properties" class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-axcio-text hover:bg-axcio-surface-alt dark:text-axcio-text-dark dark:hover:bg-axcio-surface-alt-dark">
+        <button type="button" data-document-action="properties" class="ep-menu-item">
             <i data-lucide="info" class="h-4 w-4"></i>
             Propriétés
         </button>
 
-        <div data-document-work-separator class="my-1 border-t border-axcio-border-light dark:border-axcio-border-dark"></div>
+        <div data-document-work-separator class="ep-divider my-1"></div>
 
-        <button type="button" data-document-work-action data-document-action="rename" class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-axcio-text hover:bg-axcio-surface-alt dark:text-axcio-text-dark dark:hover:bg-axcio-surface-alt-dark">
+        <button type="button" data-document-work-action data-document-action="rename" class="ep-menu-item">
             <i data-lucide="pencil" class="h-4 w-4"></i>
             Renommer
         </button>
 
-        <button type="button" data-document-work-action data-document-action="copy" class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-axcio-text hover:bg-axcio-surface-alt dark:text-axcio-text-dark dark:hover:bg-axcio-surface-alt-dark">
+        <button type="button" data-document-work-action data-document-action="copy" class="ep-menu-item">
             <i data-lucide="copy" class="h-4 w-4"></i>
             Copier
         </button>
 
-        <button type="button" data-document-work-action data-document-action="move" class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-axcio-text hover:bg-axcio-surface-alt dark:text-axcio-text-dark dark:hover:bg-axcio-surface-alt-dark">
+        <button type="button" data-document-work-action data-document-action="move" class="ep-menu-item">
             <i data-lucide="folder-input" class="h-4 w-4"></i>
             Déplacer
         </button>
 
-        <button type="button" data-document-work-action data-document-action="sign" class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-axcio-text hover:bg-axcio-surface-alt dark:text-axcio-text-dark dark:hover:bg-axcio-surface-alt-dark">
+        <button type="button" data-document-work-action data-document-action="sign" class="ep-menu-item">
             <i data-lucide="signature" class="h-4 w-4"></i>
             Envoyer à signer
         </button>
 
-        <div data-document-work-separator class="my-1 border-t border-axcio-border-light dark:border-axcio-border-dark"></div>
+        <div data-document-work-separator class="ep-divider my-1"></div>
 
-        <button type="button" data-document-action="favorite" class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-axcio-text hover:bg-axcio-surface-alt dark:text-axcio-text-dark dark:hover:bg-axcio-surface-alt-dark">
+        <button type="button" data-document-action="favorite" class="ep-menu-item">
             <i data-lucide="star-off" class="h-4 w-4"></i>
             Retirer des favoris
         </button>

@@ -1,0 +1,9 @@
+{% load ep_lists %}
+
+{% url 'client_configuration:doe-template-folders' client_environment.pk row.source_object.pk as folders_url %}
+{% url 'client_configuration:doe-template-update' client_environment.pk row.source_object.pk as update_url %}
+
+<div class="ep-list-row-actions">
+    {% ep_row_action url=folders_url label="Dossiers du modèle" icon="folder-tree" %}
+    {% ep_row_action url=update_url label="Modifier" icon="pen" %}
+</div>

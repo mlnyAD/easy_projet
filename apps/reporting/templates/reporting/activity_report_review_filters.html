@@ -1,0 +1,42 @@
+<form
+    method="get"
+    action="{% url 'reporting:review-list' %}"
+    class="ep-list-filter-form"
+>
+    {% if selected_project_id %}
+        <input type="hidden" name="project" value="{{ selected_project_id }}">
+    {% endif %}
+
+    {% if caller_url %}
+        <input type="hidden" name="next" value="{{ caller_url }}">
+    {% endif %}
+
+    {% if request.GET.sort %}
+        <input type="hidden" name="sort" value="{{ sort_by }}">
+        <input type="hidden" name="direction" value="{% if sort_descending %}desc{% else %}asc{% endif %}">
+    {% endif %}
+
+    {% if request.GET.page_size %}
+        <input type="hidden" name="page_size" value="{{ request.GET.page_size }}">
+    {% endif %}
+
+    <span class="ep-list-filters-title">Filtres</span>
+
+    <label for="review-status-filter" class="ep-list-filter-label">État</label>
+
+    <select
+        id="review-status-filter"
+        name="status"
+        class="ep-list-filter-select"
+        aria-label="Filtrer les rapports selon leur état"
+        onchange="this.form.submit()"
+    >
+        <option value="">Tous</option>
+
+        {% for value, label in status_choices %}
+            <option value="{{ value }}"{% if selected_status == value %} selected{% endif %}>
+                {{ label }}
+            </option>
+        {% endfor %}
+    </select>
+</form>

@@ -90,3 +90,23 @@ def column_alignment_class(
         column.align,
         "",
     )
+
+@register.inclusion_tag("edf/list/row_action.html")
+def ep_row_action(
+    *,
+    url: str,
+    label: str,
+    icon: str,
+) -> dict:
+    """
+    Action de ligne réduite à une icône.
+
+    Le libellé est affiché en infobulle au survol et sert de nom
+    accessible au lien.
+    """
+
+    return {
+        "url": url,
+        "label": label,
+        "icon": icon,
+    }

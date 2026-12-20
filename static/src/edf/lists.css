@@ -539,6 +539,53 @@
 
 
 /*
+ * Infobulle d'une action de ligne.
+ *
+ * Les actions n'affichent qu'une icône ; leur fonction apparaît au
+ * survol (ou au focus clavier) via l'attribut data-tooltip.
+ * L'infobulle s'ouvre vers la gauche afin de ne pas être coupée par
+ * le conteneur défilant de la table.
+ */
+.ep-list-row-action {
+    position: relative;
+}
+
+.ep-list-row-action[data-tooltip]:hover::after,
+.ep-list-row-action[data-tooltip]:focus-visible::after {
+    content: attr(data-tooltip);
+    position: absolute;
+    top: 50%;
+    right: calc(100% + 0.375rem);
+    z-index: 30;
+    transform: translateY(-50%);
+
+    border-radius: 0.375rem;
+    background-color: var(--color-axcio-text);
+    padding: 0.25rem 0.5rem;
+
+    color: var(--color-axcio-text-inverse);
+    font-size: 0.75rem;
+    line-height: 1rem;
+    white-space: nowrap;
+    pointer-events: none;
+
+    animation: ep-tooltip-in 120ms ease-out 250ms backwards;
+}
+
+.dark .ep-list-row-action[data-tooltip]:hover::after,
+.dark .ep-list-row-action[data-tooltip]:focus-visible::after {
+    background-color: var(--color-axcio-text-dark);
+    color: var(--color-axcio-text);
+}
+
+@keyframes ep-tooltip-in {
+    from {
+        opacity: 0;
+    }
+}
+
+
+/*
  * ep-list-row-action-icon
  * Icône standard d'une action de ligne.
  */

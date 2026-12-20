@@ -14,9 +14,7 @@
                justify-between gap-2"
     >
         <h2
-            class="text-sm font-semibold
-                   text-axcio-text
-                   dark:text-axcio-text-dark"
+            class="ep-title-sm"
         >
             Pilotage projet
         </h2>
@@ -33,17 +31,13 @@
     <div class="mt-2">
 
         <span
-            class="text-xl font-semibold
-                   text-axcio-text
-                   dark:text-axcio-text-dark"
+            class="ep-title"
         >
             {{ dashboard_meeting_count }}
         </span>
 
         <span
-            class="ml-1 text-xs
-                   text-axcio-text-muted
-                   dark:text-axcio-text-muted-dark"
+            class="ep-text-muted-xs ml-1"
         >
             réunion{{ dashboard_meeting_count|pluralize }}
             à venir
@@ -60,9 +54,7 @@
                    dark:bg-axcio-surface-alt-dark"
         >
             <div
-                class="text-xs
-                       text-axcio-text-muted
-                       dark:text-axcio-text-muted-dark"
+                class="ep-text-muted-xs"
             >
                 Prochaine réunion
             </div>
@@ -95,9 +87,7 @@
     {% else %}
 
         <div
-            class="mt-2 text-xs
-                   text-axcio-text-muted
-                   dark:text-axcio-text-muted-dark"
+            class="ep-text-muted-xs mt-2"
         >
             Aucune réunion planifiée
         </div>

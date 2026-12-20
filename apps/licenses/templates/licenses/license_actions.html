@@ -7,7 +7,7 @@
         <a
             href="{% url 'licenses:update' row.source_object.pk %}?next={{ request.get_full_path|urlencode }}"
             class="ep-list-row-action"
-            title="Modifier"
+            data-tooltip="Modifier"
             aria-label="Modifier la licence"
         >
             <i
@@ -22,7 +22,7 @@
         <a
             href="{% url 'licenses:update' row.source_object.pk %}?next={{ request.get_full_path|urlencode }}"
             class="ep-list-row-action"
-            title="Consulter"
+            data-tooltip="Consulter"
             aria-label="Consulter la licence"
         >
             <i

@@ -15,10 +15,16 @@ from django.shortcuts import (
 )
 from django.urls import reverse
 from django.views import View
-from django.views.generic import FormView, TemplateView
+from django.views.generic import FormView, ListView, TemplateView
 
 from apps.core.models import ClientEnvironment
 
+from framework.integrations.django.list_view import EPListViewMixin
+
+from .lists import (
+    DOCUMENT_FOLDER_TEMPLATE_LIST_DEFINITION,
+    DOE_TEMPLATE_LIST_DEFINITION,
+)
 from .forms import (
     DocumentFolderTemplateFolderForm,
     DocumentFolderTemplateForm,
@@ -324,47 +330,83 @@ class DocumentEditLockForceReleaseView(
         )
         
 
-class DocumentFolderTemplateListView(
+class ConfigurationTemplateListView(
     ClientEnvironmentConfigurationMixin,
-    TemplateView,
+    EPListViewMixin,
+    ListView,
 ):
     """
-    Liste les modèles documentaires d'un environnement client.
+    Liste standard des modèles configurables d'un environnement
+    client (arborescences documentaires, modèles de DOE...).
     """
 
-    template_name = (
-        "client_configuration/"
-        "document_folder_template_list.html"
-    )
+    template_name = "client_configuration/template_list.html"
+    context_object_name = "templates"
+
+    page_title: str = ""
+    active_tab: str = ""
+    create_url_name: str = ""
+
+    def get_queryset(self):
+        return (
+            super()
+            .get_queryset()
+            .filter(
+                client_environment=self.get_client_environment(),
+            )
+        )
 
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        client_environment = (
-            self.get_client_environment()
-        )
+        client_environment = self.get_client_environment()
 
         context.update(
             {
                 "client_environment": client_environment,
-                "document_folder_templates": (
-                    DocumentFolderTemplate.objects
-                    .filter(
-                        client_environment=(
-                            client_environment
-                        ),
-                    )
-                    .order_by(
-                        "name",
-                    )
-                ),
                 "tabs": self.get_configuration_tabs(
-                    active_tab="folders",
+                    active_tab=self.active_tab,
+                ),
+                "page_title": self.page_title,
+                "page_subtitle": client_environment.company.name,
+                "page_back_url": reverse(
+                    "client_configuration:home"
+                ),
+                "page_back_label": "Configuration client",
+                "page_action_label": "Nouveau modèle",
+                "page_action_icon": "plus",
+                "page_action_url": reverse(
+                    self.create_url_name,
+                    kwargs={
+                        "client_environment_pk": (
+                            client_environment.pk
+                        ),
+                    },
                 ),
             }
         )
 
         return context
+
+
+class DocumentFolderTemplateListView(
+    ConfigurationTemplateListView,
+):
+    """
+    Liste les modèles documentaires d'un environnement client.
+    """
+
+    model = DocumentFolderTemplate
+    list_definition = DOCUMENT_FOLDER_TEMPLATE_LIST_DEFINITION
+    row_actions_template = (
+        "client_configuration/"
+        "document_folder_template_actions.html"
+    )
+    page_title = "Arborescences documentaires"
+    active_tab = "folders"
+    create_url_name = (
+        "client_configuration:document-folder-template-create"
+    )
 
 
 class DocumentFolderTemplateMixin(
@@ -969,47 +1011,21 @@ class DocumentFolderTemplateFolderDeleteView(
         )
         
         
-class DoeTemplateListView(
-    ClientEnvironmentConfigurationMixin,
-    TemplateView,
-):
+class DoeTemplateListView(ConfigurationTemplateListView):
     """
     Liste les modèles de DOE d'un environnement client.
     """
 
-    template_name = (
-        "client_configuration/"
-        "doe_template_list.html"
+    model = DoeTemplate
+    list_definition = DOE_TEMPLATE_LIST_DEFINITION
+    row_actions_template = (
+        "client_configuration/doe_template_actions.html"
     )
-
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-
-        client_environment = (
-            self.get_client_environment()
-        )
-
-        context.update(
-            {
-                "client_environment": client_environment,
-                "tabs": self.get_configuration_tabs(
-                    active_tab="doe",
-                ),
-                "doe_templates": (
-                    DoeTemplate.objects
-                    .filter(
-                        client_environment=(
-                            client_environment
-                        ),
-                    )
-                    .order_by(
-                        "name",
-                    )
-                ),
-            }
-        )
-
-        return context
+    page_title = "Modèles de DOE"
+    active_tab = "doe"
+    create_url_name = (
+        "client_configuration:doe-template-create"
+    )
 
 
 class DoeTemplateMixin(

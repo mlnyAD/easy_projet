@@ -68,9 +68,7 @@
         {# ============================================================ #}
 
         <p
-            class="px-3 text-xs font-semibold uppercase
-                   tracking-wider text-axcio-text-muted
-                   dark:text-axcio-text-muted-dark"
+            class="ep-text-muted-xs px-3 font-semibold uppercase tracking-wider"
             data-sidebar-label
         >
             Environnement
@@ -287,9 +285,7 @@
         {# ============================================================ #}
 
         <p
-            class="mt-4 px-3 text-xs font-semibold uppercase
-                   tracking-wider text-axcio-text-muted
-                   dark:text-axcio-text-muted-dark"
+            class="ep-text-muted-xs mt-4 px-3 font-semibold uppercase tracking-wider"
             data-sidebar-label
         >
             Mes projets
@@ -480,8 +476,7 @@
     </nav>
 
     <div
-        class="relative shrink-0 border-t border-axcio-border-light p-3
-            dark:border-axcio-border-dark"
+        class="ep-divider relative shrink-0 p-3"
         data-user-menu-container
     >
         {# --------------------------------------------------------------- #}
@@ -489,12 +484,7 @@
         {# --------------------------------------------------------------- #}
 
         <div
-            class="absolute bottom-full left-3 right-3 z-50 mb-2 hidden
-                overflow-hidden rounded-lg
-                border border-axcio-border-light
-                bg-axcio-surface shadow-lg
-                dark:border-axcio-border-dark
-                dark:bg-axcio-surface-dark"
+            class="ep-panel absolute bottom-full left-3 right-3 z-50 mb-2 hidden overflow-hidden shadow-lg"
             data-user-menu
         >
             <div
@@ -511,9 +501,7 @@
                 </p>
 
                 <p
-                    class="mt-0.5 truncate text-xs
-                        text-axcio-text-muted
-                        dark:text-axcio-text-muted-dark"
+                    class="ep-text-muted-xs mt-0.5 truncate"
                 >
                     {{ request.user.email }}
                 </p>
@@ -566,10 +554,7 @@
 
 
                 <div
-                    class="px-3 py-2
-                        text-xs leading-4
-                        text-axcio-text-muted
-                        dark:text-axcio-text-muted-dark"
+                    class="ep-text-muted-xs px-3 py-2 leading-4"
                 >
                     <div class="flex items-center gap-2">
 
@@ -590,8 +575,7 @@
 
 
                 <div
-                    class="my-1 border-t border-axcio-border-light
-                        dark:border-axcio-border-dark"
+                    class="ep-divider my-1"
                 ></div>
 
                 <form
@@ -676,9 +660,7 @@
                 </p>
 
                 <p
-                    class="truncate text-xs
-                        text-axcio-text-muted
-                        dark:text-axcio-text-muted-dark"
+                    class="ep-text-muted-xs truncate"
                 >
                     {{ request.user.company.name }}
                 </p>

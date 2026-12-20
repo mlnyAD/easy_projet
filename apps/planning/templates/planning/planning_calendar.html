@@ -7,14 +7,7 @@
     {# ============================================================ #}
 
     <div
-        class="
-            flex flex-col gap-4 rounded-lg border p-4
-            border-axcio-border-light
-            bg-axcio-surface
-            dark:border-axcio-border-dark
-            dark:bg-axcio-surface-dark
-            md:flex-row md:items-center md:justify-between
-        "
+        class="ep-panel flex flex-col gap-4 p-4 md:flex-row md:items-center md:justify-between"
     >
 
         <a
@@ -53,11 +46,7 @@
 
             {% if selected_project %}
                 <div
-                    class="
-                        mt-1 text-xs
-                        text-axcio-text-muted
-                        dark:text-axcio-text-muted-dark
-                    "
+                    class="ep-text-muted-xs mt-1"
                 >
                     {{ selected_project.reference }}
                     —
@@ -97,13 +86,7 @@
     {# ============================================================ #}
 
     <div
-        class="
-            overflow-hidden rounded-lg border
-            border-axcio-border-light
-            bg-axcio-surface
-            dark:border-axcio-border-dark
-            dark:bg-axcio-surface-dark
-        "
+        class="ep-panel overflow-hidden"
     >
 
         <div class="overflow-x-auto">
@@ -380,13 +363,7 @@
     {# ============================================================ #}
 
     <div
-        class="
-            flex flex-wrap items-center
-            gap-x-6 gap-y-2
-            px-2 text-xs
-            text-axcio-text-muted
-            dark:text-axcio-text-muted-dark
-        "
+        class="ep-text-muted-xs flex flex-wrap items-center gap-x-6 gap-y-2 px-2"
     >
 
         <div class="flex items-center gap-2">

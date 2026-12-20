@@ -1,0 +1,107 @@
+/* ==========================================================================
+   EASY PROJET UI - ÉLÉMENTS COMMUNS
+   ========================================================================== */
+
+/*
+ * Ces classes remplacent des suites d'utilitaires Tailwind qui se
+ * répétaient dans les écrans. Les marges et alignements restent
+ * exprimés dans les templates (mt-1, gap-2...).
+ */
+
+
+/* Texte secondaire (ep-text-muted) et sa variante compacte. */
+.ep-text-muted {
+    color: var(--color-axcio-text-muted);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+
+.ep-text-muted-xs {
+    color: var(--color-axcio-text-muted);
+    font-size: 0.75rem;
+    line-height: 1rem;
+}
+
+.dark .ep-text-muted,
+.dark .ep-text-muted-xs {
+    color: var(--color-axcio-text-muted-dark);
+}
+
+
+/* Titres de page ou de bloc. */
+.ep-title,
+.ep-title-xl,
+.ep-title-sm {
+    color: var(--color-axcio-text);
+    font-weight: 600;
+}
+
+.ep-title {
+    font-size: 1.25rem;
+    line-height: 1.75rem;
+}
+
+.ep-title-xl {
+    font-size: 1.5rem;
+    line-height: 2rem;
+}
+
+.ep-title-sm {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+
+.dark .ep-title,
+.dark .ep-title-xl,
+.dark .ep-title-sm {
+    color: var(--color-axcio-text-dark);
+}
+
+
+/* Panneau : bloc de contenu encadré (le remplissage reste libre). */
+.ep-panel {
+    border: 1px solid var(--color-axcio-border-light);
+    border-radius: 0.5rem;
+    background-color: var(--color-axcio-surface);
+}
+
+.dark .ep-panel {
+    border-color: var(--color-axcio-border-dark);
+    background-color: var(--color-axcio-surface-dark);
+}
+
+
+/* Séparateur horizontal. */
+.ep-divider {
+    border-top: 1px solid var(--color-axcio-border-light);
+}
+
+.dark .ep-divider {
+    border-color: var(--color-axcio-border-dark);
+}
+
+
+/* Entrée d'un menu (barre latérale, menu contextuel). */
+.ep-menu-item {
+    display: flex;
+    width: 100%;
+    align-items: center;
+    gap: 0.5rem;
+    padding: 0.5rem 0.75rem;
+    color: var(--color-axcio-text);
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+    text-align: left;
+}
+
+.ep-menu-item:hover {
+    background-color: var(--color-axcio-surface-alt);
+}
+
+.dark .ep-menu-item {
+    color: var(--color-axcio-text-dark);
+}
+
+.dark .ep-menu-item:hover {
+    background-color: var(--color-axcio-surface-alt-dark);
+}

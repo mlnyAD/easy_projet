@@ -16,17 +16,13 @@
 
         <div>
             <h1
-                class="text-xl font-semibold
-                       text-axcio-text
-                       dark:text-axcio-text-dark"
+                class="ep-title"
             >
                 Rapport d'activité
             </h1>
 
             <p
-                class="mt-1 text-sm
-                       text-axcio-text-muted
-                       dark:text-axcio-text-muted-dark"
+                class="ep-text-muted mt-1"
             >
                 {{ report.user }}
                 —
@@ -78,10 +74,7 @@
             <div>
 
                 <div
-                    class="text-xs font-semibold uppercase
-                           tracking-wide
-                           text-axcio-text-muted
-                           dark:text-axcio-text-muted-dark"
+                    class="ep-text-muted-xs font-semibold uppercase tracking-wide"
                 >
                     Projet
                 </div>
@@ -162,12 +155,7 @@
                     <tr>
 
                         <th
-                            class="min-w-72 px-4 py-3
-                                   text-left text-xs
-                                   font-semibold uppercase
-                                   tracking-wide
-                                   text-axcio-text-muted
-                                   dark:text-axcio-text-muted-dark"
+                            class="ep-text-muted-xs min-w-72 px-4 py-3 text-left font-semibold uppercase tracking-wide"
                         >
                             Activité
                         </th>
@@ -202,12 +190,7 @@
 
 
                         <th
-                            class="min-w-20 px-4 py-3
-                                   text-center text-xs
-                                   font-semibold uppercase
-                                   tracking-wide
-                                   text-axcio-text-muted
-                                   dark:text-axcio-text-muted-dark"
+                            class="ep-text-muted-xs min-w-20 px-4 py-3 text-center font-semibold uppercase tracking-wide"
                         >
                             Total
                         </th>
@@ -251,11 +234,7 @@
                                 {% if row.project_label %}
 
                                     <div
-                                        class="mt-1 flex flex-wrap
-                                               items-center gap-2
-                                               text-xs
-                                               text-axcio-text-muted
-                                               dark:text-axcio-text-muted-dark"
+                                        class="ep-text-muted-xs mt-1 flex flex-wrap items-center gap-2"
                                     >
                                         <span>
                                             {{ row.project_label }}
@@ -328,9 +307,7 @@
                                     {% if entry.overtime_hours %}
 
                                         <div
-                                            class="mt-1 text-xs
-                                                   text-axcio-text-muted
-                                                   dark:text-axcio-text-muted-dark"
+                                            class="ep-text-muted-xs mt-1"
                                         >
                                             + {{ entry.overtime_hours|floatformat:2 }} HS
                                         </div>
@@ -360,10 +337,7 @@
 
                             <td
                                 colspan="9"
-                                class="px-4 py-10 text-center
-                                       text-sm
-                                       text-axcio-text-muted
-                                       dark:text-axcio-text-muted-dark"
+                                class="ep-text-muted px-4 py-10 text-center"
                             >
                                 Aucune activité à afficher.
                             </td>
@@ -378,21 +352,13 @@
                 {% if report_rows %}
 
                     <tfoot
-                        class="border-t
-                               border-axcio-border-light
-                               bg-axcio-surface-alt
-                               dark:border-axcio-border-dark
-                               dark:bg-axcio-surface-alt-dark"
+                        class="ep-divider bg-axcio-surface-alt dark:bg-axcio-surface-alt-dark"
                     >
 
                         <tr>
 
                             <td
-                                class="px-4 py-3
-                                       text-right text-sm
-                                       font-semibold
-                                       text-axcio-text
-                                       dark:text-axcio-text-dark"
+                                class="ep-title-sm px-4 py-3 text-right"
                             >
                                 Total jour
                             </td>
@@ -439,17 +405,11 @@
         {% if report.global_comment %}
 
             <div
-                class="border-t
-                       border-axcio-border-light
-                       p-5
-                       dark:border-axcio-border-dark"
+                class="ep-divider p-5"
             >
 
                 <div
-                    class="text-xs font-semibold uppercase
-                           tracking-wide
-                           text-axcio-text-muted
-                           dark:text-axcio-text-muted-dark"
+                    class="ep-text-muted-xs font-semibold uppercase tracking-wide"
                 >
                     Commentaire
                 </div>
@@ -468,18 +428,11 @@
 
 
         <div
-            class="flex flex-wrap items-center
-                   justify-between gap-4
-                   border-t
-                   border-axcio-border-light
-                   p-5
-                   dark:border-axcio-border-dark"
+            class="ep-divider flex flex-wrap items-center justify-between gap-4 p-5"
         >
 
             <div
-                class="text-sm
-                       text-axcio-text-muted
-                       dark:text-axcio-text-muted-dark"
+                class="ep-text-muted"
             >
 
                 {% if is_validated %}

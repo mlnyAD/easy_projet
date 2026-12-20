@@ -4,7 +4,9 @@
 @import "./edf/page.css";
 @import "./edf/forms.css";
 @import "./edf/buttons.css";
+@import "./edf/common.css";
 @import "./edf/lists.css";
+@import "./edf/cards.css";
 @import "./edf/notifications.css";
 @import "./edf/dialogs.css";
 @import "./edf/project.css";

@@ -3,7 +3,7 @@
 <a
     href="{% url 'tasks:update' row.source_object.pk %}?next={{ return_url|urlencode }}"
     class="ep-list-row-action"
-    title="Ouvrir la tâche"
+    data-tooltip="Ouvrir la tâche"
     aria-label="Ouvrir la tâche"
 >
     <i

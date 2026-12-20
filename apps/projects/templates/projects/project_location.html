@@ -12,17 +12,13 @@
     >
         <div>
             <h1
-                class="text-2xl font-semibold
-                    text-axcio-text
-                    dark:text-axcio-text-dark"
+                class="ep-title-xl"
             >
                 Localisation des projets
             </h1>
 
             <p
-                class="mt-1 text-sm
-                    text-axcio-text-muted
-                    dark:text-axcio-text-muted-dark"
+                class="ep-text-muted mt-1"
             >
                 Localisation des projets auxquels vous avez accès.
             </p>
@@ -225,13 +221,7 @@
     {% elif not unlocalized_projects %}
 
         <div
-            class="rounded-xl border
-                   border-axcio-border-light
-                   bg-axcio-surface p-6
-                   text-sm text-axcio-text-muted
-                   dark:border-axcio-border-dark
-                   dark:bg-axcio-surface-dark
-                   dark:text-axcio-text-muted-dark"
+            class="ep-text-muted rounded-xl border border-axcio-border-light bg-axcio-surface p-6 dark:border-axcio-border-dark dark:bg-axcio-surface-dark"
         >
             Aucun projet accessible à localiser.
         </div>
@@ -263,9 +253,7 @@
                 </h2>
 
                 <p
-                    class="mt-1 text-sm
-                           text-axcio-text-muted
-                           dark:text-axcio-text-muted-dark"
+                    class="ep-text-muted mt-1"
                 >
                     Ces projets sont accessibles mais leur
                     localisation n'a pas pu être déterminée.
@@ -303,9 +291,7 @@
                         {% if project.address %}
 
                             <div
-                                class="mt-1 text-sm
-                                       text-axcio-text-muted
-                                       dark:text-axcio-text-muted-dark"
+                                class="ep-text-muted mt-1"
                             >
                                 {{ project.address }}
                             </div>

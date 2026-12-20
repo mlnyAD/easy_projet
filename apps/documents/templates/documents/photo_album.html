@@ -16,10 +16,7 @@
         {% if selected_photo %}
 
             <section
-                class="rounded-lg border border-axcio-border-light
-                       bg-axcio-surface p-4
-                       dark:border-axcio-border-dark
-                       dark:bg-axcio-surface-dark"
+                class="ep-panel p-4"
             >
                 <div
                     class="flex min-h-80 items-center justify-center
@@ -45,8 +42,7 @@
                     </h2>
 
                     <p
-                        class="mt-1 text-sm text-axcio-text-muted
-                               dark:text-axcio-text-muted-dark"
+                        class="ep-text-muted mt-1"
                     >
                         Dossier :
                         <a
@@ -61,9 +57,7 @@
                     </p>
 
                     <p
-                        class="mt-2 whitespace-pre-line text-sm
-                               text-axcio-text-muted
-                               dark:text-axcio-text-muted-dark"
+                        class="ep-text-muted mt-2 whitespace-pre-line"
                         data-photo-album-description
                         {% if not selected_photo.description %}hidden{% endif %}
                     >
@@ -111,10 +105,7 @@
         {% else %}
 
             <section
-                class="rounded-lg border border-dashed
-                       border-axcio-border-light bg-axcio-surface p-8
-                       text-center dark:border-axcio-border-dark
-                       dark:bg-axcio-surface-dark"
+                class="ep-empty-state p-8"
             >
                 <i
                     data-lucide="images"
@@ -131,8 +122,7 @@
                 </h2>
 
                 <p
-                    class="mt-2 text-sm text-axcio-text-muted
-                           dark:text-axcio-text-muted-dark"
+                    class="ep-text-muted mt-2"
                 >
                     Les photos importées dans la documentation du projet
                     apparaîtront automatiquement dans cet album.

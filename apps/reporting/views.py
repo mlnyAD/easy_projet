@@ -19,6 +19,7 @@ from django.http import Http404
 from django.shortcuts import redirect
 from django.urls import reverse
 from django.utils import timezone
+from django.utils.formats import number_format
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.generic import (
     DetailView,
@@ -26,6 +27,8 @@ from django.views.generic import (
     TemplateView,
 )
 from apps.catalogs.models import CatalogValue
+from apps.reporting.lists import ACTIVITY_REPORT_REVIEW_LIST_DEFINITION
+from framework.integrations.django.list_view import EPListViewMixin
 from apps.reporting.forms import (
     ActivityReportEntryFormSet,
 )
@@ -619,57 +622,13 @@ class ActivityReportView(
 # Liste des rapports à valider
 # ======================================================================
 
-class ActivityReportReviewListView(
-    LoginRequiredMixin,
-    ListView,
-):
+class ActivityReportReviewScopeMixin:
     """
-    Activités projet transmises et disponibles
-    pour validation.
+    Périmètre des rapports à valider : projets administrables par
+    l'utilisateur, filtres projet / état et cumuls d'heures.
 
-    Un chef de projet voit les projets dont il
-    est responsable.
-
-    Un administrateur client voit les projets
-    de sa société.
-
-    Un administrateur système voit l'ensemble.
+    Le tri est appliqué ensuite par la liste EDF.
     """
-
-    model = ActivityReportProjectReview
-
-    template_name = (
-        "reporting/"
-        "activity_report_review_list.html"
-    )
-
-    context_object_name = "reviews"
-
-    paginate_by = 50
-
-    # ------------------------------------------------------------------
-    # Accès
-    # ------------------------------------------------------------------
-
-    def dispatch(
-        self,
-        request,
-        *args,
-        **kwargs,
-    ):
-        if not can_review_activity_reports(
-            request.user
-        ):
-            raise Http404(
-                "Vous n'êtes pas autorisé "
-                "à consulter les rapports à valider."
-            )
-
-        return super().dispatch(
-            request,
-            *args,
-            **kwargs,
-        )
 
     # ------------------------------------------------------------------
     # Queryset
@@ -780,12 +739,132 @@ class ActivityReportReviewListView(
                 status=status
             )
 
-        return queryset.order_by(
-            "-activity_report__period_start_date",
-            "project__reference",
-            "activity_report__user__last_name",
-            "activity_report__user__first_name",
+        return queryset
+
+
+class ActivityReportReviewListView(
+    LoginRequiredMixin,
+    EPListViewMixin,
+    ActivityReportReviewScopeMixin,
+    ListView,
+):
+    """
+    Activités projet transmises et disponibles
+    pour validation.
+
+    Un chef de projet voit les projets dont il
+    est responsable.
+
+    Un administrateur client voit les projets
+    de sa société.
+
+    Un administrateur système voit l'ensemble.
+    """
+
+    model = ActivityReportProjectReview
+
+    template_name = (
+        "reporting/"
+        "activity_report_review_list.html"
+    )
+
+    context_object_name = "reviews"
+
+    list_definition = ACTIVITY_REPORT_REVIEW_LIST_DEFINITION
+    row_actions_template = (
+        "reporting/activity_report_review_actions.html"
+    )
+    list_filters_template = (
+        "reporting/activity_report_review_filters.html"
+    )
+
+    # ------------------------------------------------------------------
+    # Accès
+    # ------------------------------------------------------------------
+
+    def dispatch(
+        self,
+        request,
+        *args,
+        **kwargs,
+    ):
+        if not can_review_activity_reports(
+            request.user
+        ):
+            raise Http404(
+                "Vous n'êtes pas autorisé "
+                "à consulter les rapports à valider."
+            )
+
+        return super().dispatch(
+            request,
+            *args,
+            **kwargs,
         )
+
+    # ------------------------------------------------------------------
+    # Tri et présentation des lignes
+    # ------------------------------------------------------------------
+
+    def get_sort_field_map(self) -> dict[str, str]:
+        return {
+            "week_display": (
+                "activity_report__period_start_date"
+            ),
+            "project_display": "project__reference",
+            "collaborator_display": (
+                "activity_report__user__last_name"
+            ),
+            "regular_hours_display": "regular_hours_total",
+            "overtime_hours_display": "overtime_hours_total",
+            "total_hours_display": "total_hours",
+            "status_display": "status",
+        }
+
+    def get_sort_descending(self) -> bool:
+        """
+        Les rapports les plus récents d'abord, tant que
+        l'utilisateur n'a pas choisi de tri.
+        """
+
+        if self.request.GET.get("sort"):
+            return super().get_sort_descending()
+
+        return self.request.GET.get("direction", "desc") == "desc"
+
+    def paginate_queryset(self, queryset, page_size):
+        paginator, page, object_list, is_paginated = (
+            super().paginate_queryset(queryset, page_size)
+        )
+
+        rows = list(object_list)
+
+        for review in rows:
+            report = review.activity_report
+
+            review.week_display = (
+                f"{report.period_start_date:%d/%m/%Y} - "
+                f"{report.period_end_date:%d/%m/%Y}"
+            )
+            review.project_display = (
+                f"{review.project.reference} - "
+                f"{review.project.name}"
+            )
+            review.collaborator_display = str(report.user)
+            review.regular_hours_display = number_format(
+                review.regular_hours_total, 2,
+            )
+            review.overtime_hours_display = number_format(
+                review.overtime_hours_total, 2,
+            )
+            review.total_hours_display = number_format(
+                review.total_hours, 2,
+            )
+            review.status_display = review.get_status_display()
+
+        page.object_list = rows
+
+        return paginator, page, rows, is_paginated
 
     def get_caller_url(self) -> str | None:
         """
@@ -846,44 +925,25 @@ class ActivityReportReviewListView(
             **kwargs
         )
 
-        context[
-            "selected_status"
-        ] = (
-            self.request.GET.get(
-                "status",
-                "",
-            )
+        context["selected_status"] = self.request.GET.get(
+            "status",
+            "",
         )
-
-        context[
-            "pending_status"
-        ] = (
-            ActivityReportProjectReviewStatus
-            .PENDING
+        context["status_choices"] = (
+            ActivityReportProjectReviewStatus.choices
         )
-
-        context[
-            "validated_status"
-        ] = (
-            ActivityReportProjectReviewStatus
-            .VALIDATED
-        )
-
-        context[
-            "ignored_status"
-        ] = (
-            ActivityReportProjectReviewStatus
-            .IGNORED
-        )
-
         context["selected_project_id"] = (
-            self.request.GET.get("project")
-            or ""
+            self.request.GET.get("project") or ""
         ).strip()
-
         context["caller_url"] = self.get_caller_url()
         context["return_url"] = self.get_return_url()
         context["return_label"] = self.get_return_label()
+        context["page_title"] = "Rapports d'activité"
+        context["page_subtitle"] = (
+            "Activités projet transmises par les collaborateurs"
+        )
+        context["page_back_url"] = self.get_return_url()
+        context["page_back_label"] = self.get_return_label()
 
         return context
     
