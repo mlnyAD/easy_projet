@@ -103,6 +103,44 @@
         );
     }
 
+    // Infobulle du menu réduit : un seul élément, positionné au survol.
+    const tooltip = document.createElement("div");
+    tooltip.className = "ep-nav-tooltip";
+    tooltip.setAttribute("role", "tooltip");
+    tooltip.hidden = true;
+    document.body.appendChild(tooltip);
+
+    function showTooltip(item) {
+        if (isDrawer() || !isCollapsed()) {
+            return;
+        }
+
+        const rect = item.getBoundingClientRect();
+
+        tooltip.textContent = item.dataset.navLabel || "";
+        tooltip.style.left = (rect.right + 8) + "px";
+        tooltip.style.top = (rect.top + rect.height / 2) + "px";
+        tooltip.hidden = false;
+    }
+
+    function hideTooltip() {
+        tooltip.hidden = true;
+    }
+
+    [["mouseover", "mouseout"], ["focusin", "focusout"]].forEach(
+        function (pair) {
+            sidebar.addEventListener(pair[0], function (event) {
+                const item = event.target.closest("[data-nav-label]");
+
+                if (item) {
+                    showTooltip(item);
+                }
+            });
+
+            sidebar.addEventListener(pair[1], hideTooltip);
+        }
+    );
+
     function applyMode() {
         if (isDrawer()) {
             setOpen(false);

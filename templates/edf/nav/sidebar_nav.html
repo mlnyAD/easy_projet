@@ -9,7 +9,8 @@
                 <a
                     href="{{ item.url }}"
                     class="ep-nav-item{% if item.active %} ep-nav-item-active{% endif %}"
-                    title="{{ item.label }}"
+                    aria-label="{{ item.label }}"
+                    data-nav-label="{{ item.label }}"
                     {% if item.active %}aria-current="page"{% endif %}
                 >
                     <i data-lucide="{{ item.icon }}" class="ep-nav-icon" aria-hidden="true"></i>

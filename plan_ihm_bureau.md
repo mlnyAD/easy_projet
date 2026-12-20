@@ -22,8 +22,8 @@ Statut : à faire / en cours / fait.
 | # | Zone | Action | Taille | Statut |
 |---|---|---|---|---|
 | M1 | Menu latéral (`sidebar.html`, 684 lignes) | Séparer les données (entrées, droits, icônes) de l'affichage ; composant `edf/nav`. | M | fait (2026-12-20) : entrées définies dans `apps/core/navigation.py`, rendues par `edf/nav/sidebar_nav.html`, style dans `nav.css` ; `sidebar.html` passe de 684 à 251 lignes. |
-| M2 | Menu latéral | Variantes réduit (icônes + infobulle), déplié et mobile. | M | à faire |
-| M3 | Menu latéral | Un seul style pour élément actif, sous-menus et compteurs. | S | à faire |
+| M2 | Menu latéral | Variantes réduit (icônes + infobulle), déplié et mobile. | M | fait (2026-12-20) : infobulle EDF au survol et au focus, filets entre sections, libellés accessibles. |
+| M3 | Menu latéral | Un seul style pour élément actif, sous-menus et compteurs. | S | fait (2026-12-20) : style unique `ep-nav-item` (actif, survol, focus). Sous-menus et compteurs : pas d’usage actuel, à ajouter quand le besoin apparaît. |
 | M4 | Bas du menu latéral (`footer.html`, `version_lines.html`) | Harmoniser avec le menu : style, version, comportement quand le menu est réduit. | S | à faire |
 | T1 | Barre supérieure (`topbar.html`, 585 lignes) | Sortir le script embarqué vers un fichier JS ; menus utilisateur, notifications et recherche en composants `edf`. | M | à faire |
 | T2 | Barre supérieure | Petits écrans : recherche repliée, libellés masqués. | S | à faire |

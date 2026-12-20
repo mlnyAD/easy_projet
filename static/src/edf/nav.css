@@ -77,6 +77,54 @@
     color: var(--color-axcio-light);
 }
 
+.ep-nav-item:focus-visible {
+    outline: 2px solid var(--color-axcio-light);
+    outline-offset: -2px;
+}
+
+/*
+ * Menu réduit (écrans larges) : les titres de section disparaissent,
+ * remplacés par un filet de séparation ; l'icône est centrée.
+ */
+@media (min-width: 1024px) {
+    .ep-sidebar[data-sidebar-collapsed="true"] .ep-nav-group ~ .ep-nav-group {
+        margin-top: 0.75rem;
+        padding-top: 0.75rem;
+        border-top: 1px solid var(--color-axcio-border-light);
+    }
+
+    .dark .ep-sidebar[data-sidebar-collapsed="true"] .ep-nav-group ~ .ep-nav-group {
+        border-top-color: var(--color-axcio-border-dark);
+    }
+
+    .ep-sidebar[data-sidebar-collapsed="true"] .ep-nav-item {
+        justify-content: center;
+        padding-inline: 0.5rem;
+    }
+}
+
+/*
+ * Infobulle du menu réduit : élément unique positionné par sidebar.js
+ * (le menu défile, une infobulle CSS serait coupée).
+ */
+.ep-nav-tooltip {
+    position: fixed;
+    z-index: 70;
+    padding: 0.25rem 0.5rem;
+    border-radius: 0.375rem;
+    background-color: var(--color-axcio-dark);
+    color: #fff;
+    font-size: 0.75rem;
+    line-height: 1rem;
+    white-space: nowrap;
+    pointer-events: none;
+    transform: translateY(-50%);
+}
+
+.ep-nav-tooltip[hidden] {
+    display: none;
+}
+
 .ep-nav-icon {
     width: 1.25rem;
     height: 1.25rem;
