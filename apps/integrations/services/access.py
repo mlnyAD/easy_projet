@@ -2,7 +2,7 @@
 
 from __future__ import annotations
 
-from django.db.models import QuerySet
+from django.db.models import Q, QuerySet
 
 from apps.core.models import ClientEnvironment
 from apps.integrations.models import ExternalIntegration
@@ -127,6 +127,118 @@ class IntegrationAccessService:
         )
 
     @classmethod
+    def can_view_integrations(
+        cls,
+        user: User,
+    ) -> bool:
+        """
+        Accès à la liste des intégrations : administrateur système
+        ou administrateur d'au moins un environnement client.
+        """
+
+        if not user.is_active:
+            return False
+
+        return (
+            user.is_system_admin
+            or cls._get_administered_environment_ids(user).exists()
+        )
+
+    @classmethod
+    def get_visible_integrations(
+        cls,
+        user: User,
+    ) -> QuerySet[ExternalIntegration]:
+        """
+        Intégrations affichées dans la liste : toutes pour
+        l'administrateur système ; sinon les intégrations globales
+        (en lecture seule) et celles des environnements administrés.
+        """
+
+        if not cls.can_view_integrations(user):
+            return ExternalIntegration.objects.none()
+
+        if user.is_system_admin:
+            return cls._base_queryset()
+
+        return (
+            cls._base_queryset()
+            .filter(
+                Q(client_environment__isnull=True)
+                | Q(
+                    client_environment_id__in=(
+                        cls._get_administered_environment_ids(user)
+                    )
+                )
+            )
+        )
+
+    @classmethod
+    def can_manage_global_integrations(
+        cls,
+        user: User,
+    ) -> bool:
+        """
+        Les intégrations globales sont gérées par AXCIO-DATA :
+        seuls les administrateurs système y ont accès.
+        """
+
+        return bool(user.is_active and user.is_system_admin)
+
+    @classmethod
+    def get_global_integrations(
+        cls,
+        user: User,
+    ) -> QuerySet[ExternalIntegration]:
+        """
+        Intégrations globales (sans environnement client).
+        """
+
+        if not cls.can_manage_global_integrations(user):
+            return ExternalIntegration.objects.none()
+
+        return cls._base_queryset().filter(
+            client_environment__isnull=True,
+        )
+
+    @classmethod
+    def can_manage_client_integrations(
+        cls,
+        user: User,
+        client_environment: ClientEnvironment,
+    ) -> bool:
+        """
+        Indique si l'utilisateur peut gérer les intégrations
+        personnalisées d'un environnement client.
+        """
+
+        return (
+            cls.get_assignable_environments(user)
+            .filter(pk=client_environment.pk)
+            .exists()
+        )
+
+    @classmethod
+    def get_client_integrations(
+        cls,
+        user: User,
+        client_environment: ClientEnvironment,
+    ) -> QuerySet[ExternalIntegration]:
+        """
+        Intégrations personnalisées d'un environnement client.
+        """
+
+        if not cls.can_manage_client_integrations(
+            user,
+            client_environment,
+        ):
+            return ExternalIntegration.objects.none()
+
+        return cls._base_queryset().filter(
+            client_environment=client_environment,
+        )
+
+    @classmethod
     def can_update_integration(
         cls,
         user: User,
@@ -139,6 +251,9 @@ class IntegrationAccessService:
 
         if not user.is_active:
             return False
+
+        if integration.is_global:
+            return cls.can_manage_global_integrations(user)
 
         if user.is_system_admin:
             return True

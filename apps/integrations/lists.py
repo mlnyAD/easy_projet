@@ -27,9 +27,13 @@ EXTERNAL_INTEGRATION_LIST_DEFINITION = ListDefinition(
     entity=EXTERNAL_INTEGRATION_ENTITY_DEFINITION,
     columns=(
         ColumnDefinition(
-            field=(
-                EXTERNAL_INTEGRATION_ENTITY_DEFINITION.get_field("client_environment")
-            ),
+            field=(EXTERNAL_INTEGRATION_ENTITY_DEFINITION.get_field("scope_display")),
+            label="Portée",
+            width="sm",
+            order=5,
+        ),
+        ColumnDefinition(
+            field=(EXTERNAL_INTEGRATION_ENTITY_DEFINITION.get_field("client_display")),
             label="Client",
             width="md",
             truncate=True,
@@ -79,7 +83,7 @@ EXTERNAL_INTEGRATION_LIST_DEFINITION = ListDefinition(
             order=70,
         ),
     ),
-    default_sort="priority",
+    default_sort="client_display",
     page_size=DEFAULT_PAGE_SIZE,
 )
 

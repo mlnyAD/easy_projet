@@ -1,18 +1,41 @@
-
-
 <div class="ep-list-row-actions">
 
-    <a
-        href="{% url 'integrations:update' row.source_object.pk %}?next={{ return_url|urlencode }}"
-        class="ep-list-row-action"
-        data-tooltip="Modifier"
-        aria-label="Modifier l'intégration externe"
-    >
-        <i
-            data-lucide="pen"
-            class="ep-list-row-action-icon"
-            aria-hidden="true"
-        ></i>
-    </a>
+    {% if row.source_object.can_edit %}
+
+        {% if row.source_object.client_environment_id %}
+            {% url 'integrations:client-update' row.source_object.client_environment_id row.source_object.pk as update_url %}
+        {% else %}
+            {% url 'integrations:update' row.source_object.pk as update_url %}
+        {% endif %}
+
+        <a
+            href="{{ update_url }}?next={{ return_url|urlencode }}"
+            class="ep-list-row-action"
+            data-tooltip="Modifier"
+            aria-label="Modifier l'intégration"
+        >
+            <i
+                data-lucide="pen"
+                class="ep-list-row-action-icon"
+                aria-hidden="true"
+            ></i>
+        </a>
+
+    {% else %}
+
+        <span
+            class="ep-list-row-action ep-list-row-action-locked"
+            data-tooltip="Fournie par AXCIO-DATA : lecture seule"
+            role="img"
+            aria-label="Lecture seule : intégration globale fournie par AXCIO-DATA"
+        >
+            <i
+                data-lucide="lock"
+                class="ep-list-row-action-icon"
+                aria-hidden="true"
+            ></i>
+        </span>
+
+    {% endif %}
 
 </div>

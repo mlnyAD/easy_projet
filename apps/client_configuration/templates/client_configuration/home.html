@@ -6,42 +6,11 @@
 
 {% block content %}
 
-    <div class="ep-page ep-page-roomy">
+    <div class="ep-page">
 
-        {% include "edf/page/header.html" with page_title="Configuration client" page_subtitle="Paramétrages communs aux projets d'un environnement client." %}
+        {% include "edf/page/header.html" %}
 
-        {% if client_environments %}
-
-            <div class="ep-card-grid">
-
-                {% for client_environment in client_environments %}
-
-                    <a
-                        href="{% url 'client_configuration:client-environment' client_environment.pk %}"
-                        class="ep-card ep-card-link"
-                    >
-                        <div class="ep-card-body">
-                            <h2 class="ep-card-title">
-                                {{ client_environment.company.name }}
-                            </h2>
-
-                            <p class="ep-text-muted ep-card-text">
-                                Gérer les modèles d'arborescences documentaires.
-                            </p>
-                        </div>
-                    </a>
-
-                {% endfor %}
-
-            </div>
-
-        {% else %}
-
-            <div class="ep-empty-state">
-                Vous ne disposez d'aucun environnement client administrable.
-            </div>
-
-        {% endif %}
+        {% include "edf/list/list.html" %}
 
     </div>
 

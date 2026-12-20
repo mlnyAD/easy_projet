@@ -11,6 +11,7 @@ from django.db import models
 from apps.catalogs.models import CatalogValue
 from apps.core.models import ClientEnvironment
 from common.constants.integration import (
+    CLIENT_ONLY_SERVICE_TYPE_CODES,
     INTEGRATION_CODE_LENGTH,
     INTEGRATION_CREDENTIAL_REFERENCE_LENGTH,
     INTEGRATION_NAME_LENGTH,
@@ -46,7 +47,14 @@ class ExternalIntegration(TimeStampedModel):
         ClientEnvironment,
         on_delete=models.CASCADE,
         related_name="external_integrations",
+        null=True,
+        blank=True,
         verbose_name="Environnement client",
+        help_text=(
+            "Vide pour une intégration globale fournie par "
+            "AXCIO-DATA à tous les clients qui n'ont pas défini "
+            "la leur."
+        ),
     )
 
     # ------------------------------------------------------------------
@@ -140,8 +148,33 @@ class ExternalIntegration(TimeStampedModel):
     # Validation
     # ------------------------------------------------------------------
 
+    @property
+    def is_global(self) -> bool:
+        """
+        Indique si l'intégration est fournie par AXCIO-DATA
+        (aucun environnement client rattaché).
+        """
+
+        return self.client_environment_id is None
+
     def clean(self) -> None:
         super().clean()
+
+        if (
+            self.is_global
+            and self.service_type_id
+            and self.service_type.code
+            in CLIENT_ONLY_SERVICE_TYPE_CODES
+        ):
+            raise ValidationError(
+                {
+                    "service_type": (
+                        "Ce service est facturé à l'usage : il ne peut "
+                        "pas être fourni globalement et doit être "
+                        "défini par chaque client."
+                    ),
+                }
+            )
 
         if (
             self.service_type_id
@@ -219,15 +252,28 @@ class ExternalIntegration(TimeStampedModel):
                     "client_environment",
                     "code",
                 ],
+                condition=models.Q(
+                    client_environment__isnull=False,
+                ),
                 name=(
                     "uniq_external_integration_code_"
                     "by_client_environment"
                 ),
             ),
+            models.UniqueConstraint(
+                fields=["code"],
+                condition=models.Q(
+                    client_environment__isnull=True,
+                ),
+                name="uniq_external_integration_global_code",
+            ),
         ]
 
     def __str__(self) -> str:
-        return (
-            f"{self.client_environment} - "
-            f"{self.name}"
+        owner = (
+            "Global"
+            if self.is_global
+            else self.client_environment
         )
+
+        return f"{owner} - {self.name}"

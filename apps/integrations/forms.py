@@ -8,8 +8,11 @@ from apps.catalogs.models import CatalogValue
 from apps.core.models import ClientEnvironment
 from common.forms.fields import CatalogModelChoiceField
 
+from common.constants.integration import (
+    CLIENT_ONLY_SERVICE_TYPE_CODES,
+)
+
 from .models import ExternalIntegration
-from .services.access import IntegrationAccessService
 
 
 class ExternalIntegrationForm(forms.ModelForm):
@@ -43,9 +46,6 @@ class ExternalIntegrationForm(forms.ModelForm):
         model = ExternalIntegration
 
         fields = (
-            # Rattachement
-            "client_environment",
-
             # Classification
             "service_type",
             "provider",
@@ -63,7 +63,6 @@ class ExternalIntegrationForm(forms.ModelForm):
         )
 
         labels = {
-            "client_environment": "Environnement client",
             "code": "Code",
             "name": "Nom",
             "priority": "Priorité",
@@ -96,20 +95,19 @@ class ExternalIntegrationForm(forms.ModelForm):
     def __init__(
         self,
         *args,
-        user=None,
+        client_environment: ClientEnvironment | None = None,
         **kwargs,
     ) -> None:
+        """
+        ``client_environment`` désigne le propriétaire de l'intégration :
+        un environnement client pour une intégration personnalisée,
+        ``None`` pour une intégration globale AXCIO-DATA.
+        """
+
         super().__init__(*args, **kwargs)
 
-        if user is None:
-            self.fields["client_environment"].queryset = (
-                ClientEnvironment.objects.none()
-            )
-        else:
-            self.fields["client_environment"].queryset = (
-                IntegrationAccessService
-                .get_assignable_environments(user)
-            )
+        self.client_environment = client_environment
+        self.instance.client_environment = client_environment
 
         catalog_fields = (
             (
@@ -147,7 +145,7 @@ class ExternalIntegrationForm(forms.ModelForm):
         """
         field = self.fields[field_name]
 
-        field.queryset = (
+        queryset = (
             CatalogValue.objects
             .filter(
                 catalog_type__code=catalog_code,
@@ -155,11 +153,22 @@ class ExternalIntegrationForm(forms.ModelForm):
                 is_active=True,
             )
             .select_related("catalog_type")
-            .order_by(
-                "level",
-                "sort_order",
-                "label",
+        )
+
+        if (
+            field_name == "service_type"
+            and self.client_environment is None
+        ):
+            # Les services facturés à l'usage restent à la charge
+            # des clients : pas d'intégration globale.
+            queryset = queryset.exclude(
+                code__in=CLIENT_ONLY_SERVICE_TYPE_CODES,
             )
+
+        field.queryset = queryset.order_by(
+            "level",
+            "sort_order",
+            "label",
         )
 
     def _apply_catalog_default(
@@ -179,3 +188,27 @@ class ExternalIntegrationForm(forms.ModelForm):
 
         if default_value is not None:
             self.initial[field_name] = default_value.pk
+
+    def clean(self):
+        cleaned_data = super().clean()
+
+        code = cleaned_data.get("code")
+
+        if code:
+            duplicates = ExternalIntegration.objects.filter(
+                client_environment=self.client_environment,
+                code__iexact=code.strip(),
+            ).exclude(pk=self.instance.pk)
+
+            if duplicates.exists():
+                self.add_error(
+                    "code",
+                    "Ce code est déjà utilisé "
+                    + (
+                        "par ce client."
+                        if self.client_environment
+                        else "par une autre intégration globale."
+                    ),
+                )
+
+        return cleaned_data

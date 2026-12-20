@@ -7,6 +7,7 @@ from collections import defaultdict
 from django.contrib import messages
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.db import transaction
+from django.db.models import Count
 from django.utils import timezone
 from django.http import HttpResponseBadRequest
 from django.shortcuts import (
@@ -22,6 +23,7 @@ from apps.core.models import ClientEnvironment
 from framework.integrations.django.list_view import EPListViewMixin
 
 from .lists import (
+    CLIENT_ENVIRONMENT_LIST_DEFINITION,
     DOCUMENT_FOLDER_TEMPLATE_LIST_DEFINITION,
     DOE_TEMPLATE_LIST_DEFINITION,
 )
@@ -46,25 +48,81 @@ from apps.documents.services import DocumentEditLockService
 
 class ClientConfigurationHomeView(
     LoginRequiredMixin,
-    TemplateView,
+    EPListViewMixin,
+    ListView,
 ):
     """
-    Affiche les environnements clients administrables
-    par l'utilisateur connecté.
+    Liste des environnements clients administrables par
+    l'utilisateur connecté.
     """
 
-    template_name = (
-        "client_configuration/home.html"
+    model = ClientEnvironment
+    template_name = "client_configuration/home.html"
+    context_object_name = "client_environments"
+    list_definition = CLIENT_ENVIRONMENT_LIST_DEFINITION
+    row_actions_template = (
+        "client_configuration/client_environment_actions.html"
     )
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-
-        context["client_environments"] = (
+    def get_queryset(self):
+        return (
             ClientConfigurationAccessService
             .get_manageable_client_environments(
                 self.request.user
             )
+            .annotate(
+                folder_template_count=Count(
+                    "document_folder_templates",
+                    distinct=True,
+                ),
+                doe_template_count=Count(
+                    "doe_templates",
+                    distinct=True,
+                ),
+            )
+        )
+
+    def get_sort_field_map(self) -> dict[str, str]:
+        return {
+            "company_display": "company__name",
+            "siret_display": "company__siret",
+            "city_display": "company__city",
+            "folder_template_count": "folder_template_count",
+            "doe_template_count": "doe_template_count",
+        }
+
+    def paginate_queryset(self, queryset, page_size):
+        paginator, page, object_list, is_paginated = (
+            super().paginate_queryset(queryset, page_size)
+        )
+
+        rows = list(object_list)
+
+        for environment in rows:
+            company = environment.company
+
+            environment.company_display = company.name
+            environment.siret_display = company.siret_display or ""
+            environment.city_display = company.city or ""
+
+        page.object_list = rows
+
+        return paginator, page, rows, is_paginated
+
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context.update(
+            {
+                "page_title": "Configuration client",
+                "page_subtitle": (
+                    "Paramétrages communs aux projets d'un "
+                    "environnement client."
+                ),
+                "list_empty_message": (
+                    "Vous n'administrez aucun environnement client."
+                ),
+            }
         )
 
         return context
@@ -99,49 +157,6 @@ class ClientEnvironmentConfigurationMixin(
 
         return self._client_environment
     
-    def get_configuration_tabs(
-        self,
-        *,
-        active_tab: str,
-    ) -> tuple[dict, ...]:
-        client_environment = self.get_client_environment()
-
-        definitions = (
-            (
-                "commands",
-                "Commandes",
-                "client_configuration:client-environment",
-            ),
-            (
-                "folders",
-                "Arborescences",
-                (
-                    "client_configuration:"
-                    "document-folder-template-list"
-                ),
-            ),
-            (
-                "doe",
-                "DOE",
-                "client_configuration:doe-template-list",
-            ),
-        )
-
-        return tuple(
-            {
-                "label": label,
-                "url": reverse(
-                    url_name,
-                    kwargs={
-                        "client_environment_pk": (
-                            client_environment.pk
-                        ),
-                    },
-                ),
-                "is_active": key == active_tab,
-            }
-            for key, label, url_name in definitions
-        )
 
 
 class ClientEnvironmentMaintenanceMixin(
@@ -230,10 +245,6 @@ class ClientEnvironmentCommandsView(
         context.update(
             {
                 "client_environment": client_environment,
-                "active_tab": "commands",
-                "tabs": self.get_configuration_tabs(
-                        active_tab="commands",
-                    ),
                 "edit_locks": edit_locks,
                 "expired_lock_count": expired_lock_count,
             }
@@ -344,7 +355,7 @@ class ConfigurationTemplateListView(
     context_object_name = "templates"
 
     page_title: str = ""
-    active_tab: str = ""
+    page_subtitle: str = ""
     create_url_name: str = ""
 
     def get_queryset(self):
@@ -364,11 +375,11 @@ class ConfigurationTemplateListView(
         context.update(
             {
                 "client_environment": client_environment,
-                "tabs": self.get_configuration_tabs(
-                    active_tab=self.active_tab,
-                ),
                 "page_title": self.page_title,
-                "page_subtitle": client_environment.company.name,
+                "page_subtitle": (
+                    f"{client_environment.company.name}"
+                    f" · {self.page_subtitle}"
+                ),
                 "page_back_url": reverse(
                     "client_configuration:home"
                 ),
@@ -403,7 +414,9 @@ class DocumentFolderTemplateListView(
         "document_folder_template_actions.html"
     )
     page_title = "Arborescences documentaires"
-    active_tab = "folders"
+    page_subtitle = (
+        "modèles de dossiers appliqués aux nouveaux projets"
+    )
     create_url_name = (
         "client_configuration:document-folder-template-create"
     )
@@ -1046,7 +1059,9 @@ class DoeTemplateListView(ConfigurationTemplateListView):
         "client_configuration/doe_template_actions.html"
     )
     page_title = "Modèles de DOE"
-    active_tab = "doe"
+    page_subtitle = (
+        "structures proposées lors de la génération du DOE"
+    )
     create_url_name = (
         "client_configuration:doe-template-create"
     )

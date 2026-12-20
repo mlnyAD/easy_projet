@@ -32,6 +32,22 @@ EXTERNAL_INTEGRATION_DICTIONARY = {
             "reference": "client_environment",
         },
 
+        "scope_display": {
+            "label": "Portée",
+            "data_type": "string",
+            "required": False,
+            "generated": True,
+            "max_length": 20,
+        },
+
+        "client_display": {
+            "label": "Client",
+            "data_type": "string",
+            "required": False,
+            "generated": True,
+            "max_length": 200,
+        },
+
         "service_type": {
             "label": "Type de service",
             "data_type": "uuid",

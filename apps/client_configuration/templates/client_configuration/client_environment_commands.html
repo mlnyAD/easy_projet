@@ -7,13 +7,13 @@
 
 {% block content %}
 
-    <div class="ep-page ep-page-roomy">
+    <div class="ep-page">
 
         {% url 'client_configuration:home' as home_url %}
+        {% with commands_subtitle=client_environment.company.name|add:" · verrous d’édition documentaire et nettoyage" %}
 
-        {% include "edf/page/header.html" with page_title=client_environment.company.name page_subtitle="Commandes d'exploitation de l'environnement client." page_back_url=home_url page_back_label="Configuration client" %}
-
-        {% include "edf/components/tabs.html" with tabs=tabs %}
+        {% include "edf/page/header.html" with page_title="Commandes d'exploitation" page_subtitle=commands_subtitle page_back_url=home_url page_back_label="Configuration client" %}
+        {% endwith %}
 
         <section class="ep-card">
 

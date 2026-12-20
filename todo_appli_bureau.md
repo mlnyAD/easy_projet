@@ -151,6 +151,12 @@ Listes : vérifier le POST « Colonnes affichées » sur les listes de configura
 ###     Travaux d'ensemble
 ### #############################
 
+### Tests : découverte incomplète (constaté le 2026-12-20)
+`python manage.py test` sans argument n'exécute que framework et common (322 tests). Les tests des applications ne sont lancés que par `python manage.py test apps` (629 tests). 13 y échouent depuis avant le chantier IHM : 10 dans apps/catalogs/test_incremental_views, 3 dans apps/licenses/tests (mise à jour refusée : codes 403 attendus). À corriger, et à configurer pour que la commande par défaut lance tout.
+
+### Intégrations : secrets des intégrations client (à traiter)
+Le champ credential_reference désigne une variable d'environnement du serveur : valable pour les intégrations globales (gérées par AXCIO-DATA), mais un client ne peut pas poser de variable sur le serveur. Les intégrations personnalisées (IA par exemple) nécessitent un stockage chiffré des secrets en base, saisi par le client et jamais réaffiché.
+
 ### Tests existants en échec (avant 2026-12-20)
 Corrigés le 2026-12-20 (champ siret_display du dictionnaire société, identifier dans le repr de ListDefinition) : les 322 tests passent.
 

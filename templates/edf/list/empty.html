@@ -5,6 +5,6 @@
         colspan="{% if row_actions_template %}{{ list_view.columns|length|add:'1' }}{% elif list_view.columns %}{{ list_view.columns|length }}{% else %}1{% endif %}"
         class="ep-list-empty"
     >
-        Aucune donnée à afficher.
+        {{ list_empty_message|default:"Aucune donnée à afficher." }}
     </td>
 </tr>

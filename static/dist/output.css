@@ -4148,6 +4148,11 @@ html.dark .ep-list-filter-select {
 html.dark .ep-list-filter-select:hover {
   background-color: var(--color-axcio-surface-alt-dark);
 }
+.ep-list-row-action-locked, .ep-list-row-action-locked:hover {
+  color: var(--color-axcio-text-muted);
+  background-color: transparent;
+  cursor: default;
+}
 .ep-badge {
   display: inline-flex;
   align-items: center;

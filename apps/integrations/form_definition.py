@@ -13,15 +13,6 @@ EXTERNAL_INTEGRATION_FORM_DEFINITION = FormDefinition(
     title="Intégration externe",
     sections=[
         SectionDefinition(
-            title="Rattachement",
-            fields=[
-                FieldDefinition(
-                    name="client_environment",
-                    width=FieldWidth.MD,
-                ),
-            ],
-        ),
-        SectionDefinition(
             title="Service",
             fields=[
                 FieldDefinition(

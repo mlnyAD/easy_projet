@@ -138,6 +138,59 @@ class DocumentIntegrationResolver:
 
         return resolved.adapter
 
+    @staticmethod
+    def _select_integrations(
+        *,
+        client_environment,
+        service_type_code: str,
+    ):
+        """
+        Intégrations candidates pour un service, par ordre de priorité.
+
+        Règle : le client qui a défini ses propres intégrations actives
+        pour ce service n'utilise que celles-ci ; sans intégration
+        personnalisée, les intégrations globales AXCIO-DATA s'appliquent.
+        Aucun repli silencieux sur le global si celles du client sont
+        indisponibles : le client doit en être informé.
+        """
+
+        service_filter = {
+            "service_type__code": service_type_code,
+            "service_type__catalog_type__code": (
+                "INTEGRATION_SERVICE_TYPE"
+            ),
+            "is_active": True,
+        }
+
+        base = ExternalIntegration.objects.select_related(
+            "provider",
+            "provider__catalog_type",
+        )
+
+        own = base.filter(
+            client_environment=client_environment,
+            **service_filter,
+        )
+
+        scope = (
+            own
+            if own.exists()
+            else base.filter(
+                client_environment__isnull=True,
+                **service_filter,
+            )
+        )
+
+        return scope.filter(
+            connection_status__code="CONNECTED",
+            connection_status__catalog_type__code=(
+                "INTEGRATION_CONNECTION_STATUS"
+            ),
+        ).order_by(
+            "priority",
+            "name",
+        )
+
     def resolve_configured_for_company(
         self,
         *,
@@ -171,28 +224,9 @@ class DocumentIntegrationResolver:
                 "d'environnement client."
             ) from None
 
-        integrations = (
-            ExternalIntegration.objects
-            .filter(
-                client_environment=client_environment,
-                service_type__code=service_type_code,
-                service_type__catalog_type__code=(
-                    "INTEGRATION_SERVICE_TYPE"
-                ),
-                connection_status__code="CONNECTED",
-                connection_status__catalog_type__code=(
-                    "INTEGRATION_CONNECTION_STATUS"
-                ),
-                is_active=True,
-            )
-            .select_related(
-                "provider",
-                "provider__catalog_type",
-            )
-            .order_by(
-                "priority",
-                "name",
-            )
+        integrations = self._select_integrations(
+            client_environment=client_environment,
+            service_type_code=service_type_code,
         )
 
         for external_integration in integrations:

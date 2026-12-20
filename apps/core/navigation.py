@@ -61,6 +61,14 @@ def _can_manage_client_configuration(user) -> bool:
     )
 
 
+def _can_view_integrations(user) -> bool:
+    from apps.integrations.services.access import (
+        IntegrationAccessService,
+    )
+
+    return IntegrationAccessService.can_view_integrations(user)
+
+
 def _can_review_reports(user) -> bool:
     from apps.reporting.permissions import can_review_activity_reports
 
@@ -81,15 +89,11 @@ SIDEBAR_SECTIONS: tuple[tuple[str, tuple[NavItem, ...]], ...] = (
                     "client_configuration:home",
                     namespace="client_configuration",
                     permission=_can_manage_client_configuration),
-            NavItem("Localisation des projets", "map-pinned",
-                    "projects:locations", namespace="projects",
-                    only=("locations",)),
-            NavItem("Risques", "triangle-alert", "risks:list",
-                    namespace="risks"),
-            NavItem("OPR", "clipboard-check", "opr:list",
-                    namespace="opr"),
-            NavItem("Intégrations externes", "plug",
-                    "integrations:list", namespace="integrations"),
+            NavItem("Intégrations", "plug",
+                    "integrations:list", namespace="integrations",
+                    exclude=("client-list", "client-create",
+                             "client-update"),
+                    permission=_can_view_integrations),
         ),
     ),
     (
@@ -97,6 +101,9 @@ SIDEBAR_SECTIONS: tuple[tuple[str, tuple[NavItem, ...]], ...] = (
         (
             NavItem("Projets", "folder-kanban", "projects:list",
                     namespace="projects"),
+            NavItem("Localisation des projets", "map-pinned",
+                    "projects:locations", namespace="projects",
+                    only=("locations",)),
             NavItem("Favoris", "star", "documents:favorites",
                     namespace="documents", only=("favorites",)),
             NavItem("Lots de travaux", "hammer", "work:list",
@@ -105,6 +112,10 @@ SIDEBAR_SECTIONS: tuple[tuple[str, tuple[NavItem, ...]], ...] = (
                     namespace="tasks"),
             NavItem("Planning", "gantt-chart-square", "planning:home",
                     namespace="planning"),
+            NavItem("Risques", "triangle-alert", "risks:list",
+                    namespace="risks"),
+            NavItem("OPR", "clipboard-check", "opr:list",
+                    namespace="opr"),
             NavItem("Mon rapport d'activité", "clipboard-list",
                     "reporting:week", namespace="reporting",
                     only=("week",)),

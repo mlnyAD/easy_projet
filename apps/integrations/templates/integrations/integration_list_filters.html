@@ -2,7 +2,7 @@
 
 <form
     method="get"
-    action="{% url 'integrations:list' %}"
+    action="{{ request.path }}"
     class="ep-list-filter-form"
 >
     <input
@@ -26,26 +26,16 @@
     </span>
 
     <label class="ep-list-filter">
-        <span>Client</span>
-
+        <span>Portée</span>
         <select
-            name="client_environment"
+            name="scope"
             class="ep-list-filter-select"
-            aria-label="Filtrer les intégrations par client"
+            aria-label="Filtrer les intégrations par portée"
             onchange="this.form.submit()"
         >
-            <option value="">Tous</option>
-
-            {% for client_environment in filter_client_environments %}
-                <option
-                    value="{{ client_environment.pk }}"
-                    {% if client_environment.pk|stringformat:"s" == client_environment_filter %}
-                        selected
-                    {% endif %}
-                >
-                    {{ client_environment }}
-                </option>
-            {% endfor %}
+            <option value="all" {% if scope_filter == "all" %}selected{% endif %}>Toutes</option>
+            <option value="global" {% if scope_filter == "global" %}selected{% endif %}>Globales</option>
+            <option value="custom" {% if scope_filter == "custom" %}selected{% endif %}>Personnalisées</option>
         </select>
     </label>
 

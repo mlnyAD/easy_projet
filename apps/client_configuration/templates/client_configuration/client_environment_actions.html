@@ -1,0 +1,13 @@
+{% load ep_lists %}
+
+{% url 'client_configuration:client-environment' row.source_object.pk as environment_url %}
+{% url 'client_configuration:document-folder-template-list' row.source_object.pk as folders_url %}
+{% url 'client_configuration:doe-template-list' row.source_object.pk as doe_url %}
+{% url 'integrations:client-list' row.source_object.pk as integrations_url %}
+
+<div class="ep-list-row-actions">
+    {% ep_row_action url=environment_url label="Ouvrir l'environnement" icon="settings-2" %}
+    {% ep_row_action url=folders_url label="Arborescences documentaires" icon="folder-tree" %}
+    {% ep_row_action url=doe_url label="Modèles de DOE" icon="file-stack" %}
+    {% ep_row_action url=integrations_url label="Intégrations personnalisées" icon="plug" %}
+</div>
