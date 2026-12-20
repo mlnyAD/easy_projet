@@ -554,9 +554,6 @@
   .h-screen {
     height: 100vh;
   }
-  .max-h-14 {
-    max-height: calc(var(--spacing) * 14);
-  }
   .max-h-28 {
     max-height: calc(var(--spacing) * 28);
   }
@@ -2582,6 +2579,33 @@ html, body.ep-app-body {
 }
 .ep-user-separator {
   margin-block: 0.25rem;
+}
+.ep-sidebar-logo {
+  display: flex;
+  height: 5rem;
+  flex-shrink: 0;
+  align-items: center;
+  justify-content: center;
+  padding-inline: 1.25rem;
+  border-bottom: 1px solid var(--color-axcio-border-light);
+}
+.ep-sidebar-logo img {
+  max-width: 100%;
+  max-height: 3.5rem;
+  object-fit: contain;
+}
+.ep-sidebar-logo:hover {
+  background-color: var(--color-axcio-surface-alt);
+}
+.ep-sidebar-logo:focus-visible {
+  outline: 2px solid var(--color-axcio-light);
+  outline-offset: -2px;
+}
+.dark .ep-sidebar-logo {
+  border-bottom-color: var(--color-axcio-border-dark);
+}
+.dark .ep-sidebar-logo:hover {
+  background-color: var(--color-axcio-surface-alt-dark);
 }
 .ep-input {
   display: block;

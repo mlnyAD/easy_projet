@@ -313,3 +313,38 @@
 .ep-user-separator {
     margin-block: 0.25rem;
 }
+
+
+/* Logo de la société : lien vers l'accueil, en haut du menu. */
+.ep-sidebar-logo {
+    display: flex;
+    height: 5rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    padding-inline: 1.25rem;
+    border-bottom: 1px solid var(--color-axcio-border-light);
+}
+
+.ep-sidebar-logo img {
+    max-width: 100%;
+    max-height: 3.5rem;
+    object-fit: contain;
+}
+
+.ep-sidebar-logo:hover {
+    background-color: var(--color-axcio-surface-alt);
+}
+
+.ep-sidebar-logo:focus-visible {
+    outline: 2px solid var(--color-axcio-light);
+    outline-offset: -2px;
+}
+
+.dark .ep-sidebar-logo {
+    border-bottom-color: var(--color-axcio-border-dark);
+}
+
+.dark .ep-sidebar-logo:hover {
+    background-color: var(--color-axcio-surface-alt-dark);
+}

@@ -71,7 +71,6 @@ SIDEBAR_SECTIONS: tuple[tuple[str, tuple[NavItem, ...]], ...] = (
     (
         "Environnement",
         (
-            NavItem("Accueil", "house", "home"),
             NavItem("Sociétés", "building-2", "companies:list",
                     namespace="companies"),
             NavItem("Contacts", "users", "users:list",
