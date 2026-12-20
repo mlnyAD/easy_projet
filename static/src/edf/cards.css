@@ -162,3 +162,45 @@
 .dark .ep-card-title {
     color: var(--color-axcio-text-dark);
 }
+
+
+/* Grille de cartes cliquables (accueil de la configuration, portefeuilles). */
+.ep-card-grid {
+    display: grid;
+    gap: 1rem;
+    grid-template-columns: repeat(auto-fill, minmax(18rem, 1fr));
+}
+
+.ep-card-link {
+    display: block;
+    transition: border-color 150ms, box-shadow 150ms;
+}
+
+.ep-card-link:hover {
+    border-color: var(--color-axcio-light);
+    box-shadow: 0 2px 6px rgb(0 0 0 / 0.08);
+}
+
+.ep-card-text {
+    margin-top: 0.5rem;
+}
+
+.ep-card-empty {
+    margin: 1rem;
+}
+
+/* Tableau placé dans une carte : pas de cadre propre. */
+.ep-list-table-embedded {
+    border: 0;
+    border-radius: 0;
+    box-shadow: none;
+}
+
+.ep-list-cell-strong {
+    color: var(--color-axcio-text);
+    font-weight: 500;
+}
+
+.dark .ep-list-cell-strong {
+    color: var(--color-axcio-text-dark);
+}

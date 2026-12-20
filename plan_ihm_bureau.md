@@ -35,7 +35,7 @@ Classes Tailwind brutes restantes (décompte du 2026-12-20) entre parenthèses.
 
 | Priorité | Application | État | Actions à venir | Taille | Statut |
 |---|---|---|---|---|---|
-| 1 | Configuration client (161) | Listes de modèles migrées | Formulaires de dossiers, commandes, accueil, arbre des dossiers de modèle (`edf/tree`). | M | à faire |
+| 1 | Configuration client (161) | Listes de modèles migrées | Formulaires de dossiers, commandes, accueil, arbre des dossiers de modèle (`edf/tree`). | M | formulaires, accueil et commandes faits (2026-12-20) ; reste l’arbre des dossiers de modèle (choix du composant à valider). |
 | 2 | Projets (172) | Liste en cartes | Espace projet (`project_workspace`), portefeuille, formulaires, widgets de tableau de bord. | L | à faire |
 | 3 | Planning (149) | Non migré | Composant matrice (charge de travail), calendrier, formulaires. | L | à faire |
 | 4 | Documents (204) | Corbeille migrée | Explorateur (arbre, contenu, menus contextuels), formulaires, éditeur, DOE. | L | à faire |

@@ -146,6 +146,10 @@ class DocumentFolderTemplateFolderForm(forms.ModelForm):
 
         self.fields["parent"].queryset = parents
         self.fields["parent"].required = False
+        self.fields["parent"].help_text = (
+            "Laissez ce champ vide pour créer un dossier "
+            "à la racine de l'arborescence."
+        )
         self.fields["parent"].empty_label = (
             "Racine de l'arborescence"
         )
@@ -304,6 +308,10 @@ class DoeTemplateFolderForm(forms.ModelForm):
 
         self.fields["parent"].queryset = parents
         self.fields["parent"].required = False
+        self.fields["parent"].help_text = (
+            "Laissez ce champ vide pour créer un dossier "
+            "à la racine de l'arborescence."
+        )
         self.fields["parent"].empty_label = (
             "Racine du DOE"
         )

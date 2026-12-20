@@ -53,7 +53,7 @@
 
 
 /* Listes : filet d'accent, en-tête de colonnes teinté. */
-.ep-list-table-container {
+.ep-list-table-container:not(.ep-list-table-embedded) {
     border-top: 3px solid var(--ep-brand-accent);
 }
 

@@ -1,6 +1,5 @@
-
-
 {% extends "layout/base.html" %}
+{% load ep_buttons ep_forms %}
 
 {% block title %}
     {{ page_title }}
@@ -8,116 +7,32 @@
 
 {% block content %}
 
-    <div class="ep-page ep-page-roomy ep-page-narrow">
+    <div class="ep-page ep-page-narrow">
 
-        <div>
-            <a
-                href="{% url 'client_configuration:document-folder-template-list' client_environment.pk %}"
-                class="
-                    text-sm text-axcio-light
-                    hover:underline
-                "
-            >
-                ← Arborescences documentaires
-            </a>
+        {% url 'client_configuration:document-folder-template-list' client_environment.pk as list_url %}
 
-            <h1 class="mt-2 text-2xl font-semibold">
-                {{ page_title }}
-            </h1>
+        {% include "edf/page/header.html" with page_title=page_title page_subtitle=client_environment.company.name page_back_url=list_url page_back_label="Arborescences documentaires" %}
 
-            <p
-                class="ep-text-muted mt-1"
-            >
-                {{ client_environment.company.name }}
-            </p>
-        </div>
-
-        <form
-            method="post"
-            novalidate
-            class="ep-panel space-y-5 p-5"
-        >
+        <form method="post" novalidate class="ep-form">
             {% csrf_token %}
 
-            {% if form.non_field_errors %}
-                <div
-                    class="ep-alert"
-                >
-                    {{ form.non_field_errors }}
-                </div>
-            {% endif %}
+            <div class="ep-form-section">
 
-            <div>
-                <label
-                    for="{{ form.name.id_for_label }}"
-                    class="block text-sm font-medium"
-                >
-                    {{ form.name.label }}
-                </label>
-
-                <div class="mt-1">
-                    {{ form.name }}
-                </div>
-
-                {% if form.name.errors %}
-                    <p class="mt-1 text-sm text-axcio-danger">
-                        {{ form.name.errors|join:", " }}
-                    </p>
+                {% if form.non_field_errors %}
+                    <div class="ep-alert">
+                        {{ form.non_field_errors }}
+                    </div>
                 {% endif %}
+
+                {% ep_form_field form.name %}
+                {% ep_form_field form.description %}
+                {% ep_form_field form.is_active %}
+
             </div>
 
-            <div>
-                <label
-                    for="{{ form.description.id_for_label }}"
-                    class="block text-sm font-medium"
-                >
-                    {{ form.description.label }}
-                </label>
-
-                <div class="mt-1">
-                    {{ form.description }}
-                </div>
-
-                {% if form.description.errors %}
-                    <p class="mt-1 text-sm text-axcio-danger">
-                        {{ form.description.errors|join:", " }}
-                    </p>
-                {% endif %}
-            </div>
-
-            <div class="flex items-center gap-2">
-                {{ form.is_active }}
-
-                <label
-                    for="{{ form.is_active.id_for_label }}"
-                    class="text-sm"
-                >
-                    {{ form.is_active.label }}
-                </label>
-
-                {% if form.is_active.errors %}
-                    <p class="text-sm text-axcio-danger">
-                        {{ form.is_active.errors|join:", " }}
-                    </p>
-                {% endif %}
-            </div>
-
-            <div
-                class="ep-divider flex flex-wrap justify-end gap-3 pt-5"
-            >
-                <a
-                    href="{% url 'client_configuration:document-folder-template-list' client_environment.pk %}"
-                    class="ep-button ep-button-cancel"
-                >
-                    Annuler
-                </a>
-
-                <button
-                    type="submit"
-                    class="ep-button ep-button-execute"
-                >
-                    {{ submit_label }}
-                </button>
+            <div class="ep-form-actions">
+                {% ep_button label=submit_label action="execute" button_type="submit" icon="save" %}
+                {% ep_button label="Annuler" action="cancel" url=list_url icon="x" %}
             </div>
         </form>
 

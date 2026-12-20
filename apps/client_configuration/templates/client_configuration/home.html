@@ -1,5 +1,3 @@
-
-
 {% extends "layout/base.html" %}
 
 {% block title %}
@@ -10,42 +8,27 @@
 
     <div class="ep-page ep-page-roomy">
 
-        <div>
-            <h1 class="text-2xl font-semibold">
-                Configuration client
-            </h1>
-
-            <p class="mt-1 text-sm text-axcio-text-muted">
-                Paramétrages communs aux projets d'un environnement client.
-            </p>
-        </div>
+        {% include "edf/page/header.html" with page_title="Configuration client" page_subtitle="Paramétrages communs aux projets d'un environnement client." %}
 
         {% if client_environments %}
 
-            <div
-                class="
-                    grid gap-4
-                    sm:grid-cols-2
-                    xl:grid-cols-3
-                "
-            >
+            <div class="ep-card-grid">
 
                 {% for client_environment in client_environments %}
 
                     <a
                         href="{% url 'client_configuration:client-environment' client_environment.pk %}"
-                        class="ep-panel p-5 transition-colors hover:border-axcio-light"
+                        class="ep-card ep-card-link"
                     >
-                        <h2 class="font-semibold">
-                            {{ client_environment.company.name }}
-                        </h2>
+                        <div class="ep-card-body">
+                            <h2 class="ep-card-title">
+                                {{ client_environment.company.name }}
+                            </h2>
 
-                        <p
-                            class="ep-text-muted mt-2"
-                        >
-                            Gérer les modèles d'arborescences documentaires.
-                        </p>
-
+                            <p class="ep-text-muted ep-card-text">
+                                Gérer les modèles d'arborescences documentaires.
+                            </p>
+                        </div>
                     </a>
 
                 {% endfor %}
@@ -54,11 +37,8 @@
 
         {% else %}
 
-            <div
-                class="ep-text-muted ep-panel p-5"
-            >
-                Vous ne disposez d'aucun environnement client
-                administrable.
+            <div class="ep-empty-state">
+                Vous ne disposez d'aucun environnement client administrable.
             </div>
 
         {% endif %}
