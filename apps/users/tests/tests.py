@@ -141,13 +141,6 @@ class UserTestDataMixin:
                 row.get("employment_type", "")
             )
             
-            data[
-                f"{prefix}-preferred_presentation_mode"
-            ] = row.get(
-                "preferred_presentation_mode",
-                ClientEnvironmentMembership.PresentationMode.AUTO,
-            )
-
             if row.get("is_active", True):
                 data[
                     f"{prefix}-is_active"
@@ -941,43 +934,40 @@ class UserAuthenticationTests(
             must_change_password
         )
 
+        # Application déjà choisie : l'accueil s'ouvre directement.
+        user.preferred_application = "BUREAU"
+
         user.save(
             update_fields=[
                 "password",
                 "must_change_password",
+                "preferred_application",
                 "updated_at",
             ]
         )
 
         return user
 
-    def test_login_stores_explicit_chantier_choice_in_session(
-        self,
-    ):
+    def test_login_does_not_carry_over_previous_session_choice(self):
         user = self.create_auth_user()
 
-        response = self.client.post(
+        session = self.client.session
+        session[PresentationModeService.SESSION_KEY] = "CHANTIER"
+        session.save()
+
+        self.client.post(
             reverse("users:login"),
             data={
                 "username": user.email,
                 "password": self.PERSONAL_PASSWORD,
-                "presentation_mode": "CHANTIER",
             },
         )
 
-        self.assertRedirects(
-            response,
-            reverse("home"),
-            fetch_redirect_response=False,            
+        self.assertNotIn(
+            PresentationModeService.SESSION_KEY,
+            self.client.session,
         )
 
-        self.assertEqual(
-            self.client.session[
-                PresentationModeService.SESSION_KEY
-            ],
-            "CHANTIER",
-        )
-        
     # ------------------------------------------------------------------
     # Login
     # ------------------------------------------------------------------

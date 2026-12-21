@@ -9,8 +9,8 @@ class PresentationModeService:
     """
     Détermine l'interface à présenter à l'utilisateur.
 
-    L'éventuel choix de session prévaut sur la préférence stockée
-    dans le rattachement à l'environnement client.
+    L'éventuel choix de session prévaut sur l'application
+    privilégiée de l'utilisateur (Mon compte).
     """
 
     SESSION_KEY = "presentation_mode_override"
@@ -38,41 +38,43 @@ class PresentationModeService:
         *,
         request,
     ) -> str:
-        user = request.user
-        active_company = getattr(
-            request,
-            "active_company",
-            None,
-        )
+        """
+        « Application privilégiée » de l'utilisateur (Mon compte) ;
+        automatique tant qu'il n'en a pas choisi.
+        """
 
-        if (
-            not user.is_authenticated
-            or active_company is None
-        ):
+        user = request.user
+
+        if not user.is_authenticated:
             return (
                 ClientEnvironmentMembership
                 .PresentationMode.AUTO
             )
 
-        preferred_mode = (
-            ClientEnvironmentMembership.objects
-            .filter(
-                user=user,
-                is_active=True,
-                client_environment__is_active=True,
-                client_environment__company=active_company,
-            )
-            .values_list(
-                "preferred_presentation_mode",
-                flat=True,
-            )
-            .first()
-        )
-
         return (
-            preferred_mode
+            user.preferred_application
             or ClientEnvironmentMembership
             .PresentationMode.AUTO
+        )
+
+    @classmethod
+    def needs_choice(
+        cls,
+        *,
+        request,
+    ) -> bool:
+        """
+        Vrai lorsque l'utilisateur n'a encore jamais choisi son
+        application et n'a pas fait de choix pour cette session.
+        """
+
+        user = request.user
+
+        return bool(
+            user.is_authenticated
+            and not user.preferred_application
+            and request.session.get(cls.SESSION_KEY)
+            not in cls.get_available_modes()
         )
 
     @staticmethod

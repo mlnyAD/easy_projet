@@ -3,7 +3,11 @@
 from __future__ import annotations
 
 from django import forms
-from django.contrib.auth.forms import AuthenticationForm
+from django.contrib.auth.forms import (
+    AuthenticationForm,
+    PasswordResetForm,
+    SetPasswordForm,
+)
 from django.contrib.auth.password_validation import (
     password_validators_help_text_html,
     validate_password,
@@ -74,6 +78,74 @@ class UserLoginForm(AuthenticationForm):
             }
         ),
     )
+
+
+class PasswordResetRequestForm(PasswordResetForm):
+    """
+    Demande de réinitialisation du mot de passe par adresse
+    électronique.
+    """
+
+    email = forms.EmailField(
+        label="Adresse électronique",
+        max_length=USER_EMAIL_LENGTH,
+        widget=forms.EmailInput(
+            attrs={
+                "autofocus": True,
+                "autocomplete": "email",
+                "placeholder": "prenom.nom@entreprise.fr",
+                "class": UserLoginForm.FIELD_CLASSES,
+            }
+        ),
+    )
+
+
+class PasswordResetSetForm(SetPasswordForm):
+    """
+    Choix du nouveau mot de passe depuis le lien reçu par courriel.
+
+    Un mot de passe provisoire cesse d'être exigé : l'utilisateur
+    vient de choisir le sien.
+    """
+
+    new_password1 = forms.CharField(
+        label="Nouveau mot de passe",
+        strip=False,
+        help_text=password_validators_help_text_html(),
+        widget=forms.PasswordInput(
+            attrs={
+                "autocomplete": "new-password",
+                "autofocus": True,
+                "class": UserLoginForm.FIELD_CLASSES,
+            }
+        ),
+    )
+
+    new_password2 = forms.CharField(
+        label="Confirmation du nouveau mot de passe",
+        strip=False,
+        widget=forms.PasswordInput(
+            attrs={
+                "autocomplete": "new-password",
+                "class": UserLoginForm.FIELD_CLASSES,
+            }
+        ),
+    )
+
+    def save(self, commit=True):
+        user = super().save(commit=False)
+        user.must_change_password = False
+
+        if commit:
+            user.save(
+                update_fields=[
+                    "password",
+                    "must_change_password",
+                    "updated_at",
+                ]
+            )
+
+        return user
 
 
 class RequiredPasswordChangeForm(forms.Form):
@@ -518,6 +590,7 @@ class AccountForm(forms.ModelForm):
             "first_name",
             "last_name",
             "email",
+            "preferred_application",
         )
 
         widgets = {

@@ -54,6 +54,8 @@ class LoginRequiredMiddleware:
 
         public_prefixes = (
             reverse(settings.LOGIN_URL),
+            # Réinitialisation du mot de passe : avant connexion.
+            reverse("users:password-reset"),
             "/admin/",
             settings.STATIC_URL,
             settings.MEDIA_URL,

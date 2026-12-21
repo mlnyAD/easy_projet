@@ -37,7 +37,6 @@ class ClientEnvironmentMembershipForm(
         fields = (
             "client_environment",
             "employment_type",
-            "preferred_presentation_mode",
             "is_active",
             "is_client_admin_responsible",
         )
@@ -318,7 +317,6 @@ ClientEnvironmentMembershipFormSet = (
         fields=(
             "client_environment",
             "employment_type",
-            "preferred_presentation_mode",
             "is_active",
             "is_client_admin_responsible",
         ),

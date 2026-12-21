@@ -1,0 +1,59 @@
+{% extends "users/auth_base.html" %}
+
+{% block title %}Choisir votre application - Easy Projet{% endblock %}
+
+{% block content %}
+
+    <h1 class="text-xl font-semibold">
+        Quelle application voulez-vous utiliser&nbsp;?
+    </h1>
+
+    <p class="ep-text-muted mt-2 mb-6">
+        Votre choix sera enregistré dans votre compte et proposé à vos
+        prochaines connexions. Vous pourrez le modifier à tout moment
+        dans «&nbsp;Mon compte&nbsp;», rubrique «&nbsp;Application
+        privilégiée&nbsp;».
+    </p>
+
+    <form method="post" class="space-y-3">
+
+        {% csrf_token %}
+
+        <button
+            type="submit"
+            name="application"
+            value="BUREAU"
+            class="
+                flex min-h-12 w-full items-center justify-center
+                rounded-md bg-axcio-light px-4 py-3
+                font-medium text-white
+            "
+        >
+            Bureau
+        </button>
+
+        <button
+            type="submit"
+            name="application"
+            value="CHANTIER"
+            class="
+                flex min-h-12 w-full items-center justify-center
+                rounded-md bg-axcio-light px-4 py-3
+                font-medium text-white
+            "
+        >
+            Chantier
+        </button>
+
+        <button
+            type="submit"
+            name="application"
+            value="AUTO"
+            class="w-full pt-2 text-center text-sm underline"
+        >
+            Automatique : selon l'appareil utilisé
+        </button>
+
+    </form>
+
+{% endblock %}

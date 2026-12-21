@@ -6,7 +6,13 @@ from uuid import UUID
 from django.contrib import messages
 from django.contrib.auth import update_session_auth_hash
 from django.contrib.auth.mixins import LoginRequiredMixin
-from django.contrib.auth.views import LoginView
+from django.contrib.auth.views import (
+    LoginView,
+    PasswordResetCompleteView,
+    PasswordResetConfirmView,
+    PasswordResetDoneView,
+    PasswordResetView,
+)
 from django.core.exceptions import PermissionDenied
 from django.db import transaction
 from django.http import Http404
@@ -54,6 +60,8 @@ from .account_form_definition import (
 )
 from .form_definition import USER_FORM_DEFINITION
 from .forms import (
+    PasswordResetRequestForm,
+    PasswordResetSetForm,
     AccountForm,
     RequiredPasswordChangeForm,
     UserForm,
@@ -77,23 +85,13 @@ class UserLoginView(LoginView):
     def form_valid(self, form):
         response = super().form_valid(form)
 
-        presentation_mode = self.request.POST.get(
-            "presentation_mode",
-            "PREFERENCE",
+        # L'application ouverte est celle que l'utilisateur a
+        # choisie dans Mon compte ; un éventuel choix de la
+        # session précédente n'est pas reconduit.
+        self.request.session.pop(
+            PresentationModeService.SESSION_KEY,
+            None,
         )
-
-        if presentation_mode == "PREFERENCE":
-            self.request.session.pop(
-                PresentationModeService.SESSION_KEY,
-                None,
-            )
-
-        elif presentation_mode in (
-            PresentationModeService.get_available_modes()
-        ):
-            self.request.session[
-                PresentationModeService.SESSION_KEY
-            ] = presentation_mode
 
         return response
 
@@ -104,8 +102,37 @@ class UserLoginView(LoginView):
             )
 
         return super().get_success_url()
-    
-    
+
+
+class UserPasswordResetView(PasswordResetView):
+    """
+    Demande de réinitialisation : un courriel contenant un lien à
+    durée limitée est envoyé si l'adresse correspond à un compte
+    actif. La réponse est identique dans tous les cas, pour ne pas
+    révéler quelles adresses existent.
+    """
+
+    template_name = "users/password_reset_form.html"
+    form_class = PasswordResetRequestForm
+    email_template_name = "users/password_reset_email.txt"
+    subject_template_name = "users/password_reset_subject.txt"
+    success_url = reverse_lazy("users:password-reset-done")
+
+
+class UserPasswordResetDoneView(PasswordResetDoneView):
+    template_name = "users/password_reset_done.html"
+
+
+class UserPasswordResetConfirmView(PasswordResetConfirmView):
+    template_name = "users/password_reset_confirm.html"
+    form_class = PasswordResetSetForm
+    success_url = reverse_lazy("users:password-reset-complete")
+
+
+class UserPasswordResetCompleteView(PasswordResetCompleteView):
+    template_name = "users/password_reset_complete.html"
+
+
 class UserAccessListQuerysetMixin:
     """
     Fournit le périmètre des utilisateurs visibles par l'acteur.

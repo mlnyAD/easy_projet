@@ -13,6 +13,7 @@ from django.urls import include, path
 
 from apps.core.views import (
     HomeView,
+    ApplicationChoiceView,
     PresentationModeSwitchView,
 )
 
@@ -116,6 +117,11 @@ urlpatterns = [
     path(
         "notifications/",
         include("apps.notifications.urls"),
+    ),
+    path(
+        "presentation/choix/",
+        ApplicationChoiceView.as_view(),
+        name="application-choice",
     ),
     path(
         (

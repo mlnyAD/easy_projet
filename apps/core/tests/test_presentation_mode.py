@@ -52,28 +52,77 @@ class PresentationModeTests(
         *,
         mode,
     ):
-        return ClientEnvironmentMembership.objects.create(
-            client_environment=self.client_environment,
-            user=self.user,
-            is_active=True,
-            preferred_presentation_mode=mode,
+        """
+        Règle l'« Application privilégiée » du compte (Mon compte).
+        """
+
+        self.user.preferred_application = mode
+        self.user.save(
+            update_fields=["preferred_application", "updated_at"]
         )
 
-    def test_default_mode_is_automatic(self):
-        membership = self.create_membership(
-            mode=(
-                ClientEnvironmentMembership
-                .PresentationMode.AUTO
-            ),
+    def test_no_preference_asks_the_user_to_choose(self):
+        response = self.client.get(reverse("home"))
+
+        self.assertRedirects(
+            response,
+            reverse("application-choice"),
+            fetch_redirect_response=False,
         )
 
-        self.assertEqual(
-            membership.preferred_presentation_mode,
-            (
-                ClientEnvironmentMembership
-                .PresentationMode.AUTO
-            ),
+    def test_choice_is_saved_in_the_account_and_not_asked_again(self):
+        response = self.client.post(
+            reverse("application-choice"),
+            {"application": "CHANTIER"},
         )
+
+        self.assertRedirects(
+            response,
+            reverse("chantier:home"),
+            fetch_redirect_response=False,
+        )
+
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.preferred_application, "CHANTIER")
+
+        response = self.client.get(reverse("home"))
+
+        self.assertRedirects(
+            response,
+            reverse("chantier:home"),
+            fetch_redirect_response=False,
+        )
+
+    def test_invalid_choice_is_rejected(self):
+        response = self.client.post(
+            reverse("application-choice"),
+            {"application": "AUTRE"},
+        )
+
+        self.assertEqual(response.status_code, 404)
+        self.user.refresh_from_db()
+        self.assertEqual(self.user.preferred_application, "")
+
+    def test_session_choice_prevents_the_question(self):
+        self.client.post(
+            reverse(
+                "presentation-mode-switch",
+                kwargs={"mode": "BUREAU"},
+            ),
+            {"next": reverse("home")},
+        )
+
+        response = self.client.get(reverse("home"))
+
+        self.assertEqual(response.status_code, 200)
+
+    def test_choice_page_requires_login(self):
+        self.client.logout()
+
+        response = self.client.get(reverse("application-choice"))
+
+        self.assertEqual(response.status_code, 302)
+        self.assertIn(reverse("users:login"), response.url)
 
     def test_chantier_preference_redirects_home_to_chantier(
         self,

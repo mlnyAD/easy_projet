@@ -14,6 +14,10 @@ from .views import (
     UserCreateView,
     UserListView,
     UserLoginView,
+    UserPasswordResetCompleteView,
+    UserPasswordResetConfirmView,
+    UserPasswordResetDoneView,
+    UserPasswordResetView,
     UserTemporaryPasswordResendView,
     UserUpdateView,
 )
@@ -27,6 +31,26 @@ urlpatterns = [
         "login/",
         UserLoginView.as_view(),
         name="login",
+    ),
+    path(
+        "password/reset/",
+        UserPasswordResetView.as_view(),
+        name="password-reset",
+    ),
+    path(
+        "password/reset/done/",
+        UserPasswordResetDoneView.as_view(),
+        name="password-reset-done",
+    ),
+    path(
+        "password/reset/complete/",
+        UserPasswordResetCompleteView.as_view(),
+        name="password-reset-complete",
+    ),
+    path(
+        "password/reset/<uidb64>/<token>/",
+        UserPasswordResetConfirmView.as_view(),
+        name="password-reset-confirm",
     ),
     path(
         "password/change-required/",

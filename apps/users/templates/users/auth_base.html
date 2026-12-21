@@ -1,0 +1,96 @@
+{% load static %}<!DOCTYPE html>
+
+<html lang="fr">
+
+<head>
+
+    <meta charset="utf-8">
+
+    <meta
+        name="viewport"
+        content="width=device-width, initial-scale=1"
+    >
+
+    <title>
+        {% block title %}Easy Projet{% endblock %}
+    </title>
+
+    <link
+        rel="icon"
+        href="{% static 'ad_icon.png' %}"
+        type="image/x-icon"
+    >
+
+    <link
+        rel="stylesheet"
+        href="{% static 'dist/output.css' %}"
+    >
+
+    <style>
+        .ep-password-field { position: relative; }
+        .ep-password-field input { padding-right: 2.75rem; }
+        .ep-password-toggle {
+            position: absolute;
+            top: 0;
+            right: 0;
+            bottom: 0;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            width: 2.5rem;
+            border: 0;
+            background: transparent;
+            color: inherit;
+            opacity: .65;
+            cursor: pointer;
+        }
+        .ep-password-toggle:hover,
+        .ep-password-toggle:focus-visible { opacity: 1; }
+        .ep-password-toggle svg { width: 1.15rem; height: 1.15rem; }
+        .ep-password-toggle .ep-eye-off { display: none; }
+        .ep-password-toggle[aria-pressed="true"] .ep-eye { display: none; }
+        .ep-password-toggle[aria-pressed="true"] .ep-eye-off { display: block; }
+    </style>
+
+</head>
+
+<body
+    class="
+        flex min-h-screen items-center justify-center
+        bg-axcio-page px-4 text-axcio-text
+        dark:bg-axcio-page-dark
+        dark:text-axcio-text-dark
+    "
+>
+
+    <main
+        class="ep-panel w-full max-w-md p-6 shadow-sm"
+    >
+
+        {% block content %}{% endblock %}
+
+    </main>
+
+    <script>
+        // Afficher / masquer le mot de passe saisi.
+        document.querySelectorAll("[data-password-toggle]").forEach((button) => {
+            const input = button.parentElement.querySelector("input");
+            if (!input) return;
+
+            button.addEventListener("click", () => {
+                const visible = input.type === "password";
+
+                input.type = visible ? "text" : "password";
+                button.setAttribute("aria-pressed", String(visible));
+                button.setAttribute(
+                    "aria-label",
+                    visible ? "Masquer le mot de passe" : "Afficher le mot de passe"
+                );
+                input.focus();
+            });
+        });
+    </script>
+
+</body>
+
+</html>

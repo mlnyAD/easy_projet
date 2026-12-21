@@ -2,7 +2,7 @@
 
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.http import Http404
-from django.shortcuts import redirect
+from django.shortcuts import redirect, render
 from django.urls import reverse
 from django.utils.http import (
     url_has_allowed_host_and_scheme,
@@ -31,6 +31,9 @@ class HomeView(
         *args,
         **kwargs,
     ):
+        if PresentationModeService.needs_choice(request=request):
+            return redirect("application-choice")
+
         presentation_mode = (
             PresentationModeService.get_effective_mode(
                 request=request,
@@ -87,8 +90,8 @@ class PresentationModeSwitchView(
     """
     Mémorise pour la session courante un choix explicite de mode.
 
-    Ce choix ne modifie pas le rattachement client. La préférence
-    durable reste administrée depuis la fiche Contact.
+    Ce choix ne modifie pas l'application privilégiée, réglée par
+    chaque utilisateur dans Mon compte.
     """
 
     def post(
@@ -143,3 +146,42 @@ class PresentationModeSwitchView(
             )
 
         return reverse("home")
+
+
+class ApplicationChoiceView(
+    LoginRequiredMixin,
+    View,
+):
+    """
+    Première connexion : l'utilisateur choisit l'application à ouvrir.
+
+    Le choix est enregistré comme « Application privilégiée » de son
+    compte (modifiable ensuite dans Mon compte) et proposé d'office
+    aux connexions suivantes.
+    """
+
+    template_name = "core/application_choice.html"
+
+    CHOICES = ("BUREAU", "CHANTIER", "AUTO")
+
+    def get(self, request):
+        return render(request, self.template_name)
+
+    def post(self, request):
+        choice = request.POST.get("application", "")
+
+        if choice not in self.CHOICES:
+            raise Http404
+
+        user = request.user
+        user.preferred_application = choice
+        user.save(
+            update_fields=["preferred_application", "updated_at"]
+        )
+
+        request.session.pop(PresentationModeService.SESSION_KEY, None)
+
+        if choice == "CHANTIER":
+            return redirect("chantier:home")
+
+        return redirect("home")

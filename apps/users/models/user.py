@@ -140,6 +140,27 @@ class User(
     )
 
     # ------------------------------------------------------------------
+    # Application ouverte à la connexion
+    # ------------------------------------------------------------------
+
+    class PreferredApplication(models.TextChoices):
+        AUTO = "AUTO", _("Automatique (selon l'appareil)")
+        BUREAU = "BUREAU", _("Bureau")
+        CHANTIER = "CHANTIER", _("Chantier")
+
+    preferred_application = models.CharField(
+        max_length=10,
+        choices=PreferredApplication.choices,
+        blank=True,
+        default="",
+        verbose_name=_("Application privilégiée"),
+        help_text=_(
+            "Application ouverte à la connexion. Vide : le choix "
+            "vous est proposé à la prochaine connexion."
+        ),
+    )
+
+    # ------------------------------------------------------------------
     # Authentification
     # ------------------------------------------------------------------
 

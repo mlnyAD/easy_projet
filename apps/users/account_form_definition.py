@@ -63,6 +63,20 @@ ACCOUNT_FORM_DEFINITION = FormDefinition(
             ],
         ),
         SectionDefinition(
+            title="Préférences",
+            fields=[
+                FieldDefinition(
+                    name="preferred_application",
+                    required=False,
+                    help_text=(
+                        "Application ouverte à votre connexion. "
+                        "Laissez vide pour que le choix vous soit "
+                        "proposé à la prochaine connexion."
+                    ),
+                ),
+            ],
+        ),
+        SectionDefinition(
             title="Sécurité",
             fields=[
                 FieldDefinition(

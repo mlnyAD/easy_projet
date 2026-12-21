@@ -24,10 +24,6 @@ CLIENT_ENVIRONMENT_MEMBERSHIP_FORM_DEFINITION = (
                         required=False,
                     ),
                     FieldDefinition(
-                        name="preferred_presentation_mode",
-                        width=FieldWidth.XS,
-                    ),
-                    FieldDefinition(
                         name="is_active",
                         required=False,
                         width=FieldWidth.FULL,

@@ -333,6 +333,9 @@ EMAIL_USE_TLS = (
     == "true"
 )
 
+# Durée de validité du lien « Mot de passe oublié » (secondes).
+PASSWORD_RESET_TIMEOUT = 60 * 60 * 2
+
 DEFAULT_FROM_EMAIL = os.getenv(
     "DEFAULT_FROM_EMAIL",
     EMAIL_HOST_USER,

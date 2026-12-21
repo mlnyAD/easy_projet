@@ -1,49 +1,8 @@
+{% extends "users/auth_base.html" %}
 
+{% block title %}Connexion - Easy Projet{% endblock %}
 
-{% load static %}
-
-<!DOCTYPE html>
-
-<html lang="fr">
-
-<head>
-
-    <meta charset="utf-8">
-
-    <meta
-        name="viewport"
-        content="width=device-width, initial-scale=1"
-    >
-
-    <title>
-        Connexion - Easy Projet
-    </title>
-
-    <link
-        rel="icon"
-        href="{% static 'ad_icon.png' %}"
-        type="image/x-icon"
-    >
-
-    <link
-        rel="stylesheet"
-        href="{% static 'dist/output.css' %}"
-    >
-
-</head>
-
-<body
-    class="
-        flex min-h-screen items-center justify-center
-        bg-axcio-page px-4 text-axcio-text
-        dark:bg-axcio-page-dark
-        dark:text-axcio-text-dark
-    "
->
-
-    <main
-        class="ep-panel w-full max-w-md p-6 shadow-sm"
-    >
+{% block content %}
 
         <div class="mb-6">
 
@@ -118,7 +77,10 @@
                     {{ form.password.label }}
                 </label>
 
-                {{ form.password }}
+                <div class="ep-password-field">
+                    {{ form.password }}
+                    {% include "users/_password_toggle.html" %}
+                </div>
 
                 {% for error in form.password.errors %}
                     <p class="mt-1 text-sm text-red-600">
@@ -126,65 +88,16 @@
                     </p>
                 {% endfor %}
 
-            </div>
-
-            <fieldset
-                class="
-                    rounded-md border border-axcio-border-light
-                    p-3 dark:border-axcio-border-dark
-                "
-            >
-                <legend class="px-1 text-sm font-medium">
-                    Présentation après connexion
-                </legend>
-
-                <div class="mt-2 space-y-2 text-sm">
-
-                    <label class="flex cursor-pointer items-center gap-2">
-                        <input
-                            type="radio"
-                            name="presentation_mode"
-                            value="PREFERENCE"
-                            checked
-                        >
-
-                        <span>
-                            Utiliser ma préférence
-                        </span>
-                    </label>
-
-                    <label class="flex cursor-pointer items-center gap-2">
-                        <input
-                            type="radio"
-                            name="presentation_mode"
-                            value="BUREAU"
-                        >
-
-                        <span>
-                            Bureau
-                        </span>
-                    </label>
-
-                    <label class="flex cursor-pointer items-center gap-2">
-                        <input
-                            type="radio"
-                            name="presentation_mode"
-                            value="CHANTIER"
-                        >
-
-                        <span>
-                            Chantier
-                        </span>
-                    </label>
-
-                </div>
-
-                <p
-                    class="ep-text-muted-xs mt-3"
-                >
-                    Ce choix vaut pour votre session actuelle.
+                <p class="mt-2 text-right text-sm">
+                    <a
+                        href="{% url 'users:password-reset' %}"
+                        class="underline"
+                    >
+                        Mot de passe oublié ?
+                    </a>
                 </p>
-            </fieldset>
+
+            </div>
 
             <button
                 type="submit"
@@ -199,8 +112,4 @@
 
         </form>
 
-    </main>
-
-</body>
-
-</html>
+{% endblock %}
