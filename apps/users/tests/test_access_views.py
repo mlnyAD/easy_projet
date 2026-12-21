@@ -788,6 +788,14 @@ class UserAccessViewTests(TestCase):
             ]
         )
 
+        # La liste des contacts affiche les rattachements aux
+        # environnements clients : un utilisateur sans rattachement
+        # n'y figure pas.
+        ClientEnvironmentMembership.objects.create(
+            client_environment=self.environment_a,
+            user=inactive_user,
+        )
+
         self.client.force_login(
             self.system_admin
         )
