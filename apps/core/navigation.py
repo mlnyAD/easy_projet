@@ -91,8 +91,6 @@ SIDEBAR_SECTIONS: tuple[tuple[str, tuple[NavItem, ...]], ...] = (
                     permission=_can_manage_client_configuration),
             NavItem("Intégrations", "plug",
                     "integrations:list", namespace="integrations",
-                    exclude=("client-list", "client-create",
-                             "client-update"),
                     permission=_can_view_integrations),
         ),
     ),

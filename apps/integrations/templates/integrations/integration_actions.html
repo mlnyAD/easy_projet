@@ -2,11 +2,7 @@
 
     {% if row.source_object.can_edit %}
 
-        {% if row.source_object.client_environment_id %}
-            {% url 'integrations:client-update' row.source_object.client_environment_id row.source_object.pk as update_url %}
-        {% else %}
-            {% url 'integrations:update' row.source_object.pk as update_url %}
-        {% endif %}
+        {% url 'integrations:update' row.source_object.pk as update_url %}
 
         <a
             href="{{ update_url }}?next={{ return_url|urlencode }}"

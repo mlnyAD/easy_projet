@@ -23,7 +23,7 @@ EXTERNAL_INTEGRATION_ENTITY_DEFINITION = EntityDefinition(
 
 
 EXTERNAL_INTEGRATION_LIST_DEFINITION = ListDefinition(
-    identifier="external_integrations",
+    identifier="integrations",
     entity=EXTERNAL_INTEGRATION_ENTITY_DEFINITION,
     columns=(
         ColumnDefinition(

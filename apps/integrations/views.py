@@ -121,13 +121,6 @@ class ExternalIntegrationListView(
     # d'un environnement client (voir ClientIntegrationListView).
     # ------------------------------------------------------------------
 
-    def get_client_environment(self):
-        """
-        None pour les intégrations globales AXCIO-DATA.
-        """
-
-        return None
-
     def has_access(self) -> bool:
         return IntegrationAccessService.can_view_integrations(
             self.request.user
@@ -154,12 +147,11 @@ class ExternalIntegrationListView(
 
     def get_create_url(self) -> str | None:
         """
-        Création d'une intégration globale : réservée à
-        l'administrateur système. Les intégrations personnalisées
-        se créent depuis la configuration du client.
+        Administrateur système ou administrateur client ; la portée
+        est choisie dans le formulaire.
         """
 
-        if IntegrationAccessService.can_manage_global_integrations(
+        if IntegrationAccessService.can_create_integration(
             self.request.user
         ):
             return reverse("integrations:create")
@@ -167,7 +159,7 @@ class ExternalIntegrationListView(
         return None
 
     def get_create_label(self) -> str:
-        return "Nouvelle intégration globale"
+        return "Nouvelle intégration"
 
     def get_page_context(self) -> dict:
         return {
@@ -245,6 +237,37 @@ class ExternalIntegrationListView(
             queryset=self.get_filter_connection_statuses(),
         )
 
+    def get_filter_clients(self):
+        if not IntegrationAccessService.can_view_integrations(
+            self.request.user
+        ):
+            return ClientEnvironment.objects.none()
+
+        return IntegrationAccessService.get_assignable_environments(
+            self.request.user
+        )
+
+    def get_client_filter(self):
+        """
+        Environnement client demandé (paramètre ``client``), s'il
+        est dans le périmètre de l'utilisateur.
+        """
+
+        raw_value = self.request.GET.get("client", "").strip()
+
+        if not raw_value:
+            return None
+
+        try:
+            UUID(raw_value)
+        except ValueError:
+            return None
+
+        if not self.get_filter_clients().filter(pk=raw_value).exists():
+            return None
+
+        return raw_value
+
     def get_scope_filter(self) -> str:
         scope = self.request.GET.get("scope", "all")
 
@@ -294,6 +317,12 @@ class ExternalIntegrationListView(
         if connection_status_id is not None:
             queryset = queryset.filter(
                 connection_status_id=connection_status_id,
+            )
+
+        client_id = self.get_client_filter()
+        if client_id is not None:
+            queryset = queryset.filter(
+                client_environment_id=client_id,
             )
 
         scope = self.get_scope_filter()
@@ -407,10 +436,8 @@ class ExternalIntegrationListView(
         context["return_url"] = self.request.get_full_path()
 
         context.update(self.get_page_context())
-        environment = self.get_client_environment()
-        context["client_environment_pk"] = (
-            environment.pk if environment else None
-        )
+        context["filter_clients"] = self.get_filter_clients()
+        context["client_filter"] = self.get_client_filter()
 
         create_url = self.get_create_url()
 
@@ -429,75 +456,12 @@ class ExternalIntegrationListView(
         return context
 
 
-class ClientEnvironmentScopeMixin:
-    """
-    Fixe l'environnement client d'une vue d'intégrations
-    personnalisées (paramètre d'URL ``client_environment_pk``).
-    """
-
-    def get_client_environment(self):
-        if not hasattr(self, "_client_environment"):
-            environment = get_object_or_404(
-                ClientEnvironment.objects.select_related("company"),
-                pk=self.kwargs["client_environment_pk"],
-            )
-
-            if not IntegrationAccessService.can_manage_client_integrations(
-                self.request.user,
-                environment,
-            ):
-                raise Http404
-
-            self._client_environment = environment
-
-        return self._client_environment
-
-    def has_access(self) -> bool:
-        self.get_client_environment()
-        return True
-
-
-class ClientIntegrationListView(
-    ClientEnvironmentScopeMixin,
-    ExternalIntegrationListView,
-):
-    """
-    Intégrations personnalisées d'un environnement client.
-    """
-
-    def get_integration_scope(self):
-        return IntegrationAccessService.get_client_integrations(
-            self.request.user,
-            self.get_client_environment(),
-        )
-
-    def get_create_url(self) -> str:
-        return reverse(
-            "integrations:client-create",
-            args=[self.get_client_environment().pk],
-        )
-
-    def get_create_label(self) -> str:
-        return "Nouvelle intégration personnalisée"
-
-    def get_page_context(self) -> dict:
-        environment = self.get_client_environment()
-
-        return {
-            "page_title": "Intégrations personnalisées",
-            "page_subtitle": (
-                f"{environment.company.name} · services que "
-                "ce client utilise avec ses propres comptes ; à "
-                "défaut, les intégrations globales s'appliquent."
-            ),
-            "page_back_url": reverse("client_configuration:home"),
-            "page_back_label": "Configuration client",
-        }
-
-
 class IntegrationFormMixin:
     """
     Comportement commun de création et de modification.
+
+    La portée (globale ou propre à un client) est choisie dans le
+    formulaire selon le profil de l'utilisateur.
     """
 
     model = ExternalIntegration
@@ -505,21 +469,12 @@ class IntegrationFormMixin:
     definition = EXTERNAL_INTEGRATION_FORM_DEFINITION
     template_name = "edf/form/view.html"
 
-    def get_client_environment(self):
-        return None
-
-    def check_access(self) -> None:
-        if not IntegrationAccessService.can_manage_global_integrations(
-            self.request.user
-        ):
-            raise PermissionDenied
-
     def get_default_return_url(self) -> str:
         return reverse("integrations:list")
 
     def get_form_kwargs(self):
         kwargs = super().get_form_kwargs()
-        kwargs["client_environment"] = self.get_client_environment()
+        kwargs["user"] = self.request.user
         return kwargs
 
     def get_return_url(self):
@@ -535,38 +490,22 @@ class IntegrationFormMixin:
         return self.get_return_url()
 
 
-class ClientIntegrationFormMixin(
-    ClientEnvironmentScopeMixin,
-    IntegrationFormMixin,
-):
-    """
-    Variante personnalisée : l'environnement vient de l'URL.
-    """
-
-    def check_access(self) -> None:
-        self.get_client_environment()
-
-    def get_default_return_url(self) -> str:
-        return reverse(
-            "integrations:client-list",
-            args=[self.get_client_environment().pk],
-        )
-
-    def get_client_environment(self):
-        return ClientEnvironmentScopeMixin.get_client_environment(self)
-
-
 class ExternalIntegrationCreateView(
     IntegrationFormMixin,
     EPCreateView,
 ):
     """
-    Création d'une intégration globale.
+    Création d'une intégration (globale ou personnalisée).
     """
 
     def dispatch(self, request, *args, **kwargs):
-        if request.user.is_authenticated:
-            self.check_access()
+        if (
+            request.user.is_authenticated
+            and not IntegrationAccessService.can_create_integration(
+                request.user
+            )
+        ):
+            raise PermissionDenied
 
         return super().dispatch(request, *args, **kwargs)
 
@@ -586,19 +525,25 @@ class ExternalIntegrationUpdateView(
     EPUpdateView,
 ):
     """
-    Modification d'une intégration globale.
+    Modification d'une intégration : les globales sont réservées à
+    l'administrateur système.
     """
 
-    def dispatch(self, request, *args, **kwargs):
-        if request.user.is_authenticated:
-            self.check_access()
-
-        return super().dispatch(request, *args, **kwargs)
-
     def get_queryset(self):
-        return IntegrationAccessService.get_global_integrations(
+        return IntegrationAccessService.get_visible_integrations(
             self.request.user
         )
+
+    def get_object(self, queryset=None):
+        integration = super().get_object(queryset)
+
+        if not IntegrationAccessService.can_update_integration(
+            self.request.user,
+            integration,
+        ):
+            raise PermissionDenied
+
+        return integration
 
     def form_valid(self, form):
         response = super().form_valid(form)
@@ -609,27 +554,3 @@ class ExternalIntegrationUpdateView(
         )
 
         return response
-
-
-class ClientIntegrationCreateView(
-    ClientIntegrationFormMixin,
-    ExternalIntegrationCreateView,
-):
-    """
-    Création d'une intégration personnalisée d'un client.
-    """
-
-
-class ClientIntegrationUpdateView(
-    ClientIntegrationFormMixin,
-    ExternalIntegrationUpdateView,
-):
-    """
-    Modification d'une intégration personnalisée d'un client.
-    """
-
-    def get_queryset(self):
-        return IntegrationAccessService.get_client_integrations(
-            self.request.user,
-            self.get_client_environment(),
-        )

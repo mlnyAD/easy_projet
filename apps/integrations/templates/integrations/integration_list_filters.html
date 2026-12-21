@@ -39,6 +39,28 @@
         </select>
     </label>
 
+    {% if filter_clients.count > 1 %}
+    <label class="ep-list-filter">
+        <span>Client</span>
+        <select
+            name="client"
+            class="ep-list-filter-select"
+            aria-label="Filtrer les intégrations par client"
+            onchange="this.form.submit()"
+        >
+            <option value="">Tous</option>
+            {% for environment in filter_clients %}
+                <option
+                    value="{{ environment.pk }}"
+                    {% if environment.pk|stringformat:"s" == client_filter|stringformat:"s" %}selected{% endif %}
+                >
+                    {{ environment.company.name }}
+                </option>
+            {% endfor %}
+        </select>
+    </label>
+    {% endif %}
+
     <label class="ep-list-filter">
         <span>Service</span>
 

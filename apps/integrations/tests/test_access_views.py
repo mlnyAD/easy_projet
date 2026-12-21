@@ -236,7 +236,8 @@ class ExternalIntegrationAccessViewTests(TestCase):
         code,
         name,
     ):
-        return {
+        data = {
+            "scope": "global" if environment is None else "client",
             "service_type": str(self.service_type.pk),
             "provider": str(self.provider.pk),
             "connection_status": str(
@@ -248,30 +249,19 @@ class ExternalIntegrationAccessViewTests(TestCase):
             "is_active": "on",
         }
 
-    # ------------------------------------------------------------------
-    # Adresses
-    # ------------------------------------------------------------------
+        if environment is not None:
+            data["client_environment"] = str(environment.pk)
 
-    def client_list_url(self, environment):
-        return reverse(
-            "integrations:client-list",
-            args=[environment.pk],
-        )
+        return data
 
-    def client_create_url(self, environment):
-        return reverse(
-            "integrations:client-create",
-            args=[environment.pk],
-        )
-
-    def client_update_url(self, environment, integration):
-        return reverse(
-            "integrations:client-update",
-            args=[environment.pk, integration.pk],
-        )
+    def list_names(self, response):
+        return {
+            row.source_object.name
+            for row in response.context["list_view"].rows
+        }
 
     # ------------------------------------------------------------------
-    # SYSTEM_ADMIN : intégrations globales
+    # SYSTEM_ADMIN
     # ------------------------------------------------------------------
 
     def test_system_admin_list_shows_everything_with_scope(self):
@@ -280,19 +270,23 @@ class ExternalIntegrationAccessViewTests(TestCase):
         response = self.client.get(reverse("integrations:list"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, self.global_integration.name)
-        self.assertContains(response, self.integration_a.name)
-        self.assertContains(response, self.integration_b.name)
+        self.assertEqual(
+            self.list_names(response),
+            {
+                self.global_integration.name,
+                self.integration_a.name,
+                self.integration_b.name,
+            },
+        )
         self.assertContains(response, "Globale")
         self.assertContains(response, "Personnalisée")
 
-        rows = {
-            row.source_object.pk: row.source_object
-            for row in response.context["list_view"].rows
-        }
-
-        self.assertTrue(rows[self.global_integration.pk].can_edit)
-        self.assertTrue(rows[self.integration_b.pk].can_edit)
+        identifiers = [
+            column.identifier
+            for column in response.context["list_view"].columns
+        ]
+        self.assertIn("scope_display", identifiers)
+        self.assertIn("client_display", identifiers)
 
     def test_system_admin_list_is_sorted_by_client(self):
         self.login(self.system_admin)
@@ -313,15 +307,29 @@ class ExternalIntegrationAccessViewTests(TestCase):
             ],
         )
 
-    def test_system_admin_creates_global_integration(self):
+    def test_client_filter_limits_the_list(self):
+        self.login(self.system_admin)
+
+        response = self.client.get(
+            reverse("integrations:list"),
+            {"client": str(self.environment_b.pk)},
+        )
+
+        self.assertEqual(
+            self.list_names(response),
+            {self.integration_b.name},
+        )
+
+    def test_system_admin_chooses_global_scope(self):
         self.login(self.system_admin)
 
         response = self.client.get(reverse("integrations:create"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertNotIn(
-            "client_environment",
-            response.context["form"].fields,
+        form = response.context["form"]
+        self.assertEqual(
+            [value for value, _ in form.fields["scope"].choices],
+            ["global", "client"],
         )
 
         response = self.client.post(
@@ -341,54 +349,120 @@ class ExternalIntegrationAccessViewTests(TestCase):
             ).exists()
         )
 
-    def test_system_admin_updates_global_but_not_client_integration(self):
+    def test_system_admin_chooses_client_scope(self):
         self.login(self.system_admin)
 
-        ok = self.client.get(
-            reverse(
-                "integrations:update",
-                kwargs={"pk": self.global_integration.pk},
-            )
-        )
-        foreign = self.client.get(
-            reverse(
-                "integrations:update",
-                kwargs={"pk": self.integration_b.pk},
-            )
+        response = self.client.post(
+            reverse("integrations:create"),
+            data=self.valid_post_data(
+                environment=self.environment_b,
+                code="NEW-B",
+                name="Nouvelle B",
+            ),
         )
 
-        self.assertEqual(ok.status_code, 200)
-        self.assertEqual(foreign.status_code, 404)
+        self.assertEqual(response.status_code, 302)
+        self.assertTrue(
+            ExternalIntegration.objects.filter(
+                client_environment=self.environment_b,
+                code="NEW_B",
+            ).exists()
+        )
 
-    # ------------------------------------------------------------------
-    # SYSTEM_ADMIN : intégrations personnalisées
-    # ------------------------------------------------------------------
-
-    def test_system_admin_sees_client_lists_separately(self):
+    def test_client_scope_requires_a_client(self):
         self.login(self.system_admin)
 
-        response = self.client.get(
-            self.client_list_url(self.environment_b)
+        data = self.valid_post_data(
+            environment=self.environment_b,
+            code="NO-CLIENT",
+            name="Sans client",
+        )
+        del data["client_environment"]
+
+        response = self.client.post(
+            reverse("integrations:create"),
+            data=data,
         )
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, self.integration_b.name)
-        self.assertNotContains(response, self.integration_a.name)
-        self.assertNotContains(response, self.global_integration.name)
+        self.assertIn(
+            "client_environment",
+            response.context["form"].errors,
+        )
+
+    def test_system_admin_updates_any_integration(self):
+        self.login(self.system_admin)
+
+        for integration in (
+            self.global_integration,
+            self.integration_b,
+        ):
+            response = self.client.get(
+                reverse(
+                    "integrations:update",
+                    kwargs={"pk": integration.pk},
+                )
+            )
+
+            self.assertEqual(response.status_code, 200)
+
+    def test_system_admin_can_change_scope_on_update(self):
+        self.login(self.system_admin)
+
+        url = reverse(
+            "integrations:update",
+            kwargs={"pk": self.integration_b.pk},
+        )
+
+        response = self.client.get(url)
+        self.assertEqual(
+            response.context["form"].initial["scope"],
+            "client",
+        )
+        self.assertFalse(
+            response.context["form"].fields["scope"].disabled
+        )
+
+        # Client -> globale
+        data = self.valid_post_data(
+            environment=None,
+            code="HTTP-B",
+            name="Intégration HTTP B",
+        )
+        self.assertEqual(self.client.post(url, data).status_code, 302)
+        self.integration_b.refresh_from_db()
+        self.assertIsNone(self.integration_b.client_environment_id)
+
+        # Globale -> client
+        data = self.valid_post_data(
+            environment=self.environment_a,
+            code="HTTP-B",
+            name="Intégration HTTP B",
+        )
+        self.assertEqual(self.client.post(url, data).status_code, 302)
+        self.integration_b.refresh_from_db()
+        self.assertEqual(
+            self.integration_b.client_environment_id,
+            self.environment_a.pk,
+        )
 
     # ------------------------------------------------------------------
     # CLIENT_ADMIN
     # ------------------------------------------------------------------
 
-    def test_client_admin_sees_global_integrations_read_only(self):
+    def test_client_admin_sees_global_read_only_and_own(self):
         self.login(self.client_admin_a)
 
         response = self.client.get(reverse("integrations:list"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, self.global_integration.name)
-        self.assertContains(response, self.integration_a.name)
-        self.assertNotContains(response, self.integration_b.name)
+        self.assertEqual(
+            self.list_names(response),
+            {
+                self.global_integration.name,
+                self.integration_a.name,
+            },
+        )
 
         rows = {
             row.source_object.pk: row.source_object
@@ -399,52 +473,31 @@ class ExternalIntegrationAccessViewTests(TestCase):
         self.assertTrue(rows[self.integration_a.pk].can_edit)
         self.assertContains(response, "lecture seule")
 
-    def test_client_admin_cannot_create_or_update_global(self):
+    def test_client_admin_only_offered_client_scope(self):
         self.login(self.client_admin_a)
 
-        for url in (
-            reverse("integrations:create"),
-            reverse(
-                "integrations:update",
-                kwargs={"pk": self.global_integration.pk},
-            ),
-        ):
-            self.assertEqual(
-                self.client.get(url).status_code,
-                403,
-                url,
-            )
-
-        response = self.client.get(reverse("integrations:list"))
-
-        self.assertNotContains(response, "Nouvelle intégration globale")
-
-    def test_client_admin_list_only_sees_own_environment(self):
-        self.login(self.client_admin_a)
-
-        response = self.client.get(
-            self.client_list_url(self.environment_a)
-        )
+        response = self.client.get(reverse("integrations:create"))
 
         self.assertEqual(response.status_code, 200)
-        self.assertContains(response, self.integration_a.name)
-        self.assertNotContains(response, self.integration_b.name)
-        self.assertNotContains(response, self.global_integration.name)
-
-    def test_client_admin_foreign_list_returns_404(self):
-        self.login(self.client_admin_a)
-
-        response = self.client.get(
-            self.client_list_url(self.environment_b)
+        form = response.context["form"]
+        self.assertEqual(
+            [value for value, _ in form.fields["scope"].choices],
+            ["client"],
         )
-
-        self.assertEqual(response.status_code, 404)
+        self.assertEqual(
+            list(form.fields["client_environment"].queryset),
+            [self.environment_a],
+        )
+        self.assertEqual(
+            form.initial["client_environment"],
+            self.environment_a.pk,
+        )
 
     def test_client_admin_can_create_in_own_environment(self):
         self.login(self.client_admin_a)
 
         response = self.client.post(
-            self.client_create_url(self.environment_a),
+            reverse("integrations:create"),
             data=self.valid_post_data(
                 environment=self.environment_a,
                 code="NEW-A",
@@ -460,11 +513,30 @@ class ExternalIntegrationAccessViewTests(TestCase):
             ).exists()
         )
 
+    def test_client_admin_cannot_create_global(self):
+        self.login(self.client_admin_a)
+
+        response = self.client.post(
+            reverse("integrations:create"),
+            data=self.valid_post_data(
+                environment=None,
+                code="FORGED-GLOBAL",
+                name="Globale forgée",
+            ),
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertFalse(
+            ExternalIntegration.objects.filter(
+                code="FORGED_GLOBAL",
+            ).exists()
+        )
+
     def test_client_admin_cannot_create_in_foreign_environment(self):
         self.login(self.client_admin_a)
 
         response = self.client.post(
-            self.client_create_url(self.environment_b),
+            reverse("integrations:create"),
             data=self.valid_post_data(
                 environment=self.environment_b,
                 code="FORGED-B",
@@ -472,59 +544,74 @@ class ExternalIntegrationAccessViewTests(TestCase):
             ),
         )
 
-        self.assertEqual(response.status_code, 404)
+        self.assertEqual(response.status_code, 200)
         self.assertFalse(
             ExternalIntegration.objects.filter(
-                code="FORGED-B",
+                code="FORGED_B",
             ).exists()
         )
 
-    def test_client_admin_cannot_forge_environment_in_post(self):
+    def test_client_admin_update_rights(self):
         self.login(self.client_admin_a)
 
-        data = self.valid_post_data(
-            environment=self.environment_a,
-            code="FORGED-IN-A",
-            name="Forgée",
-        )
-        data["client_environment"] = str(self.environment_b.pk)
-
-        self.client.post(
-            self.client_create_url(self.environment_a),
-            data=data,
-        )
-
-        created = ExternalIntegration.objects.get(code="FORGED_IN_A")
-
-        self.assertEqual(
-            created.client_environment_id,
-            self.environment_a.pk,
-        )
-
-    def test_client_admin_can_update_own_integration(self):
-        self.login(self.client_admin_a)
-
-        response = self.client.get(
-            self.client_update_url(
-                self.environment_a,
-                self.integration_a,
+        own = self.client.get(
+            reverse(
+                "integrations:update",
+                kwargs={"pk": self.integration_a.pk},
             )
+        )
+        self.assertEqual(own.status_code, 200)
+
+        glob = self.client.get(
+            reverse(
+                "integrations:update",
+                kwargs={"pk": self.global_integration.pk},
+            )
+        )
+        self.assertEqual(glob.status_code, 403)
+
+        foreign = self.client.get(
+            reverse(
+                "integrations:update",
+                kwargs={"pk": self.integration_b.pk},
+            )
+        )
+        self.assertEqual(foreign.status_code, 404)
+
+    def test_client_admin_cannot_make_own_integration_global(self):
+        self.login(self.client_admin_a)
+
+        response = self.client.post(
+            reverse(
+                "integrations:update",
+                kwargs={"pk": self.integration_a.pk},
+            ),
+            self.valid_post_data(
+                environment=None,
+                code="HTTP-A",
+                name="Intégration HTTP A",
+            ),
         )
 
         self.assertEqual(response.status_code, 200)
+        self.integration_a.refresh_from_db()
+        self.assertEqual(
+            self.integration_a.client_environment_id,
+            self.environment_a.pk,
+        )
 
-    def test_client_admin_foreign_update_returns_404(self):
+    def test_client_admin_client_filter_ignores_foreign_client(self):
         self.login(self.client_admin_a)
 
-        for url in (
-            self.client_update_url(
-                self.environment_a, self.integration_b
-            ),
-            self.client_update_url(
-                self.environment_b, self.integration_b
-            ),
-        ):
-            self.assertEqual(self.client.get(url).status_code, 404, url)
+        response = self.client.get(
+            reverse("integrations:list"),
+            {"client": str(self.environment_b.pk)},
+        )
+
+        self.assertNotIn(
+            self.integration_b.name,
+            self.list_names(response),
+        )
 
     # ------------------------------------------------------------------
     # Utilisateurs sans droit d'administration
@@ -537,10 +624,9 @@ class ExternalIntegrationAccessViewTests(TestCase):
             for url in (
                 reverse("integrations:list"),
                 reverse("integrations:create"),
-                self.client_list_url(self.environment_a),
-                self.client_create_url(self.environment_a),
-                self.client_update_url(
-                    self.environment_a, self.integration_a
+                reverse(
+                    "integrations:update",
+                    kwargs={"pk": self.integration_a.pk},
                 ),
             ):
                 self.assertIn(

@@ -12,6 +12,9 @@ from apps.integrations.forms import ExternalIntegrationForm
 from apps.integrations.models import ExternalIntegration
 
 
+from apps.users.models import User
+
+
 class GlobalIntegrationTests(TestCase):
     """
     Intégrations globales AXCIO-DATA et intégrations personnalisées.
@@ -24,6 +27,14 @@ class GlobalIntegrationTests(TestCase):
         )
         cls.other_environment = ClientEnvironment.objects.create(
             company=Company.objects.create(name="Client B"),
+        )
+
+        cls.system_admin = User.objects.create(
+            company=cls.environment.company,
+            email="global-integrations-admin@example.com",
+            first_name="System",
+            last_name="Admin",
+            is_system_admin=True,
         )
 
         service_catalog = CatalogType.objects.create(
@@ -141,18 +152,23 @@ class GlobalIntegrationTests(TestCase):
 
         integration.clean()
 
-    def test_global_form_does_not_offer_ai(self):
-        form = ExternalIntegrationForm(client_environment=None)
-        client_form = ExternalIntegrationForm(
-            client_environment=self.environment,
+    def test_global_form_rejects_ai(self):
+        form = ExternalIntegrationForm(
+            data={
+                "scope": "global",
+                "service_type": self.ai.pk,
+                "provider": self.onlyoffice.pk,
+                "connection_status": self.connected.pk,
+                "code": "AI",
+                "name": "IA",
+                "priority": 100,
+                "is_active": "on",
+            },
+            user=self.system_admin,
         )
 
-        self.assertNotIn(
-            self.ai, form.fields["service_type"].queryset
-        )
-        self.assertIn(
-            self.ai, client_form.fields["service_type"].queryset
-        )
+        self.assertFalse(form.is_valid())
+        self.assertIn("service_type", form.errors)
 
     # -- unicité du code -------------------------------------------
 
@@ -179,8 +195,9 @@ class GlobalIntegrationTests(TestCase):
                 "name": "Autre",
                 "priority": 100,
                 "is_active": "on",
+                "scope": "global",
             },
-            client_environment=None,
+            user=self.system_admin,
         )
 
         self.assertFalse(form.is_valid())

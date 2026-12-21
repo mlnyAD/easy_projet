@@ -3,16 +3,18 @@
 from __future__ import annotations
 
 from django import forms
+from django.db.models import Q
 
 from apps.catalogs.models import CatalogValue
 from apps.core.models import ClientEnvironment
 from common.forms.fields import CatalogModelChoiceField
 
-from common.constants.integration import (
-    CLIENT_ONLY_SERVICE_TYPE_CODES,
-)
-
 from .models import ExternalIntegration
+from .services.access import IntegrationAccessService
+
+
+SCOPE_GLOBAL = "global"
+SCOPE_CLIENT = "client"
 
 
 class ExternalIntegrationForm(forms.ModelForm):
@@ -42,10 +44,26 @@ class ExternalIntegrationForm(forms.ModelForm):
         label="État de connexion",
     )
 
+    scope = forms.ChoiceField(
+        choices=(),
+        required=True,
+        label="Portée",
+    )
+
+    client_environment = forms.ModelChoiceField(
+        queryset=ClientEnvironment.objects.none(),
+        required=False,
+        label="Client",
+        empty_label="---------",
+    )
+
     class Meta:
         model = ExternalIntegration
 
         fields = (
+            # Rattachement
+            "client_environment",
+
             # Classification
             "service_type",
             "provider",
@@ -95,19 +113,86 @@ class ExternalIntegrationForm(forms.ModelForm):
     def __init__(
         self,
         *args,
-        client_environment: ClientEnvironment | None = None,
+        user,
         **kwargs,
     ) -> None:
         """
-        ``client_environment`` désigne le propriétaire de l'intégration :
-        un environnement client pour une intégration personnalisée,
-        ``None`` pour une intégration globale AXCIO-DATA.
+        La portée dépend du profil de ``user`` : l'administrateur
+        système choisit entre globale et personnalisée ; un
+        administrateur client ne crée que des intégrations
+        personnalisées, pour les environnements qu'il administre.
+        La portée et le client restent modifiables dans ces limites.
         """
 
         super().__init__(*args, **kwargs)
 
-        self.client_environment = client_environment
-        self.instance.client_environment = client_environment
+        self.user = user
+        self.can_manage_global = (
+            IntegrationAccessService.can_manage_global_integrations(
+                user
+            )
+        )
+
+        creating = self.instance._state.adding
+
+        scope_choices = []
+        if self.can_manage_global:
+            scope_choices.append(
+                (SCOPE_GLOBAL, "Globale (fournie par AXCIO-DATA)")
+            )
+        scope_choices.append(
+            (SCOPE_CLIENT, "Personnalisée (propre à un client)")
+        )
+        self.fields["scope"].choices = scope_choices
+
+        environments_field = self.fields["client_environment"]
+        environments_field.label_from_instance = (
+            lambda environment: environment.company.name
+        )
+
+        environments = (
+            IntegrationAccessService.get_assignable_environments(user)
+        )
+
+        if not creating and self.instance.client_environment_id:
+            # Le client actuel reste sélectionnable même s'il est
+            # devenu inactif.
+            environments = (
+                ClientEnvironment.objects.select_related("company")
+                .filter(
+                    Q(pk__in=environments.values("pk"))
+                    | Q(pk=self.instance.client_environment_id)
+                )
+                .order_by("company__name")
+            )
+
+        environments_field.queryset = environments
+
+        if creating:
+            if not self.is_bound:
+                self.initial["scope"] = scope_choices[0][0]
+
+                if not self.can_manage_global:
+                    environment_ids = list(
+                        environments.values_list("pk", flat=True)[:2]
+                    )
+                    if len(environment_ids) == 1:
+                        self.initial["client_environment"] = (
+                            environment_ids[0]
+                        )
+        else:
+            self.initial["scope"] = (
+                SCOPE_GLOBAL
+                if self.instance.is_global
+                else SCOPE_CLIENT
+            )
+
+            if not self.can_manage_global:
+                # Un administrateur client ne peut pas rendre une
+                # intégration globale.
+                self.fields["scope"].choices = [
+                    (SCOPE_CLIENT, "Personnalisée (propre à un client)")
+                ]
 
         catalog_fields = (
             (
@@ -155,16 +240,6 @@ class ExternalIntegrationForm(forms.ModelForm):
             .select_related("catalog_type")
         )
 
-        if (
-            field_name == "service_type"
-            and self.client_environment is None
-        ):
-            # Les services facturés à l'usage restent à la charge
-            # des clients : pas d'intégration globale.
-            queryset = queryset.exclude(
-                code__in=CLIENT_ONLY_SERVICE_TYPE_CODES,
-            )
-
         field.queryset = queryset.order_by(
             "level",
             "sort_order",
@@ -192,11 +267,35 @@ class ExternalIntegrationForm(forms.ModelForm):
     def clean(self):
         cleaned_data = super().clean()
 
+        scope = cleaned_data.get("scope")
+        environment = cleaned_data.get("client_environment")
+
+        if scope == SCOPE_GLOBAL:
+            if not self.can_manage_global:
+                self.add_error(
+                    "scope",
+                    "Seul l'administrateur système peut créer ou "
+                    "modifier une intégration globale.",
+                )
+
+            environment = None
+            cleaned_data["client_environment"] = None
+
+        elif scope == SCOPE_CLIENT and environment is None:
+            self.add_error(
+                "client_environment",
+                "Sélectionnez le client concerné par cette "
+                "intégration.",
+            )
+
+        # Le modèle valide la combinaison portée / service.
+        self.instance.client_environment = environment
+
         code = cleaned_data.get("code")
 
-        if code:
+        if code and scope:
             duplicates = ExternalIntegration.objects.filter(
-                client_environment=self.client_environment,
+                client_environment=environment,
                 code__iexact=code.strip(),
             ).exclude(pk=self.instance.pk)
 
@@ -206,7 +305,7 @@ class ExternalIntegrationForm(forms.ModelForm):
                     "Ce code est déjà utilisé "
                     + (
                         "par ce client."
-                        if self.client_environment
+                        if environment
                         else "par une autre intégration globale."
                     ),
                 )
