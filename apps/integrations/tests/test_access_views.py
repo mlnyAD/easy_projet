@@ -562,13 +562,35 @@ class ExternalIntegrationAccessViewTests(TestCase):
         )
         self.assertEqual(own.status_code, 200)
 
-        glob = self.client.get(
-            reverse(
-                "integrations:update",
-                kwargs={"pk": self.global_integration.pk},
-            )
+        # Une intégration globale s'ouvre en lecture seule.
+        url = reverse(
+            "integrations:update",
+            kwargs={"pk": self.global_integration.pk},
         )
-        self.assertEqual(glob.status_code, 403)
+        glob = self.client.get(url)
+        self.assertEqual(glob.status_code, 200)
+        self.assertTrue(glob.context["form_view"].is_readonly)
+        form = glob.context["form"]
+        self.assertEqual(form.initial["scope"], "global")
+        self.assertIn(
+            "global",
+            [value for value, _ in form.fields["scope"].choices],
+        )
+        self.assertContains(glob, 'value="global" selected')
+        self.assertContains(glob, "Tester la connexion")
+        self.assertEqual(
+            self.client.post(
+                url,
+                self.valid_post_data(
+                    environment=None,
+                    code="HTTP-GLOBAL",
+                    name="Modifiée",
+                ),
+            ).status_code,
+            403,
+        )
+        self.global_integration.refresh_from_db()
+        self.assertNotEqual(self.global_integration.name, "Modifiée")
 
         foreign = self.client.get(
             reverse(

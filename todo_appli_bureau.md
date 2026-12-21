@@ -151,11 +151,18 @@ Listes : vérifier le POST « Colonnes affichées » sur les listes de configura
 ###     Travaux d'ensemble
 ### #############################
 
-### Tests : découverte incomplète (constaté le 2026-12-20)
-`python manage.py test` sans argument n'exécute que framework et common (322 tests). Les tests des applications ne sont lancés que par `python manage.py test apps` (629 tests). 13 y échouent depuis avant le chantier IHM : 10 dans apps/catalogs/test_incremental_views, 3 dans apps/licenses/tests (mise à jour refusée : codes 403 attendus). À corriger, et à configurer pour que la commande par défaut lance tout.
+### Tests : commandes de lancement (fait le 2026-12-21)
+`python manage.py test` (commande Django native, non renommable) ne lance sans argument que framework et common. Commandes du projet (apps/core/management/commands) : `python manage.py tests_global` (tout : 952 tests), `python manage.py test_framework` (303), `python manage.py test_commun` (19). Elles acceptent les options de `test` (--failfast, --keepdb…) et des libellés en argument qui remplacent la sélection par défaut.
 
-### Intégrations : secrets des intégrations client (à traiter)
-Le champ credential_reference désigne une variable d'environnement du serveur : valable pour les intégrations globales (gérées par AXCIO-DATA), mais un client ne peut pas poser de variable sur le serveur. Les intégrations personnalisées (IA par exemple) nécessitent un stockage chiffré des secrets en base, saisi par le client et jamais réaffiché.
+### Intégrations : paramètres et secrets saisis dans l'IHM (fait le 2026-12-21)
+Chaque fournisseur déclare ses paramètres dans apps/integrations/parameters.py ; le formulaire affiche la section du fournisseur choisi ; les réglages non sensibles vont dans `configuration`, les secrets chiffrés (Fernet) dans `encrypted_secrets`, jamais réaffichés. Bouton « Tester la connexion » (ONLYOFFICE : /healthcheck ; CADViewer : joignabilité des deux services). Adaptateurs OnlyOffice, CADViewer et Documenso lisent ces paramètres.
+À prévoir :
+- poser EASY_PROJET_INTEGRATION_SECRETS_KEY sur chaque serveur (obligatoire hors développement) et la sauvegarder : sans elle les secrets sont illisibles et doivent être ressaisis ;
+- une intégration de client ne retombe jamais sur les réglages serveur (settings.py) ; une globale oui, le temps de la reprise : retirer ce secours quand les globales sont saisies dans l'IHM ;
+- OpenAI (IA, intégration client) n'utilise pas encore ces paramètres (settings.py) ;
+- test de connexion absent pour Documenso (aucun point de test vérifié) ;
+- adresses d'une intégration client refusées si elles pointent vers un réseau interne (contrôle à la saisie et au test ; pas de protection contre un changement de DNS ultérieur) ;
+- le callback ONLYOFFICE reste non authentifié (voir audit des droits).
 
 ### Tests existants en échec (avant 2026-12-20)
 Corrigés le 2026-12-20 (champ siret_display du dictionnaire société, identifier dans le repr de ListDefinition) : les 322 tests passent.

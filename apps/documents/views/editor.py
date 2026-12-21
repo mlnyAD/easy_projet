@@ -141,8 +141,8 @@ class DocumentEditorView(
         resolver = DocumentIntegrationResolver()
 
         try:
-            integration = (
-                resolver.resolve_for_company(
+            resolved = (
+                resolver.resolve_configured_for_company(
                     version=version,
                     capability=capability,
                     company=company,
@@ -163,11 +163,12 @@ class DocumentEditorView(
             return_path
         )
         
-        editor = integration.open(
+        editor = resolved.adapter.open(
             version=version,
             capability=capability,
             user=request.user,
             return_url=return_url,
+            integration=resolved.external_integration,
         )
 
         return render(

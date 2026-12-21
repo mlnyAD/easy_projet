@@ -6,6 +6,7 @@ from apps.integrations.services.ai_views import AIAssistantView
 from .views import (
     ExternalIntegrationCreateView,
     ExternalIntegrationListView,
+    ExternalIntegrationTestView,
     ExternalIntegrationUpdateView,
 )
 
@@ -28,6 +29,11 @@ urlpatterns = [
         "<uuid:pk>/edit/",
         ExternalIntegrationUpdateView.as_view(),
         name="update",
+    ),
+    path(
+        "<uuid:pk>/test/",
+        ExternalIntegrationTestView.as_view(),
+        name="test",
     ),
     path(
         "ai/assistant/",

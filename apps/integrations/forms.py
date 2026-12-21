@@ -3,14 +3,25 @@
 from __future__ import annotations
 
 from django import forms
+from django.conf import settings
 from django.db.models import Q
 
 from apps.catalogs.models import CatalogValue
 from apps.core.models import ClientEnvironment
 from common.forms.fields import CatalogModelChoiceField
 
+import json
+
 from .models import ExternalIntegration
+from .parameters import (
+    KIND_URL,
+    PROVIDER_PARAMETERS,
+    form_field_name,
+    get_parameter_specs,
+)
+from .secrets import decrypt_secrets, encrypt_secrets
 from .services.access import IntegrationAccessService
+from .services.network import public_url_error
 
 
 SCOPE_GLOBAL = "global"
@@ -136,7 +147,11 @@ class ExternalIntegrationForm(forms.ModelForm):
         creating = self.instance._state.adding
 
         scope_choices = []
-        if self.can_manage_global:
+        # Une globale consultée en lecture seule garde sa portée
+        # affichée ; seul l'administrateur système peut en créer.
+        if self.can_manage_global or (
+            not creating and self.instance.is_global
+        ):
             scope_choices.append(
                 (SCOPE_GLOBAL, "Globale (fournie par AXCIO-DATA)")
             )
@@ -187,12 +202,7 @@ class ExternalIntegrationForm(forms.ModelForm):
                 else SCOPE_CLIENT
             )
 
-            if not self.can_manage_global:
-                # Un administrateur client ne peut pas rendre une
-                # intégration globale.
-                self.fields["scope"].choices = [
-                    (SCOPE_CLIENT, "Personnalisée (propre à un client)")
-                ]
+        self._add_provider_parameter_fields()
 
         catalog_fields = (
             (
@@ -218,6 +228,178 @@ class ExternalIntegrationForm(forms.ModelForm):
         if not self.is_bound and self.instance._state.adding:
             for field_name, _ in catalog_fields:
                 self._apply_catalog_default(field_name)
+
+    # ------------------------------------------------------------------
+    # Paramètres propres au fournisseur
+    # ------------------------------------------------------------------
+
+    def _existing_secrets(self) -> dict[str, str]:
+        if self.instance._state.adding:
+            return {}
+
+        try:
+            return decrypt_secrets(self.instance.encrypted_secrets)
+        except ValueError:
+            return {}
+
+    def _server_setting(self, spec) -> str:
+        """
+        Réglage serveur historique utilisé à défaut par une intégration
+        globale déjà enregistrée (voir IntegrationParameters).
+        """
+
+        if (
+            not spec.fallback_setting
+            or self.instance._state.adding
+            or not self.instance.is_global
+        ):
+            return ""
+
+        return str(
+            getattr(settings, spec.fallback_setting, "") or ""
+        ).strip()
+
+    def _add_provider_parameter_fields(self) -> None:
+        """
+        Un champ par paramètre déclaré pour chaque fournisseur ; la
+        page n'affiche que ceux du fournisseur choisi.
+        """
+
+        stored_secrets = self._existing_secrets()
+        configuration = self.instance.configuration or {}
+
+        for provider_code, specs in PROVIDER_PARAMETERS.items():
+            for spec in specs:
+                name = form_field_name(provider_code, spec.name)
+                attrs = {
+                    "data-param-provider": provider_code,
+                    "autocomplete": "off",
+                }
+
+                if spec.is_secret:
+                    field = forms.CharField(
+                        required=False,
+                        label=spec.label,
+                        help_text=spec.help_text,
+                        widget=forms.PasswordInput(
+                            render_value=False,
+                            attrs=attrs,
+                        ),
+                    )
+
+                    if spec.name in stored_secrets:
+                        field.widget.attrs["placeholder"] = (
+                            "Valeur enregistrée : laisser vide "
+                            "pour la conserver"
+                        )
+                    elif self._server_setting(spec):
+                        field.widget.attrs["placeholder"] = (
+                            "Valeur lue dans la configuration du "
+                            "serveur : saisissez-la pour l'enregistrer "
+                            "ici"
+                        )
+                else:
+                    field = forms.CharField(
+                        required=False,
+                        label=spec.label,
+                        help_text=spec.help_text,
+                        widget=forms.TextInput(attrs=attrs),
+                    )
+
+                    value = (
+                        configuration.get(spec.name)
+                        or self._server_setting(spec)
+                    )
+                    if value:
+                        self.initial[name] = value
+
+                if spec.required:
+                    field.help_text = (
+                        f"{field.help_text} Obligatoire."
+                    ).strip()
+
+                self.fields[name] = field
+
+        # Correspondance valeur du catalogue -> code du fournisseur,
+        # lue par le script d'affichage des paramètres.
+        provider_codes = {
+            str(pk): code
+            for pk, code in CatalogValue.objects.filter(
+                catalog_type__code="INTEGRATION_PROVIDER",
+                code__in=list(PROVIDER_PARAMETERS),
+            ).values_list("pk", "code")
+        }
+        self.fields["provider"].widget.attrs[
+            "data-provider-codes"
+        ] = json.dumps(provider_codes)
+
+    def _clean_provider_parameters(self, cleaned_data, environment):
+        provider = cleaned_data.get("provider")
+
+        if provider is None:
+            return
+
+        provider_code = provider.code
+        stored_secrets = self._existing_secrets()
+
+        for spec in get_parameter_specs(provider_code):
+            name = form_field_name(provider_code, spec.name)
+            value = (cleaned_data.get(name) or "").strip()
+
+            if spec.is_secret:
+                if not value and (
+                    spec.name in stored_secrets
+                    or self._server_setting(spec)
+                ):
+                    continue
+            if not value:
+                if spec.required:
+                    self.add_error(
+                        name,
+                        "Ce paramètre est obligatoire.",
+                    )
+                continue
+
+            if spec.kind == KIND_URL and environment is not None:
+                error = public_url_error(value)
+                if error:
+                    self.add_error(name, error)
+
+    def save(self, commit=True):
+        integration = super().save(commit=False)
+
+        provider_code = integration.provider.code
+        specs = get_parameter_specs(provider_code)
+
+        configuration = dict(integration.configuration or {})
+        secrets = self._existing_secrets()
+        new_secrets = {}
+
+        for spec in specs:
+            value = (
+                self.cleaned_data.get(
+                    form_field_name(provider_code, spec.name)
+                )
+                or ""
+            ).strip()
+
+            if spec.is_secret:
+                new_secrets[spec.name] = value or secrets.get(
+                    spec.name, ""
+                )
+            elif value:
+                configuration[spec.name] = value
+            else:
+                configuration.pop(spec.name, None)
+
+        integration.configuration = configuration
+        integration.encrypted_secrets = encrypt_secrets(new_secrets)
+
+        if commit:
+            integration.save()
+            self.save_m2m()
+
+        return integration
 
     def _configure_catalog_field(
         self,
@@ -290,6 +472,8 @@ class ExternalIntegrationForm(forms.ModelForm):
 
         # Le modèle valide la combinaison portée / service.
         self.instance.client_environment = environment
+
+        self._clean_provider_parameters(cleaned_data, environment)
 
         code = cleaned_data.get("code")
 

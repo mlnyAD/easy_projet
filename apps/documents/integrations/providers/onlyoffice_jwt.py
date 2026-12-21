@@ -18,11 +18,16 @@ class OnlyOfficeJwtService:
     ALGORITHM = "HS256"
 
     @classmethod
-    def get_secret(cls) -> str:
+    def get_secret(cls, secret: str | None = None) -> str:
+        """
+        Secret fourni (intégration) ou, à défaut, réglage Django.
+        """
+
         secret = (
-            settings.ONLYOFFICE_JWT_SECRET
-            .strip()
-        )
+            secret
+            if secret is not None
+            else settings.ONLYOFFICE_JWT_SECRET
+        ).strip()
 
         if not secret:
             raise RuntimeError(
@@ -35,6 +40,8 @@ class OnlyOfficeJwtService:
     def encode(
         cls,
         payload: dict[str, Any],
+        *,
+        secret: str | None = None,
     ) -> str:
         """
         Signe un payload destiné à ONLYOFFICE.
@@ -47,7 +54,7 @@ class OnlyOfficeJwtService:
 
         return jwt.encode(
             payload,
-            cls.get_secret(),
+            cls.get_secret(secret),
             algorithm=cls.ALGORITHM,
         )
 

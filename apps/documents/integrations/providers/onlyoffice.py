@@ -12,6 +12,8 @@ from apps.documents.services import DocumentAccessTokenService
 
 from ..base import DocumentIntegration
 from ..capabilities import DocumentCapability
+from apps.integrations.services.parameters import IntegrationParameters
+
 from .onlyoffice_jwt import OnlyOfficeJwtService
 
 
@@ -82,6 +84,7 @@ class OnlyOfficeAdapter(DocumentIntegration):
         capability: DocumentCapability,
         user,
         return_url: str | None = None,
+        integration=None,
     ) -> dict[str, object]:
         """
         Construit la configuration DocsAPI.DocEditor.
@@ -104,7 +107,13 @@ class OnlyOfficeAdapter(DocumentIntegration):
                 "compatible avec ONLYOFFICE."
             )
 
-        server_url = self._get_server_url()
+        parameters = IntegrationParameters(
+            integration,
+            self.provider_code,
+        )
+
+        server_url = parameters.require("server_url").rstrip("/")
+        jwt_secret = parameters.require("jwt_secret")
         easy_projet_url = self._get_easy_projet_url()
 
         file_type = self._get_file_type(
@@ -187,7 +196,8 @@ class OnlyOfficeAdapter(DocumentIntegration):
     }
 
         token = OnlyOfficeJwtService.encode(
-            config
+            config,
+            secret=jwt_secret,
         )
 
         config["token"] = token
@@ -218,25 +228,6 @@ class OnlyOfficeAdapter(DocumentIntegration):
 
             "config": config,
         }
-
-    @staticmethod
-    def _get_server_url() -> str:
-        """
-        URL du serveur ONLYOFFICE.
-        """
-
-        server_url = (
-            settings.ONLYOFFICE_URL
-            .strip()
-            .rstrip("/")
-        )
-
-        if not server_url:
-            raise RuntimeError(
-                "ONLYOFFICE_URL n'est pas configurée."
-            )
-
-        return server_url
 
     @staticmethod
     def _get_easy_projet_url() -> str:

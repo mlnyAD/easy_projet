@@ -113,8 +113,8 @@ class DocumentCadViewerView(
         resolver = DocumentIntegrationResolver()
 
         try:
-            integration = (
-                resolver.resolve_for_company(
+            resolved = (
+                resolver.resolve_configured_for_company(
                     version=version,
                     capability=(
                         DocumentCapability.CAD_VIEW
@@ -128,10 +128,11 @@ class DocumentCadViewerView(
                 "n'est configuré pour ce document."
             ) from exc
 
-        viewer = integration.open(
+        viewer = resolved.adapter.open(
             version=version,
             capability=DocumentCapability.CAD_VIEW,
             user=request.user,
+            integration=resolved.external_integration,
         )
 
         return render(

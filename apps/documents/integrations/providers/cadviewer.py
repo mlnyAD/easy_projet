@@ -12,6 +12,8 @@ from apps.documents.services import (
     DocumentAccessTokenService,
 )
 
+from apps.integrations.services.parameters import IntegrationParameters
+
 from ..base import DocumentIntegration
 from ..capabilities import DocumentCapability
 
@@ -75,6 +77,7 @@ class CadViewerAdapter(
         capability: DocumentCapability,
         user,
         return_url: str | None = None,
+        integration=None,
     ) -> dict[str, object]:
         """
         Prépare la configuration d'ouverture CADViewer.
@@ -89,46 +92,20 @@ class CadViewerAdapter(
                 "n'est pas compatible avec CADViewer."
             )
 
-        frontend_url = (
-            settings.CADVIEWER_FRONTEND_URL
-            .strip()
-            .rstrip("/")
+        parameters = IntegrationParameters(
+            integration,
+            self.provider_code,
         )
 
-        backend_url = (
-            settings.CADVIEWER_BACKEND_URL
-            .strip()
-            .rstrip("/")
-        )
-
-        cadviewer_cvkey = (
-            settings.CADVIEWER_CVKEY
-            .strip()
-        )
+        frontend_url = parameters.require("frontend_url").rstrip("/")
+        backend_url = parameters.require("backend_url").rstrip("/")
+        cadviewer_cvkey = parameters.require("cvkey")
 
         easy_projet_public_url = (
             settings.EASY_PROJET_PUBLIC_URL
             .strip()
             .rstrip("/")
         )
-
-        if not frontend_url:
-            raise RuntimeError(
-                "CADVIEWER_FRONTEND_URL "
-                "n'est pas configurée."
-            )
-
-        if not backend_url:
-            raise RuntimeError(
-                "CADVIEWER_BACKEND_URL "
-                "n'est pas configurée."
-            )
-
-        if not cadviewer_cvkey:
-            raise RuntimeError(
-                "CADVIEWER_CVKEY "
-                "n'est pas configurée."
-            )
 
         if not easy_projet_public_url:
             raise RuntimeError(

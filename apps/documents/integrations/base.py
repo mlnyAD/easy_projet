@@ -6,6 +6,7 @@ from abc import ABC, abstractmethod
 from typing import Any
 
 from apps.documents.models import DocumentVersion
+from apps.integrations.models import ExternalIntegration
 
 from .capabilities import DocumentCapability
 
@@ -61,12 +62,16 @@ class DocumentIntegration(ABC):
         capability: DocumentCapability,
         user,
         return_url: str | None = None,
+        integration: ExternalIntegration | None = None,
     ) -> Any:
         """
         Prépare l'ouverture du document avec l'intégration.
 
         return_url permet à une intégration de proposer
         un retour vers la page Easy Projet appelante.
+
+        integration est l'intégration externe sélectionnée pour le
+        client : elle porte les paramètres (adresses, secrets).
         """
 
         raise NotImplementedError

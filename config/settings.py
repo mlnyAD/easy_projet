@@ -268,6 +268,21 @@ ONLYOFFICE_JWT_SECRET = os.environ.get(
 )
 
 # ***********************************
+# Intégrations externes : chiffrement des secrets saisis dans l'IHM
+# ***********************************
+# Clé Fernet (urlsafe base64, 32 octets) posée une seule fois sur le
+# serveur ; générer avec :
+#   python -c "from cryptography.fernet import Fernet; print(Fernet.generate_key().decode())"
+# En développement (DEBUG à l'import des réglages, y compris pour les
+# tests), une clé dérivée de SECRET_KEY est utilisée à défaut ; en
+# production la clé est obligatoire.
+INTEGRATION_SECRETS_ALLOW_DERIVED_KEY = DEBUG
+INTEGRATION_SECRETS_KEY = os.environ.get(
+    "EASY_PROJET_INTEGRATION_SECRETS_KEY",
+    "",
+).strip()
+
+# ***********************************
 # Email
 # ***********************************
 

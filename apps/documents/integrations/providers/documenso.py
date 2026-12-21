@@ -27,6 +27,7 @@ from apps.documents.integrations.signature import (
 )
 from apps.documents.models import SignatureRequest
 from apps.integrations.models import ExternalIntegration
+from apps.integrations.services.parameters import IntegrationParameters
 
 
 class DocumensoIntegrationError(RuntimeError):
@@ -93,9 +94,7 @@ class DocumensoAdapter(SignatureIntegration):
                 "La demande de signature ne contient aucun signataire."
             )
 
-        api_key = self.credential_resolver.resolve(
-            external_integration.credential_reference
-        )
+        api_key = self._get_api_key(external_integration)
 
         base_url = self._get_base_url(
             external_integration
@@ -161,9 +160,7 @@ class DocumensoAdapter(SignatureIntegration):
                 "La demande ne possède pas d'identifiant Documenso."
             )
 
-        api_key = self.credential_resolver.resolve(
-            external_integration.credential_reference
-        )
+        api_key = self._get_api_key(external_integration)
 
         base_url = self._get_base_url(
             external_integration
@@ -200,9 +197,7 @@ class DocumensoAdapter(SignatureIntegration):
                 "La demande ne possède pas d'identifiant Documenso."
             )
 
-        api_key = self.credential_resolver.resolve(
-            external_integration.credential_reference
-        )
+        api_key = self._get_api_key(external_integration)
 
         base_url = self._get_base_url(
             external_integration
@@ -284,6 +279,62 @@ class DocumensoAdapter(SignatureIntegration):
 
         return tuple(signed_documents)
 
+    def _get_api_key(
+        self,
+        external_integration: ExternalIntegration,
+    ) -> str:
+        """
+        Clé d'API saisie dans l'IHM (chiffrée en base) ; à défaut,
+        référence de variable d'environnement (ancien mode).
+        """
+
+        stored = IntegrationParameters(
+            external_integration,
+            self.provider_code,
+        ).get("api_key")
+
+        if stored:
+            return stored
+
+        return self.credential_resolver.resolve(
+            external_integration.credential_reference
+        )
+
+    def _get_webhook_secret(
+        self,
+        external_integration: ExternalIntegration,
+    ) -> str:
+        """
+        Secret des notifications : saisi dans l'IHM, ou référence de
+        variable d'environnement (ancien mode). Chaîne vide si absent.
+        """
+
+        stored = IntegrationParameters(
+            external_integration,
+            self.provider_code,
+        ).get("webhook_secret")
+
+        if stored:
+            return stored
+
+        secret_reference = external_integration.configuration.get(
+            "webhook_secret_reference",
+            "",
+        )
+
+        if not isinstance(secret_reference, str):
+            return ""
+
+        secret_reference = secret_reference.strip()
+
+        if not secret_reference:
+            return ""
+
+        try:
+            return self.credential_resolver.resolve(secret_reference)
+        except ValueError:
+            return ""
+
     def verify_webhook(
         self,
         *,
@@ -300,26 +351,9 @@ class DocumensoAdapter(SignatureIntegration):
 
         del body
 
-        configuration = external_integration.configuration
+        expected_secret = self._get_webhook_secret(external_integration)
 
-        secret_reference = configuration.get(
-            "webhook_secret_reference",
-            "",
-        )
-
-        if not isinstance(secret_reference, str):
-            return False
-
-        secret_reference = secret_reference.strip()
-
-        if not secret_reference:
-            return False
-
-        try:
-            expected_secret = self.credential_resolver.resolve(
-                secret_reference
-            )
-        except ValueError:
+        if not expected_secret:
             return False
 
         normalized_headers = {

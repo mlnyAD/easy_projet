@@ -17,6 +17,7 @@ from apps.documents.models import (
 from apps.documents.services import DocumentService
 from apps.documents.storage import FileSystemDocumentStorage
 from apps.integrations.models import ExternalIntegration
+from apps.integrations.secrets import encrypt_secrets
 from apps.projects.models import (
     Project,
     ProjectMembership,
@@ -236,6 +237,18 @@ class DocumentEditorViewTests(TestCase):
                 name="ONLYOFFICE",
                 priority=10,
                 is_active=True,
+                # Paramètres saisis dans l'IHM : une intégration de
+                # client ne retombe jamais sur les réglages serveur.
+                configuration={
+                    "server_url": "https://onlyoffice.example.com",
+                },
+                encrypted_secrets=encrypt_secrets(
+                    {
+                        "jwt_secret": (
+                            "easy-projet-onlyoffice-test-secret-32chars"
+                        )
+                    }
+                ),
             )
         )
 

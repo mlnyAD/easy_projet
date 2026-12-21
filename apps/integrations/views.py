@@ -8,6 +8,8 @@ from django.urls import reverse
 from django.utils.http import url_has_allowed_host_and_scheme
 from django.db.models import Case, IntegerField, Value, When
 from django.db.models.functions import Coalesce
+from django.shortcuts import redirect
+from django.views import View
 from django.views.generic import ListView
 
 from framework.integrations.django.list_pagination import (
@@ -36,6 +38,7 @@ from .forms import ExternalIntegrationForm
 from .lists import EXTERNAL_INTEGRATION_LIST_DEFINITION
 from .models import ExternalIntegration
 from .services.access import IntegrationAccessService
+from .services.connection_test import apply_result, test_connection
 
 
 def get_allowed_return_url(
@@ -477,6 +480,31 @@ class IntegrationFormMixin:
         kwargs["user"] = self.request.user
         return kwargs
 
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
+
+        context["form_extra_template"] = (
+            "integrations/integration_form_extra.html"
+        )
+
+        integration = getattr(self, "object", None)
+
+        if integration is not None and integration.pk:
+            context["test_integration"] = integration
+            context["test_changes_status"] = (
+                IntegrationAccessService.can_update_integration(
+                    self.request.user,
+                    integration,
+                )
+            )
+            context["test_url"] = reverse(
+                "integrations:test",
+                kwargs={"pk": integration.pk},
+            )
+            context["return_url"] = self.request.get_full_path()
+
+        return context
+
     def get_return_url(self):
         return get_allowed_return_url(
             self.request,
@@ -534,16 +562,17 @@ class ExternalIntegrationUpdateView(
             self.request.user
         )
 
-    def get_object(self, queryset=None):
-        integration = super().get_object(queryset)
+    def can_edit_object(self) -> bool:
+        """
+        Une intégration visible mais non modifiable (globale pour un
+        administrateur client) s'ouvre en lecture seule : on peut y
+        tester la connexion.
+        """
 
-        if not IntegrationAccessService.can_update_integration(
+        return IntegrationAccessService.can_update_integration(
             self.request.user,
-            integration,
-        ):
-            raise PermissionDenied
-
-        return integration
+            self.object,
+        )
 
     def form_valid(self, form):
         response = super().form_valid(form)
@@ -554,3 +583,52 @@ class ExternalIntegrationUpdateView(
         )
 
         return response
+
+
+class ExternalIntegrationTestView(View):
+    """
+    Teste la connexion d'une intégration enregistrée. Le résultat
+    est reporté dans son état de connexion si l'utilisateur peut la
+    modifier ; sinon il est seulement affiché.
+    """
+
+    http_method_names = ["post"]
+
+    def post(self, request, pk):
+        if not request.user.is_authenticated:
+            raise PermissionDenied
+
+        integration = get_object_or_404(
+            IntegrationAccessService.get_visible_integrations(
+                request.user
+            ),
+            pk=pk,
+        )
+
+        result = test_connection(integration)
+
+        # Un utilisateur qui ne peut que consulter l'intégration (une
+        # globale, pour un administrateur client) obtient le résultat
+        # sans modifier l'état partagé par tous les clients.
+        if IntegrationAccessService.can_update_integration(
+            request.user,
+            integration,
+        ):
+            apply_result(integration, result)
+
+        if result.ok is True:
+            messages.success(request, result.message)
+        elif result.ok is False:
+            messages.error(request, result.message)
+        else:
+            messages.info(request, result.message)
+
+        return redirect(
+            get_allowed_return_url(
+                request,
+                default_url=reverse(
+                    "integrations:update",
+                    kwargs={"pk": integration.pk},
+                ),
+            )
+        )

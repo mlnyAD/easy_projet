@@ -1,0 +1,51 @@
+{% if test_integration %}
+<section class="ep-form-section ep-integration-test" style="max-width: 72rem; margin: 1rem auto 0;">
+    <header class="ep-form-section-header">
+        <h2 class="ep-form-section-title">Connexion</h2>
+        <p class="ep-form-section-description">
+            Teste le service avec les paramètres <strong>enregistrés</strong>
+            {% if test_changes_status %}
+                et met à jour l'état de connexion. Enregistrez d'abord vos
+                modifications.
+            {% else %}
+                sans modifier l'état de connexion (lecture seule).
+            {% endif %}
+        </p>
+    </header>
+    <form method="post" action="{{ test_url }}?next={{ return_url|urlencode }}">
+        {% csrf_token %}
+        {% load ep_buttons %}
+        {% ep_button label="Tester la connexion" action="secondary" button_type="submit" icon="plug-zap" %}
+    </form>
+</section>
+{% endif %}
+
+<script>
+document.addEventListener("DOMContentLoaded", () => {
+    const provider = document.querySelector("select[data-provider-codes]");
+    if (!provider) return;
+
+    const codes = JSON.parse(provider.dataset.providerCodes || "{}");
+    const inputs = document.querySelectorAll("[data-param-provider]");
+
+    const refresh = () => {
+        const selected = codes[provider.value] || "";
+        const visibleSections = new Set();
+
+        inputs.forEach((input) => {
+            const section = input.closest(".ep-form-section");
+            if (section && input.dataset.paramProvider === selected) {
+                visibleSections.add(section);
+            }
+        });
+
+        inputs.forEach((input) => {
+            const section = input.closest(".ep-form-section");
+            if (section) section.hidden = !visibleSections.has(section);
+        });
+    };
+
+    provider.addEventListener("change", refresh);
+    refresh();
+});
+</script>

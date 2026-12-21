@@ -19,18 +19,20 @@
 
     {% else %}
 
-        <span
-            class="ep-list-row-action ep-list-row-action-locked"
-            data-tooltip="Fournie par AXCIO-DATA : lecture seule"
-            role="img"
-            aria-label="Lecture seule : intégration globale fournie par AXCIO-DATA"
+        {% url 'integrations:update' row.source_object.pk as view_url %}
+
+        <a
+            href="{{ view_url }}?next={{ return_url|urlencode }}"
+            class="ep-list-row-action"
+            data-tooltip="Fournie par AXCIO-DATA : lecture seule, test de connexion possible"
+            aria-label="Consulter l'intégration globale en lecture seule"
         >
             <i
-                data-lucide="lock"
+                data-lucide="eye"
                 class="ep-list-row-action-icon"
                 aria-hidden="true"
             ></i>
-        </span>
+        </a>
 
     {% endif %}
 

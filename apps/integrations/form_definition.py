@@ -7,6 +7,40 @@ from framework.form import (
 )
 from framework.types.field_width import FieldWidth
 
+from .parameters import PROVIDER_PARAMETERS, form_field_name
+
+
+PROVIDER_LABELS = {
+    "ONLYOFFICE": "ONLYOFFICE",
+    "CADVIEWER": "CADViewer",
+    "DOCUMENSO": "Documenso",
+}
+
+
+def _provider_sections() -> list[SectionDefinition]:
+    """
+    Une section de paramètres par fournisseur ; le script de la page
+    n'affiche que celle du fournisseur choisi.
+    """
+
+    return [
+        SectionDefinition(
+            title=(
+                "Paramètres "
+                f"{PROVIDER_LABELS.get(code, code)}"
+            ),
+            fields=[
+                FieldDefinition(
+                    name=form_field_name(code, spec.name),
+                    width=FieldWidth.XS,
+                    required=False,
+                )
+                for spec in specs
+            ],
+        )
+        for code, specs in PROVIDER_PARAMETERS.items()
+    ]
+
 
 EXTERNAL_INTEGRATION_FORM_DEFINITION = FormDefinition(
     name="external_integration",
@@ -69,5 +103,6 @@ EXTERNAL_INTEGRATION_FORM_DEFINITION = FormDefinition(
                 ),
             ],
         ),
+        *_provider_sections(),
     ],
 )

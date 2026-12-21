@@ -125,6 +125,16 @@ class ExternalIntegration(TimeStampedModel):
         ),
     )
 
+    encrypted_secrets = models.TextField(
+        blank=True,
+        editable=False,
+        verbose_name="Secrets chiffrés",
+        help_text=(
+            "Secrets saisis dans l'IHM, chiffrés avec la clé du "
+            "serveur. Jamais affichés."
+        ),
+    )
+
     credential_reference = models.CharField(
         max_length=INTEGRATION_CREDENTIAL_REFERENCE_LENGTH,
         blank=True,
