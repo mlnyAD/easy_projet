@@ -322,21 +322,34 @@ class LicenseAccessViewTests(TestCase):
             403,
         )
 
-    def test_client_admin_update_returns_403(self):
+    def test_client_admin_opens_license_read_only(self):
+        """
+        La licence s'ouvre en lecture seule (consultation) ;
+        toute écriture est refusée.
+        """
+
         self.login(self.client_admin)
 
-        response = self.client.get(
-            reverse(
-                "licenses:update",
-                kwargs={
-                    "pk": self.license_a.pk,
-                },
-            )
+        url = reverse(
+            "licenses:update",
+            kwargs={
+                "pk": self.license_a.pk,
+            },
         )
 
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["form_view"].is_readonly)
+
+        before = License.objects.get(pk=self.license_a.pk)
+
+        response = self.client.post(url, {})
+
+        self.assertEqual(response.status_code, 403)
         self.assertEqual(
-            response.status_code,
-            403,
+            License.objects.get(pk=self.license_a.pk).updated_at,
+            before.updated_at,
         )
 
     # ------------------------------------------------------------------
@@ -377,21 +390,34 @@ class LicenseAccessViewTests(TestCase):
             403,
         )
 
-    def test_project_manager_update_returns_403(self):
+    def test_project_manager_opens_license_read_only(self):
+        """
+        La licence s'ouvre en lecture seule (consultation) ;
+        toute écriture est refusée.
+        """
+
         self.login(self.project_manager)
 
-        response = self.client.get(
-            reverse(
-                "licenses:update",
-                kwargs={
-                    "pk": self.license_b.pk,
-                },
-            )
+        url = reverse(
+            "licenses:update",
+            kwargs={
+                "pk": self.license_b.pk,
+            },
         )
 
+        response = self.client.get(url)
+
+        self.assertEqual(response.status_code, 200)
+        self.assertTrue(response.context["form_view"].is_readonly)
+
+        before = License.objects.get(pk=self.license_b.pk)
+
+        response = self.client.post(url, {})
+
+        self.assertEqual(response.status_code, 403)
         self.assertEqual(
-            response.status_code,
-            403,
+            License.objects.get(pk=self.license_b.pk).updated_at,
+            before.updated_at,
         )
 
     # ------------------------------------------------------------------
@@ -432,19 +458,20 @@ class LicenseAccessViewTests(TestCase):
             403,
         )
 
-    def test_standard_user_update_returns_403(self):
+    def test_standard_user_cannot_reach_any_license(self):
+        """
+        Aucune licence n'est visible : la page n'existe pas pour lui
+        (404, sans révéler l'existence de la licence).
+        """
+
         self.login(self.standard_user)
 
-        response = self.client.get(
-            reverse(
-                "licenses:update",
-                kwargs={
-                    "pk": self.license_a.pk,
-                },
-            )
+        url = reverse(
+            "licenses:update",
+            kwargs={
+                "pk": self.license_a.pk,
+            },
         )
 
-        self.assertEqual(
-            response.status_code,
-            403,
-        )
+        self.assertEqual(self.client.get(url).status_code, 404)
+        self.assertIn(self.client.post(url, {}).status_code, (403, 404))

@@ -11,6 +11,8 @@ from apps.catalogs.models import (
     CatalogType,
     CatalogValue,
 )
+from apps.companies.models import Company
+from apps.users.models import User
 
 
 class IncrementalCatalogViewTests(TestCase):
@@ -59,6 +61,18 @@ class IncrementalCatalogViewTests(TestCase):
         cls.url = reverse(
             "catalogs:incremental-create"
         )
+
+        cls.user = User.objects.create(
+            company=Company.objects.create(name="Société test catalogues"),
+            email="incremental-catalogs@example.com",
+            first_name="Test",
+            last_name="Catalogue",
+        )
+
+    def setUp(self) -> None:
+        # Le service est réservé aux utilisateurs connectés
+        # (LoginRequiredMiddleware).
+        self.client.force_login(self.user)
 
     def post_json(
         self,
@@ -232,4 +246,17 @@ class IncrementalCatalogViewTests(TestCase):
         self.assertEqual(
             response.status_code,
             405,
+        )
+
+    def test_anonymous_user_is_redirected_to_login(self):
+        self.client.logout()
+
+        response = self.post_json(
+            catalog_code="TEST_INCREMENTAL",
+            label="Valeur anonyme",
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertFalse(
+            CatalogValue.objects.filter(label="Valeur anonyme").exists()
         )
