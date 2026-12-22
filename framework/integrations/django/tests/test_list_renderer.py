@@ -13,6 +13,7 @@ import django
 
 django.setup()
 
+from django.contrib.auth.models import AnonymousUser
 from django.http import HttpRequest, HttpResponse
 
 from framework.integrations.django import (
@@ -29,6 +30,9 @@ from framework.viewmodel import (
 class DjangoListRendererTests(unittest.TestCase):
     def setUp(self) -> None:
         self.request = HttpRequest()
+        # Les gabarits de page (menu, barre supérieure) lisent
+        # request.user.
+        self.request.user = AnonymousUser()
 
         self.pagination = PaginationViewModel(
             page=1,
