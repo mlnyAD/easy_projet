@@ -16,6 +16,8 @@ La présentation correspondante est définie dans :
 
 from __future__ import annotations
 
+from urllib.parse import quote
+
 from django import template
 
 from framework.viewmodel.column import ViewColumn
@@ -97,13 +99,18 @@ def ep_row_action(
     url: str,
     label: str,
     icon: str,
+    next: str | None = None,
 ) -> dict:
     """
     Action de ligne réduite à une icône.
 
     Le libellé est affiché en infobulle au survol et sert de nom
-    accessible au lien.
+    accessible au lien. Si ``next`` est fourni, il est ajouté à l'URL
+    pour revenir à la liste après l'action.
     """
+
+    if next:
+        url = f"{url}?next={quote(str(next), safe='')}"
 
     return {
         "url": url,

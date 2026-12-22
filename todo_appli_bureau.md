@@ -139,8 +139,8 @@ Simplification Tailwind (2026-12-20) : 236 suites d'utilitaires remplacées par 
 Responsive : à vérifier sur chaque écran migré (listes EDF : défilement horizontal du tableau ; infobulle d'action ouverte vers la gauche).
 Boutons : ajouter un style secondaire discret (contour fin) à buttons.css ; aujourd'hui seuls execute / cancel / danger existent.
 Cartes : composant ep-card (non retenu pour les listes) à reconsidérer pour les tableaux de bord de l'application bureau.
-Listes : migrer les 14 vues existantes vers framework/integrations/django/list_view.py (EPListViewMixin) : supprime ~800 lignes dupliquées.
-Listes : remplacer les 14 gabarits *_actions.html par la balise {% ep_row_action %} (icône + infobulle data-tooltip).
+Listes : FAIT (2026-12-22) - 14 vues migrées vers EPListViewMixin (réunions, OPR, réserves, projets, risques, tâches, lots, sociétés, intégrations, licences, utilisateurs, corbeille documents) ; point d'extension prepare_page_rows ; le mixin utilise désormais DjangoListViewModelBuilder (dates en heure locale). Restent hors mixin : rattachements client d'un utilisateur (liste simple), todos.
+Listes : FAIT en grande partie (2026-12-22) - {% ep_row_action %} (paramètre next ajouté) dans 11 gabarits d'actions ; restent user_actions, document_trash_actions et todo_actions (plusieurs actions/formulaires/conditions).
 Listes : vérifier le POST « Colonnes affichées » sur les listes de configuration client (non testé).
 
 ### Boites de dialogue

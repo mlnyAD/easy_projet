@@ -1,14 +1,7 @@
+{% load ep_lists %}
 
+{% url 'tasks:update' row.source_object.pk as action_url %}
 
-<a
-    href="{% url 'tasks:update' row.source_object.pk %}?next={{ return_url|urlencode }}"
-    class="ep-list-row-action"
-    data-tooltip="Ouvrir la tâche"
-    aria-label="Ouvrir la tâche"
->
-    <i
-        data-lucide="pen"
-        class="ep-list-row-action-icon"
-        aria-hidden="true"
-    ></i>
-</a>
+<div class="ep-list-row-actions">
+    {% ep_row_action url=action_url label="Ouvrir la tâche" icon="pen" next=return_url %}
+</div>

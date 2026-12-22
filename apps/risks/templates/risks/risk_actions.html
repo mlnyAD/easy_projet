@@ -1,18 +1,7 @@
+{% load ep_lists %}
 
+{% url 'risks:update' row.source_object.pk as action_url %}
 
 <div class="ep-list-row-actions">
-
-    <a
-        href="{% url 'risks:update' row.source_object.pk %}?next={{ return_url|urlencode }}"
-        class="ep-list-row-action"
-        data-tooltip="Ouvrir le risque"
-        aria-label="Ouvrir le risque"
-    >
-        <i
-            data-lucide="pen"
-            class="ep-list-row-action-icon"
-            aria-hidden="true"
-        ></i>
-    </a>
-
+    {% ep_row_action url=action_url label="Ouvrir le risque" icon="pen" next=return_url %}
 </div>

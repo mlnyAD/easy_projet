@@ -20,29 +20,17 @@ from django.contrib.auth.mixins import (
 from urllib.parse import quote
 from django.db.models import Prefetch
 from datetime import timedelta
-from framework.integrations.django.list_pagination import (
-    EPListPaginationMixin,
-)
-from framework.integrations.django.list_preferences import (
-    EPListPreferencesMixin,
-)
-from framework.integrations.django.list_sorting import (
-    EPListSortingMixin,
-)
 from django.db.models import Sum
 from apps.core.models import ClientEnvironment
 from apps.tasks.models import Task, TaskAssignment
 
+from framework.integrations.django.list_view import EPListViewMixin
 from framework.integrations.django.views import (
     EPCreateView,
     EPUpdateView,
 )
 
-from framework.runtime import EPList, ListPage
 
-from framework.integrations.django.viewmodel import (
-    DjangoListViewModelBuilder,
-)
 from apps.client_configuration.models import (
     DocumentFolderTemplate,
 )
@@ -113,9 +101,7 @@ class ProjectAccessListQuerysetMixin:
 
 
 class ProjectListView(
-    EPListSortingMixin,
-    EPListPreferencesMixin,
-    EPListPaginationMixin,
+    EPListViewMixin,
     ProjectAccessListQuerysetMixin,
     ListView,
 ):
@@ -331,12 +317,8 @@ class ProjectListView(
             )
         )
 
-    def get_context_data(self, **kwargs):
-        context = super().get_context_data(**kwargs)
-
-        django_page = context["page_obj"]
-
-        page_projects = tuple(django_page.object_list)
+    def prepare_page_rows(self, rows):
+        page_projects = rows
 
         # ProjectListView.get_context_data()
         administrable_project_ids = (
@@ -362,47 +344,11 @@ class ProjectListView(
             else:
                 project.responsible_project_manager = None
 
-        runtime = EPList(
-            definition=PROJECT_LIST_DEFINITION,
-            rows=django_page.object_list,
-        )
+        return rows
 
-        framework_page = ListPage(
-            rows=tuple(django_page.object_list),
-            page=django_page.number,
-            page_size=django_page.paginator.per_page,
-            total_items=django_page.paginator.count,
-            total_pages=django_page.paginator.num_pages,
-            has_previous=django_page.has_previous(),
-            has_next=django_page.has_next(),
-        )
+    def get_context_data(self, **kwargs):
+        context = super().get_context_data(**kwargs)
 
-        visible_column_identifiers = self.get_visible_column_identifiers()
-
-        sort_by = self.get_sort_by()
-        sort_descending = self.get_sort_descending()
-
-        list_view = DjangoListViewModelBuilder().build(
-            runtime=runtime,
-            page=framework_page,
-            sort_by=sort_by,
-            descending=sort_descending,
-            visible_column_identifiers=(visible_column_identifiers),
-        )
-
-        context["list_view"] = list_view
-
-        # Alias temporaire pour compatibilité avec les tests existants.
-        context["list"] = list_view
-
-        context["list_definition"] = self.get_list_definition()
-
-        context["visible_column_identifiers"] = visible_column_identifiers
-
-        context["can_save_list_preferences"] = self.request.user.is_authenticated
-
-        context["sort_by"] = sort_by
-        context["sort_descending"] = sort_descending
 
         context["filter_owner_companies"] = self.get_filter_owner_companies()
 

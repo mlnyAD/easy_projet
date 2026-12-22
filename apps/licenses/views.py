@@ -16,22 +16,10 @@ from django.views.generic import (
 )
 from apps.catalogs.models import CatalogValue
 from apps.companies.models import Company
-from framework.integrations.django.list_pagination import (
-    EPListPaginationMixin,
-)
+from framework.integrations.django.list_view import EPListViewMixin
 from framework.integrations.django.views import (
     EPCreateView,
     EPUpdateView,
-)
-from framework.runtime import EPList, ListPage
-from framework.viewmodel.builder import (
-    ListViewModelBuilder,
-)
-from framework.integrations.django.list_preferences import (
-    EPListPreferencesMixin,
-)
-from framework.integrations.django.list_sorting import (
-    EPListSortingMixin,
 )
 from .form_definition import (
     LICENSE_FORM_DEFINITION,
@@ -43,9 +31,7 @@ from .services.access import LicenseAccessService
 
 
 class LicenseListView(
-    EPListSortingMixin,
-    EPListPreferencesMixin,
-    EPListPaginationMixin,
+    EPListViewMixin,
     ListView,
 ):
     model = License
@@ -236,60 +222,7 @@ class LicenseListView(
         context = super().get_context_data(
             **kwargs,
         )
-
-        django_page = context["page_obj"]
-
-        runtime = EPList(
-            definition=self.list_definition,
-            rows=django_page.object_list,
-        )
-
-        framework_page = ListPage(
-            rows=tuple(
-                django_page.object_list,
-            ),
-            page=django_page.number,
-            page_size=django_page.paginator.per_page,
-            total_items=django_page.paginator.count,
-            total_pages=django_page.paginator.num_pages,
-            has_previous=django_page.has_previous(),
-            has_next=django_page.has_next(),
-        )
-
-        visible_column_identifiers = (
-            self.get_visible_column_identifiers()
-        )
-
-        sort_by = self.get_sort_by()
-        sort_descending = self.get_sort_descending()
-
-        list_view = ListViewModelBuilder().build(
-            runtime=runtime,
-            page=framework_page,
-            sort_by=sort_by,
-            descending=sort_descending,
-            visible_column_identifiers=(
-                visible_column_identifiers
-            ),
-        )
-
-        context["list_view"] = list_view
-        context["list"] = list_view
-
-        context["list_definition"] = (
-            self.get_list_definition()
-        )
-
-        context["visible_column_identifiers"] = (
-            visible_column_identifiers
-        )
-
-        context["can_save_list_preferences"] = (
-            self.request.user.is_authenticated
-        )
-
-        context["sort_by"] = sort_by
-        context["sort_descending"] = sort_descending
+
 
         context["filter_companies"] = (
             self.get_filter_companies()

@@ -1,14 +1,5 @@
+{% load ep_lists %}
 
+{% url 'companies:update' row.source_object.pk as update_url %}
 
-<a
-    href="{% url 'companies:update' row.source_object.pk %}?next={{ request.get_full_path|urlencode }}"
-    class="ep-list-row-action"
-    data-tooltip="Modifier"
-    aria-label="Modifier la société"
->
-    <i
-        data-lucide="pen"
-        class="ep-list-row-action-icon"
-        aria-hidden="true"
-    ></i>
-</a>
+{% ep_row_action url=update_url label="Modifier la société" icon="pen" next=request.get_full_path %}

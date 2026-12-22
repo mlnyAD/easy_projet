@@ -29,32 +29,20 @@ from apps.projects.services.authorization import (
     ProjectAuthorizationService,
 )
 
-from framework.integrations.django.list_preferences import (
-    EPListPreferencesMixin,
-)
 
-from framework.integrations.django.list_sorting import (
-    EPListSortingMixin,
-)
 
 from apps.work.models import WorkPackage
 
+from framework.integrations.django.list_view import EPListViewMixin
 from framework.form import FormMode
 
-from framework.integrations.django.list_pagination import (
-    EPListPaginationMixin,
-)
 
 from framework.integrations.django.views import (
     EPCreateView,
     EPUpdateView,
 )
 
-from framework.runtime import EPList, ListPage
 
-from framework.integrations.django.viewmodel import (
-    DjangoListViewModelBuilder,
-)
 
 from apps.catalogs.models import CatalogValue
 
@@ -150,9 +138,7 @@ def build_task_assignment_context(
 
 
 class TaskListView(
-    EPListSortingMixin,
-    EPListPreferencesMixin,
-    EPListPaginationMixin,
+    EPListViewMixin,
     ListView,
 ):
     """
@@ -436,20 +422,8 @@ class TaskListView(
 
         return queryset
 
-    def get_context_data(
-        self,
-        **kwargs,
-    ):
-
-        context = super().get_context_data(
-            **kwargs,
-        )
-
-        django_page = context["page_obj"]
-
-        page_tasks = tuple(
-            django_page.object_list,
-        )
+    def prepare_page_rows(self, rows):
+        page_tasks = rows
 
         consumed_hours_by_task = TaskWorkloadService.get_consumed_hours_by_task(
             task_ids=(task.pk for task in page_tasks),
@@ -476,48 +450,17 @@ class TaskListView(
 
             task.can_work = task.work_package.project_id in workable_project_ids
 
-        runtime = EPList(
-            definition=self.list_definition,
-            rows=page_tasks,
+        return rows
+
+    def get_context_data(
+        self,
+        **kwargs,
+    ):
+
+        context = super().get_context_data(
+            **kwargs,
         )
 
-        framework_page = ListPage(
-            rows=page_tasks,
-            page=django_page.number,
-            page_size=django_page.paginator.per_page,
-            total_items=django_page.paginator.count,
-            total_pages=django_page.paginator.num_pages,
-            has_previous=django_page.has_previous(),
-            has_next=django_page.has_next(),
-        )
-
-        visible_column_identifiers = self.get_visible_column_identifiers()
-
-        sort_by = self.get_sort_by()
-
-        sort_descending = self.get_sort_descending()
-
-        list_view = DjangoListViewModelBuilder().build(
-            runtime=runtime,
-            page=framework_page,
-            sort_by=sort_by,
-            descending=sort_descending,
-            visible_column_identifiers=(visible_column_identifiers),
-        )
-
-        context["list_view"] = list_view
-
-        context["list"] = list_view
-
-        context["list_definition"] = self.get_list_definition()
-
-        context["visible_column_identifiers"] = visible_column_identifiers
-
-        context["can_save_list_preferences"] = self.request.user.is_authenticated
-
-        context["sort_by"] = sort_by
-
-        context["sort_descending"] = sort_descending
 
         context["filter_projects"] = self.get_filter_projects()
 
@@ -549,7 +492,9 @@ class TaskListView(
 
         context["return_url"] = self.request.get_full_path()
 
-        if workable_projects.exists():
+        if ProjectAuthorizationService.get_workable_projects(
+            self.request.user,
+        ).exists():
             context["page_action_label"] = "Nouvelle tâche"
 
             context["page_action_icon"] = "plus"

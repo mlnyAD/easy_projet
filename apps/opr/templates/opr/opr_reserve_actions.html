@@ -1,12 +1,7 @@
+{% load ep_lists %}
 
+{% url 'opr:reserve-update' row.source_object.pk as action_url %}
 
 <div class="ep-list-row-actions">
-    <a
-        href="{% url 'opr:reserve-update' row.source_object.pk %}?next={{ return_url|urlencode }}"
-        class="ep-list-row-action"
-        data-tooltip="Ouvrir la réserve"
-        aria-label="Ouvrir la réserve"
-    >
-        <i data-lucide="pen" class="ep-list-row-action-icon" aria-hidden="true"></i>
-    </a>
+    {% ep_row_action url=action_url label="Ouvrir la réserve" icon="pen" next=return_url %}
 </div>

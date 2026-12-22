@@ -6,6 +6,7 @@ tri, préférences de colonnes, pagination puis construction du
 ViewModel consommé par ``edf/list/list.html``.
 
 Une vue de liste n'a plus qu'à fournir :
+- ``prepare_page_rows`` si les lignes de la page doivent être enrichies ;
 - ``model`` et ``list_definition`` ;
 - son queryset (``get_queryset``) ;
 - les gabarits d'actions de ligne et de filtres éventuels.
@@ -19,11 +20,13 @@ from framework.integrations.django.list_pagination import (
 from framework.integrations.django.list_preferences import (
     EPListPreferencesMixin,
 )
+from framework.integrations.django.viewmodel import (
+    DjangoListViewModelBuilder,
+)
 from framework.integrations.django.list_sorting import (
     EPListSortingMixin,
 )
 from framework.runtime import EPList, ListPage
-from framework.viewmodel.builder import ListViewModelBuilder
 
 
 class EPListViewMixin(
@@ -44,18 +47,30 @@ class EPListViewMixin(
     def get_list_filters_template(self) -> str | None:
         return self.list_filters_template
 
+    def prepare_page_rows(self, rows: tuple) -> tuple:
+        """
+        Point d'extension : enrichit les lignes de la page courante
+        (attributs calculés, droits par ligne...) avant la construction
+        du ViewModel.
+        """
+        return rows
+
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
         django_page = context["page_obj"]
 
+        page_rows = self.prepare_page_rows(
+            tuple(django_page.object_list)
+        )
+
         runtime = EPList(
             definition=self.list_definition,
-            rows=django_page.object_list,
+            rows=page_rows,
         )
 
         framework_page = ListPage(
-            rows=tuple(django_page.object_list),
+            rows=page_rows,
             page=django_page.number,
             page_size=django_page.paginator.per_page,
             total_items=django_page.paginator.count,
@@ -70,7 +85,7 @@ class EPListViewMixin(
         sort_by = self.get_sort_by()
         sort_descending = self.get_sort_descending()
 
-        list_view = ListViewModelBuilder().build(
+        list_view = DjangoListViewModelBuilder().build(
             runtime=runtime,
             page=framework_page,
             sort_by=sort_by,

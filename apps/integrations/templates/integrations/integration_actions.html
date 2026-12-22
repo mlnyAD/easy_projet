@@ -1,39 +1,11 @@
+{% load ep_lists %}
+
+{% url 'integrations:update' row.source_object.pk as update_url %}
+
 <div class="ep-list-row-actions">
-
     {% if row.source_object.can_edit %}
-
-        {% url 'integrations:update' row.source_object.pk as update_url %}
-
-        <a
-            href="{{ update_url }}?next={{ return_url|urlencode }}"
-            class="ep-list-row-action"
-            data-tooltip="Modifier"
-            aria-label="Modifier l'intégration"
-        >
-            <i
-                data-lucide="pen"
-                class="ep-list-row-action-icon"
-                aria-hidden="true"
-            ></i>
-        </a>
-
+        {% ep_row_action url=update_url label="Modifier l'intégration" icon="pen" next=return_url %}
     {% else %}
-
-        {% url 'integrations:update' row.source_object.pk as view_url %}
-
-        <a
-            href="{{ view_url }}?next={{ return_url|urlencode }}"
-            class="ep-list-row-action"
-            data-tooltip="Fournie par AXCIO-DATA : lecture seule, test de connexion possible"
-            aria-label="Consulter l'intégration globale en lecture seule"
-        >
-            <i
-                data-lucide="eye"
-                class="ep-list-row-action-icon"
-                aria-hidden="true"
-            ></i>
-        </a>
-
+        {% ep_row_action url=update_url label="Fournie par AXCIO-DATA : lecture seule, test de connexion possible" icon="eye" next=return_url %}
     {% endif %}
-
 </div>

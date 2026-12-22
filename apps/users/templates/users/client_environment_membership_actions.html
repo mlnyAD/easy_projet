@@ -1,18 +1,7 @@
+{% load ep_lists %}
 
+{% url 'users:client-environment-membership-update' target_user.pk row.source_object.pk as update_url %}
 
 <div class="ep-list-row-actions">
-
-    <a
-        href="{% url 'users:client-environment-membership-update' target_user.pk row.source_object.pk %}"
-        class="ep-list-row-action"
-        data-tooltip="Modifier le rattachement"
-        aria-label="Modifier le rattachement client"
-    >
-        <i
-            data-lucide="pen"
-            class="ep-list-row-action-icon"
-            aria-hidden="true"
-        ></i>
-    </a>
-
+    {% ep_row_action url=update_url label="Modifier le rattachement" icon="pen" %}
 </div>

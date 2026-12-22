@@ -1,31 +1,9 @@
+{% load ep_lists %}
 
+{% url 'tasks:list-by-work-package' row.source_object.pk as tasks_url %}
+{% url 'work:update' row.source_object.pk as update_url %}
 
 <div class="ep-list-row-actions">
-
-    <a
-        href="{% url 'tasks:list-by-work-package' row.source_object.pk %}"
-        class="ep-list-row-action"
-        data-tooltip="Afficher les tâches"
-        aria-label="Afficher les tâches du lot"
-    >
-        <i
-            data-lucide="list-checks"
-            class="ep-list-row-action-icon"
-            aria-hidden="true"
-        ></i>
-    </a>
-
-    <a
-        href="{% url 'work:update' row.source_object.pk %}?next={{ return_url|urlencode }}"
-        class="ep-list-row-action"
-        data-tooltip="Ouvrir le lot de travaux"
-        aria-label="Ouvrir le lot de travaux"
-    >
-        <i
-            data-lucide="pen"
-            class="ep-list-row-action-icon"
-            aria-hidden="true"
-        ></i>
-    </a>
-
+    {% ep_row_action url=tasks_url label="Afficher les tâches" icon="list-checks" %}
+    {% ep_row_action url=update_url label="Ouvrir le lot de travaux" icon="pen" next=return_url %}
 </div>

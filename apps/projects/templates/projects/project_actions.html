@@ -1,35 +1,12 @@
+{% load ep_lists %}
 
+{% url 'projects:workspace' row.source_object.pk as workspace_url %}
+{% url 'projects:update' row.source_object.pk as update_url %}
 
 <div class="ep-list-row-actions">
-
-    <a
-        href="{% url 'projects:workspace' row.source_object.pk %}"
-        class="ep-list-row-action"
-        data-tooltip="Ouvrir le projet"
-        aria-label="Ouvrir l'environnement du projet"
-    >
-        <i
-            data-lucide="folder-open"
-            class="ep-list-row-action-icon"
-            aria-hidden="true"
-        ></i>
-    </a>
+    {% ep_row_action url=workspace_url label="Ouvrir le projet" icon="folder-open" %}
 
     {% if row.source_object.can_administer %}
-
-        <a
-            href="{% url 'projects:update' row.source_object.pk %}?next={{ request.get_full_path|urlencode }}"
-            class="ep-list-row-action"
-            data-tooltip="Modifier le projet"
-            aria-label="Modifier le projet"
-        >
-            <i
-                data-lucide="pen"
-                class="ep-list-row-action-icon"
-                aria-hidden="true"
-            ></i>
-        </a>
-
+        {% ep_row_action url=update_url label="Modifier le projet" icon="pen" next=request.get_full_path %}
     {% endif %}
-
 </div>

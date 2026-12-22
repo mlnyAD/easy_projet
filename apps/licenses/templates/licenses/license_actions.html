@@ -1,37 +1,11 @@
+{% load ep_lists %}
 
+{% url 'licenses:update' row.source_object.pk as update_url %}
 
 <div class="ep-list-row-actions">
-
     {% if can_update_license %}
-
-        <a
-            href="{% url 'licenses:update' row.source_object.pk %}?next={{ request.get_full_path|urlencode }}"
-            class="ep-list-row-action"
-            data-tooltip="Modifier"
-            aria-label="Modifier la licence"
-        >
-            <i
-                data-lucide="pen"
-                class="ep-list-row-action-icon"
-                aria-hidden="true"
-            ></i>
-        </a>
-
+        {% ep_row_action url=update_url label="Modifier la licence" icon="pen" next=request.get_full_path %}
     {% else %}
-
-        <a
-            href="{% url 'licenses:update' row.source_object.pk %}?next={{ request.get_full_path|urlencode }}"
-            class="ep-list-row-action"
-            data-tooltip="Consulter"
-            aria-label="Consulter la licence"
-        >
-            <i
-                data-lucide="eye"
-                class="ep-list-row-action-icon"
-                aria-hidden="true"
-            ></i>
-        </a>
-
+        {% ep_row_action url=update_url label="Consulter la licence" icon="eye" next=request.get_full_path %}
     {% endif %}
-
 </div>
