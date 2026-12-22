@@ -3787,6 +3787,22 @@ html.dark .ep-list-filter-select:hover {
 .dark .ep-checklist-item:hover {
   background-color: var(--color-axcio-surface-alt-dark);
 }
+.ep-versions-changes {
+  white-space: pre-line;
+}
+.ep-versions-inline {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem 2.5rem;
+}
+.ep-versions-inline-item {
+  display: flex;
+  align-items: baseline;
+  gap: 0.5rem;
+}
+.ep-versions-inline-item .ep-fact-value {
+  margin-top: 0;
+}
 .ep-toast-container {
   pointer-events: none;
   position: fixed;

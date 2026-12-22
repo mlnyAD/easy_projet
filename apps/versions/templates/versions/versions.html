@@ -1,0 +1,116 @@
+{% extends "layout/base.html" %}
+{% load ep_forms %}
+
+{% block title %}
+    Versions — Easy Projet
+{% endblock %}
+
+{% block content %}
+
+    <div class="ep-page">
+
+        {% include "edf/page/header.html" %}
+
+        <div class="ep-stack">
+
+            <section aria-labelledby="commercial-versions-title">
+                <h2 id="commercial-versions-title" class="ep-card-title">
+                    Versions commerciales
+                </h2>
+
+                {% include "edf/list/list.html" %}
+            </section>
+
+            <section class="ep-card" aria-labelledby="software-version-title">
+                <div class="ep-card-header">
+                    <h2 id="software-version-title" class="ep-card-title">Version logicielle</h2>
+                </div>
+                <dl class="ep-versions-inline ep-card-body">
+                    <div class="ep-versions-inline-item">
+                        <dt class="ep-fact-label">Numéro de développement</dt>
+                        <dd class="ep-fact-value">{{ software.version|default:"—" }}{% if software.status %} ({{ software.status }}){% endif %}</dd>
+                    </div>
+                    <div class="ep-versions-inline-item">
+                        <dt class="ep-fact-label">Construction (commit)</dt>
+                        <dd class="ep-fact-value">{{ software.build|default:"non disponible" }}{% if software.build_date %} — {{ software.build_date }}{% endif %}</dd>
+                    </div>
+                    <div class="ep-versions-inline-item">
+                        <dt class="ep-fact-label">Environnement technique</dt>
+                        <dd class="ep-fact-value">Python {{ software.python }} · Django {{ software.django }}</dd>
+                    </div>
+                </dl>
+            </section>
+
+            <section class="ep-card" aria-labelledby="database-updates-title">
+                <div class="ep-card-header">
+                    <h2 id="database-updates-title" class="ep-card-title">Dernières mises à jour de la base de données</h2>
+                </div>
+
+                {% if database_updates %}
+                    <div class="ep-list-table-container ep-list-table-embedded">
+                        <table class="ep-list-table">
+                            <thead class="ep-list-header">
+                                <tr>
+                                    <th class="ep-list-header-cell">Application</th>
+                                    <th class="ep-list-header-cell">Migration</th>
+                                    <th class="ep-list-header-cell">Appliquée le</th>
+                                </tr>
+                            </thead>
+                            <tbody class="ep-list-body">
+                                {% for update in database_updates %}
+                                    <tr class="ep-list-row">
+                                        <td class="ep-list-cell">{{ update.app }}</td>
+                                        <td class="ep-list-cell">{{ update.name }}</td>
+                                        <td class="ep-list-cell">{{ update.applied|date:"d/m/Y H:i" }}</td>
+                                    </tr>
+                                {% endfor %}
+                            </tbody>
+                        </table>
+                    </div>
+                {% else %}
+                    <p class="ep-card-empty ep-text-muted">Aucune mise à jour enregistrée.</p>
+                {% endif %}
+            </section>
+
+        </div>
+
+    </div>
+
+    {% if can_manage_versions and version_form %}
+        <dialog
+            id="version-dialog"
+            class="ep-dialog"
+            aria-labelledby="version-dialog-title"
+            
+        >
+            <form method="post" action="{{ version_form_action }}" class="ep-dialog-body" novalidate>
+                {% csrf_token %}
+
+                <h2 id="version-dialog-title" class="ep-dialog-title">{{ version_dialog_title }}</h2>
+
+                <div class="ep-stack">
+                    {% ep_form_field version_form.version %}
+                    {% ep_form_field version_form.released_on %}
+                    {% ep_form_field version_form.changes %}
+                </div>
+
+                <div class="ep-form-actions mt-5">
+                    <a href="{% url 'versions:list' %}" class="ep-button ep-button-cancel">
+                        Annuler
+                    </a>
+                    <button type="submit" class="ep-button ep-button-execute">
+                        Enregistrer
+                    </button>
+                </div>
+            </form>
+        </dialog>
+
+        <script>
+            document.addEventListener("DOMContentLoaded", function () {
+                const dialog = document.getElementById("version-dialog");
+                if (dialog) { dialog.showModal(); }
+            });
+        </script>
+    {% endif %}
+
+{% endblock %}

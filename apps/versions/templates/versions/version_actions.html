@@ -1,0 +1,5 @@
+{% load ep_lists %}
+
+{% url 'versions:update' row.source_object.pk as update_url %}
+
+{% ep_row_action url=update_url label="Corriger la version" icon="pen" %}

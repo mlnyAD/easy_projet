@@ -56,6 +56,7 @@ INSTALLED_APPS = [
     "apps.catalogs",
     "apps.companies",
     "apps.licenses",
+    "apps.versions",
     "apps.projects",
     "apps.work",
     "apps.reporting",

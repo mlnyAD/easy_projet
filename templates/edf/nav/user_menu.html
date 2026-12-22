@@ -27,16 +27,14 @@
                 <span>Support</span>
             </button>
 
-            <div class="ep-text-muted-xs ep-user-version">
-                <div class="ep-user-version-title">
-                    <i data-lucide="info" class="ep-nav-icon-sm" aria-hidden="true"></i>
-                    <span>Easy Projet</span>
-                </div>
-                <div class="ep-user-version-lines">
-                    {% include "layout/version_lines.html" %}
-                </div>
-            </div>
+            <a href="{% url 'versions:list' %}" class="ep-menu-item">
+                <i data-lucide="info" class="ep-nav-icon-sm" aria-hidden="true"></i>
+                <span>Versions</span>
+            </a>
 
+            <div class="ep-text-muted-xs ep-user-version">
+                {% include "layout/version_lines.html" %}
+            </div>
             <div class="ep-divider ep-user-separator"></div>
 
             <form method="post" action="{% url 'users:logout' %}">

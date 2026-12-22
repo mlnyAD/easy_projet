@@ -1,0 +1,31 @@
+<form
+    method="get"
+    action="{% url 'versions:list' %}"
+    class="ep-list-filter-form"
+>
+    {% if sort_by %}
+        <input type="hidden" name="sort" value="{{ sort_by }}">
+    {% endif %}
+
+    <input
+        type="hidden"
+        name="direction"
+        value="{% if sort_descending %}desc{% else %}asc{% endif %}"
+    >
+
+    <span class="ep-list-filters-title">Filtres</span>
+
+    <label for="version-filter-q" class="ep-list-filter-label">Recherche</label>
+
+    <input
+        id="version-filter-q"
+        type="search"
+        name="q"
+        value="{{ search_term }}"
+        class="ep-list-filter-select"
+        placeholder="Version ou fonctionnalité"
+        aria-label="Rechercher une version commerciale"
+    >
+
+    <button type="submit" class="ep-button ep-button-execute">Filtrer</button>
+</form>

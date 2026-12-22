@@ -439,3 +439,27 @@
 .dark .ep-checklist-item:hover {
     background-color: var(--color-axcio-surface-alt-dark);
 }
+
+
+/* Texte libre multiligne d'un tableau (ex. fonctionnalités d'une version). */
+.ep-versions-changes {
+    white-space: pre-line;
+}
+
+/* Informations d'un même bloc : chaque « libellé : valeur » sur une seule ligne,
+   les éléments étant côte à côte (retour à la ligne si l'écran est étroit). */
+.ep-versions-inline {
+    display: flex;
+    flex-wrap: wrap;
+    gap: 0.5rem 2.5rem;
+}
+
+.ep-versions-inline-item {
+    display: flex;
+    align-items: baseline;
+    gap: 0.5rem;
+}
+
+.ep-versions-inline-item .ep-fact-value {
+    margin-top: 0;
+}

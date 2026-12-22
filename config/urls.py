@@ -51,6 +51,11 @@ urlpatterns = [
     ),
 
     path(
+        "versions/",
+        include("apps.versions.urls"),
+    ),
+
+    path(
         "client-configuration/",
         include("apps.client_configuration.urls"),
     ),
