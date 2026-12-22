@@ -15,7 +15,7 @@
 
         {% if can_send_invitations %}
             <div class="ep-banner">
-                <span class="ep-text-secondary text-sm">
+                <span class="ep-text-secondary ep-text-sm">
                     {% if object.invitations_sent %}
                         Invitations faites le {{ object.invitations_sent_at|date:"d/m/Y à H:i" }}.
                     {% else %}

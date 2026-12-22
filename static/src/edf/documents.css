@@ -802,3 +802,13 @@ details[open] > summary .ep-tree-item-chevron {
 .dark .ep-annotation-canvas {
     background-color: var(--color-axcio-surface-alt-dark);
 }
+
+
+/* ---- Mode sombre : compléments (contrôle G3) ----------------------------- */
+.dark .ep-path-separator {
+    color: var(--color-axcio-text-muted-dark);
+}
+
+.dark .ep-viewer-banner {
+    border-bottom-color: var(--color-axcio-border-dark);
+}

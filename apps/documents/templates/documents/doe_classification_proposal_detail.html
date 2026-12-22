@@ -12,7 +12,7 @@
 
         {% include "edf/page/header.html" %}
 
-        <div class="ep-card ep-card-body text-sm">
+        <div class="ep-card ep-card-body ep-text-sm">
             <div>
                 {{ proposal.input_document_count }}
                 document{{ proposal.input_document_count|pluralize }}
@@ -27,7 +27,7 @@
 
         {% if proposal.doe_generation.doe_template %}
 
-            <div class="ep-card ep-card-body text-sm">
+            <div class="ep-card ep-card-body ep-text-sm">
                 Modèle DOE :
                 <span class="ep-list-cell-strong">
                     {{ proposal.doe_generation.doe_template.name }}

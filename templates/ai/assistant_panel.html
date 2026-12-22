@@ -70,7 +70,7 @@
 
         <label
             for="ai-assistant-question"
-            class="mb-1 block text-sm font-medium"
+            class="ep-field-label"
         >
             Votre demande
         </label>
@@ -80,13 +80,7 @@
             rows="3"
             maxlength="1500"
             placeholder="Posez votre question…"
-            class="
-                w-full resize-none rounded-md border px-3 py-2 text-sm
-                border-axcio-border-light
-                bg-white
-                dark:border-axcio-border-dark
-                dark:bg-axcio-surface-dark
-            "
+            class="ep-textarea resize-none"
             data-ai-assistant-question
         ></textarea>
 
@@ -100,13 +94,7 @@
 
             <button
                 type="submit"
-                class="
-                    shrink-0 rounded-md px-3 py-2 text-sm font-medium
-                    text-white transition-colors
-                "
-                style="background-color: #0D5262;"
-                onmouseover="this.style.backgroundColor='#1E7477'"
-                onmouseout="this.style.backgroundColor='#0D5262'"
+                class="ep-button ep-button-execute"
                 data-ai-assistant-submit
             >
                 Envoyer

@@ -15,10 +15,7 @@
             <div>
                 <a
                     href="{% url 'chantier:home' %}"
-                    class="
-                        inline-flex min-h-10 items-center gap-2
-                        text-sm font-medium text-axcio-light
-                    "
+                    class="inline-flex min-h-10 items-center gap-2 ep-text-sm ep-font-medium ep-m-accent"
                 >
                     <i
                         data-lucide="arrow-left"
@@ -30,23 +27,17 @@
                 </a>
 
                 <p
-                    class="
-                        mt-4 text-sm text-axcio-text-muted
-                        dark:text-axcio-text-muted-dark
-                    "
+                    class="mt-4 ep-text-muted"
                 >
                     {{ project.reference }}
                 </p>
 
-                <h1 class="mt-1 text-2xl font-semibold">
+                <h1 class="mt-1 ep-m-title">
                     {{ project.name }}
                 </h1>
 
                 <p
-                    class="
-                        mt-2 text-sm text-axcio-text-muted
-                        dark:text-axcio-text-muted-dark
-                    "
+                    class="mt-2 ep-text-muted"
                 >
                     {{ project.status.label }}
                 </p>
@@ -55,31 +46,23 @@
         </div>
 
         <section
-            class="
-                rounded-lg border border-axcio-border-light
-                bg-axcio-surface p-4
-                dark:border-axcio-border-dark
-                dark:bg-axcio-surface-dark
-            "
+            class="ep-m-surface p-4"
         >
-            <h2 class="font-semibold">
+            <h2 class="ep-font-semibold">
                 Informations chantier
             </h2>
 
-            <dl class="mt-4 space-y-4 text-sm">
+            <dl class="mt-4 space-y-4 ep-text-sm">
 
                 {% if project.owner_company %}
                     <div>
                         <dt
-                            class="
-                                text-axcio-text-muted
-                                dark:text-axcio-text-muted-dark
-                            "
+                            class="ep-m-muted"
                         >
                             Client
                         </dt>
 
-                        <dd class="mt-1 font-medium">
+                        <dd class="mt-1 ep-font-medium">
                             {{ project.owner_company.name }}
                         </dd>
                     </div>
@@ -88,10 +71,7 @@
                 {% if project.address_1 or project.city %}
                     <div>
                         <dt
-                            class="
-                                text-axcio-text-muted
-                                dark:text-axcio-text-muted-dark
-                            "
+                            class="ep-m-muted"
                         >
                             Adresse
                         </dt>
@@ -116,10 +96,7 @@
 
                 <div>
                     <dt
-                        class="
-                            text-axcio-text-muted
-                            dark:text-axcio-text-muted-dark
-                        "
+                        class="ep-m-muted"
                     >
                         Réalisation
                     </dt>
@@ -140,10 +117,7 @@
                 {% if project.receipt_date %}
                     <div>
                         <dt
-                            class="
-                                text-axcio-text-muted
-                                dark:text-axcio-text-muted-dark
-                            "
+                            class="ep-m-muted"
                         >
                             Réception
                         </dt>
@@ -157,10 +131,7 @@
                 {% if project.delivery_date %}
                     <div>
                         <dt
-                            class="
-                                text-axcio-text-muted
-                                dark:text-axcio-text-muted-dark
-                            "
+                            class="ep-m-muted"
                         >
                             Livraison
                         </dt>
@@ -175,24 +146,16 @@
         </section>
 
         <section
-            class="
-                rounded-lg border border-axcio-border-light
-                bg-axcio-surface p-4
-                dark:border-axcio-border-dark
-                dark:bg-axcio-surface-dark
-            "
+            class="ep-m-surface p-4"
         >
-            <h2 class="font-semibold">
+            <h2 class="ep-font-semibold">
                 Équipe chantier
             </h2>
 
             <div class="mt-4 space-y-3">
                 {% for membership in participants %}
                     <div
-                        class="
-                            flex items-center justify-between gap-3
-                            text-sm
-                        "
+                        class="flex items-center justify-between gap-3 ep-text-sm"
                     >
                         <span>
                             {{ membership.user.first_name }}
@@ -200,20 +163,14 @@
                         </span>
 
                         <span
-                            class="
-                                text-axcio-text-muted
-                                dark:text-axcio-text-muted-dark
-                            "
+                            class="ep-m-muted"
                         >
                             {{ membership.role.label }}
                         </span>
                     </div>
                 {% empty %}
                     <p
-                        class="
-                            text-sm text-axcio-text-muted
-                            dark:text-axcio-text-muted-dark
-                        "
+                        class="ep-text-muted"
                     >
                         Aucun participant actif.
                     </p>
@@ -225,21 +182,15 @@
 
             <a
                 href="{% url 'chantier:task-list' %}"
-                class="
-                    flex min-h-28 w-full flex-col justify-between rounded-lg
-                    border border-axcio-border-light bg-axcio-surface
-                    p-4 hover:border-axcio-light
-                    dark:border-axcio-border-dark
-                    dark:bg-axcio-surface-dark
-                "
+                class="flex min-h-28 w-full flex-col justify-between ep-m-surface p-4 ep-m-hoverable"
             >
                 <i
                     data-lucide="list-checks"
-                    class="h-7 w-7 text-axcio-light"
+                    class="h-7 w-7 ep-m-accent"
                     aria-hidden="true"
                 ></i>
 
-                <span class="font-semibold">
+                <span class="ep-font-semibold">
                     Mes tâches
                 </span>
             </a>

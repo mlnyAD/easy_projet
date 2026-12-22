@@ -53,17 +53,12 @@ document.addEventListener(
             statusElement.textContent = message;
 
             statusElement.classList.toggle(
-                "text-red-600",
+                "ep-m-danger-text",
                 isError
             );
 
             statusElement.classList.toggle(
-                "text-axcio-text-muted",
-                !isError
-            );
-
-            statusElement.classList.toggle(
-                "dark:text-axcio-text-muted-dark",
+                "ep-m-muted",
                 !isError
             );
         }

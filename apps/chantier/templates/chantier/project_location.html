@@ -12,10 +12,7 @@
 
         <a
             href="{% url 'chantier:project-detail' project.pk %}"
-            class="
-                inline-flex min-h-10 items-center gap-2
-                text-sm font-medium text-axcio-light
-            "
+            class="inline-flex min-h-10 items-center gap-2 ep-text-sm ep-font-medium ep-m-accent"
         >
             <i
                 data-lucide="arrow-left"
@@ -28,38 +25,27 @@
 
         <div>
             <p
-                class="
-                    text-sm text-axcio-text-muted
-                    dark:text-axcio-text-muted-dark
-                "
+                class="ep-text-muted"
             >
                 {{ project.reference }}
             </p>
 
-            <h1 class="mt-1 text-2xl font-semibold">
+            <h1 class="mt-1 ep-m-title">
                 Localisation du chantier
             </h1>
         </div>
 
         {% if address %}
             <section
-                class="
-                    rounded-lg border border-axcio-border-light
-                    bg-axcio-surface p-4
-                    dark:border-axcio-border-dark
-                    dark:bg-axcio-surface-dark
-                "
+                class="ep-m-surface p-4"
             >
                 <p
-                    class="
-                        text-sm text-axcio-text-muted
-                        dark:text-axcio-text-muted-dark
-                    "
+                    class="ep-text-muted"
                 >
                     Adresse
                 </p>
 
-                <p class="mt-1 font-medium">
+                <p class="mt-1 ep-font-medium">
                     {{ address }}
                 </p>
             </section>
@@ -68,10 +54,7 @@
         {% if not google_maps_api_key %}
 
             <section
-                class="
-                    rounded-lg border border-amber-300
-                    bg-amber-50 p-4 text-sm text-amber-900
-                "
+                class="ep-m-alert-warning p-4 ep-text-sm"
             >
                 La clé Google Maps n’est pas configurée.
             </section>
@@ -79,12 +62,7 @@
         {% elif map_project %}
 
             <section
-                class="
-                    overflow-hidden rounded-lg border
-                    border-axcio-border-light bg-axcio-surface
-                    dark:border-axcio-border-dark
-                    dark:bg-axcio-surface-dark
-                "
+                class="overflow-hidden ep-m-surface"
             >
                 <div
                     id="chantier-project-map"
@@ -96,12 +74,7 @@
                 href="https://www.google.com/maps/search/?api=1&query={{ map_project.latitude }},{{ map_project.longitude }}"
                 target="_blank"
                 rel="noopener noreferrer"
-                class="
-                    inline-flex min-h-11 w-full items-center
-                    justify-center gap-2 rounded-md
-                    border border-axcio-light px-4 py-2
-                    text-sm font-medium text-axcio-light
-                "
+                class="inline-flex min-h-11 w-full items-center justify-center gap-2 ep-m-outline-accent px-4 py-2 ep-text-sm ep-font-medium"
             >
                 <i
                     data-lucide="navigation"
@@ -170,31 +143,20 @@
         {% else %}
 
             <section
-                class="
-                    rounded-lg border border-dashed
-                    border-axcio-border-light bg-axcio-surface p-6
-                    text-center dark:border-axcio-border-dark
-                    dark:bg-axcio-surface-dark
-                "
+                class="ep-m-surface ep-m-surface-dashed p-6 text-center"
             >
                 <i
                     data-lucide="map-pin-off"
-                    class="
-                        mx-auto h-10 w-10 text-axcio-text-muted
-                        dark:text-axcio-text-muted-dark
-                    "
+                    class="mx-auto h-10 w-10 ep-m-muted"
                     aria-hidden="true"
                 ></i>
 
-                <h2 class="mt-3 text-lg font-semibold">
+                <h2 class="mt-3 ep-m-subtitle">
                     Chantier non localisé
                 </h2>
 
                 <p
-                    class="
-                        mt-2 text-sm text-axcio-text-muted
-                        dark:text-axcio-text-muted-dark
-                    "
+                    class="mt-2 ep-text-muted"
                 >
                     {{ localization_error|default:"L’adresse du chantier ne permet pas encore sa localisation." }}
                 </p>

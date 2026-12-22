@@ -63,7 +63,7 @@
 
     <div data-unread-notice hidden style="padding: 0.5rem 0.75rem;">
         <span>Nouveau message disponible.</span>
-        <button type="button" data-unread-refresh class="text-sm font-medium text-axcio-light">Actualiser la liste</button>
+        <button type="button" data-unread-refresh class="ep-text-button">Actualiser la liste</button>
     </div>
     <div
         class="ep-communication-panel-thread"
@@ -92,12 +92,12 @@
     </div>
 
     <section data-communication-trash-panel aria-label="Corbeille des messages" style="display: none; flex: 1 1 0%; min-height: 0; overflow-y: auto; padding: 0.75rem;">
-        <button type="button" data-communication-trash-close class="min-h-11 text-sm font-medium text-axcio-light">← Retour aux messages</button>
+        <button type="button" data-communication-trash-close class="ep-text-button">← Retour aux messages</button>
         <p data-communication-trash-status role="status" aria-live="polite"></p>
         <div data-communication-trash-content></div>
     </section>
     <section data-communication-reply-panel aria-label="Réponse au message" style="display: none; flex: 1 1 0%; min-height: 0; overflow-y: auto; padding: 0.75rem;">
-        <button type="button" data-communication-reply-close class="min-h-11 text-sm font-medium text-axcio-light">← Retour aux messages</button>
+        <button type="button" data-communication-reply-close class="ep-text-button">← Retour aux messages</button>
         <p data-communication-reply-status role="status" aria-live="polite"></p>
         <div data-communication-reply-content></div>
     </section>
@@ -176,7 +176,7 @@
                 <div class="ep-communication-subject-field">
                     <label for="communication-external-cc" class="ep-communication-recipient-label">Adresses externes CC</label>
                     <textarea id="communication-external-cc" name="external_cc" rows="2" maxlength="2540" class="ep-communication-subject-input" placeholder="Une adresse par ligne"></textarea>
-                    <p class="text-sm">Les adresses sont visibles par les destinataires du même e-mail.</p>
+                    <p class="ep-text-sm">Les adresses sont visibles par les destinataires du même e-mail.</p>
                 </div>
                 {% comment %}
                 <div class="ep-communication-recipient-field">
@@ -245,7 +245,7 @@
                             {% endfor %}
                         </div>
                     {% else %}
-                        <p class="text-sm text-axcio-text-muted">
+                        <p class="ep-text-sm ep-text-muted">
                             Aucun destinataire disponible.
                         </p>
                     {% endif %}
@@ -294,7 +294,7 @@
                     </select>
                 </div>
 
-                <label class="inline-flex items-start gap-2 text-sm"><input type="checkbox" name="confirm_external_files"> Je confirme l’envoi des pièces jointes à l’extérieur.</label>
+                <label class="inline-flex items-start gap-2 ep-text-sm"><input type="checkbox" name="confirm_external_files"> Je confirme l’envoi des pièces jointes à l’extérieur.</label>
                 {% load communication_tags %}
                 {% communication_photo_picker "bureau-document-photos" %}
                 <textarea

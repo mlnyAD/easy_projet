@@ -23,7 +23,7 @@
 
     <link
         rel="stylesheet"
-        href="{% static 'dist/output.css' %}"
+        href="{% static 'dist/output.css' %}?v=31"
     >
 
     <style>
@@ -54,17 +54,10 @@
 
 </head>
 
-<body
-    class="
-        flex min-h-screen items-center justify-center
-        bg-axcio-page px-4 text-axcio-text
-        dark:bg-axcio-page-dark
-        dark:text-axcio-text-dark
-    "
->
+<body class="ep-auth-body">
 
     <main
-        class="ep-panel w-full max-w-md p-6 shadow-sm"
+        class="ep-panel ep-auth-card"
     >
 
         {% block content %}{% endblock %}

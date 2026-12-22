@@ -769,3 +769,24 @@ body.ep-app-body {
         margin-left: auto;
     }
 }
+
+
+/* ---- Mode sombre : compléments (contrôle G3) ----------------------------- */
+.dark .ep-topbar-search-icon {
+    color: var(--color-axcio-text-muted-dark);
+}
+
+
+/* Habillage de la barre latérale (couleurs, filet) — voir aussi largeur ci-dessus. */
+.ep-sidebar {
+    display: flex;
+    flex-shrink: 0;
+    flex-direction: column;
+    border-right: 1px solid var(--color-axcio-border-light);
+    background-color: var(--color-axcio-surface);
+}
+
+.dark .ep-sidebar {
+    border-right-color: var(--color-axcio-border-dark);
+    background-color: var(--color-axcio-surface-dark);
+}

@@ -27,7 +27,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 badge.className = "ep-topbar-badge";
                 badge.dataset.communicationUnreadBadge = "";
             } else {
-                badge.className = "absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center rounded-full bg-red-600 px-1 text-xs font-semibold text-white";
+                badge.className = "absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center px-1 ep-text-xs ep-font-semibold ep-m-badge-danger";
                 badge.dataset.unreadBadge = "";
             }
             target.append(badge);

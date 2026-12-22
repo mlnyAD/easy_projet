@@ -68,7 +68,7 @@ document.addEventListener("DOMContentLoaded", () => {
                         purpose.add(new Option("À", "ACTION")); purpose.add(new Option("CC", "INFORMATION"));
                         row.append(label, purpose); updatePurpose(input);
                     } else {
-                        label.className = "flex min-h-11 items-center gap-3 rounded-md px-2 py-1 hover:bg-axcio-surface-alt dark:hover:bg-axcio-surface-alt-dark";
+                        label.className = "ep-recipient-option";
                         row.append(label);
                     }
                     list.append(row);

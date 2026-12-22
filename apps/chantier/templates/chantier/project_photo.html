@@ -12,10 +12,7 @@
 
         <a
             href="{% url 'chantier:project-detail' project.pk %}"
-            class="
-                inline-flex min-h-10 items-center gap-2
-                text-sm font-medium text-axcio-light
-            "
+            class="inline-flex min-h-10 items-center gap-2 ep-text-sm ep-font-medium ep-m-accent"
         >
             <i
                 data-lucide="arrow-left"
@@ -28,15 +25,12 @@
 
         <div>
             <p
-                class="
-                    text-sm text-axcio-text-muted
-                    dark:text-axcio-text-muted-dark
-                "
+                class="ep-text-muted"
             >
                 {{ project.reference }}
             </p>
 
-            <h1 class="mt-1 text-2xl font-semibold">
+            <h1 class="mt-1 ep-m-title">
                 Photo du projet
             </h1>
         </div>
@@ -44,12 +38,7 @@
         {% if project.project_photo %}
 
             <section
-                class="
-                    overflow-hidden rounded-lg border
-                    border-axcio-border-light bg-axcio-surface
-                    dark:border-axcio-border-dark
-                    dark:bg-axcio-surface-dark
-                "
+                class="overflow-hidden ep-m-surface"
             >
                 <img
                     src="{{ project.project_photo.url }}"
@@ -61,31 +50,20 @@
         {% else %}
 
             <section
-                class="
-                    rounded-lg border border-dashed
-                    border-axcio-border-light bg-axcio-surface p-8
-                    text-center dark:border-axcio-border-dark
-                    dark:bg-axcio-surface-dark
-                "
+                class="ep-m-surface ep-m-surface-dashed p-8 text-center"
             >
                 <i
                     data-lucide="image-off"
-                    class="
-                        mx-auto h-10 w-10 text-axcio-text-muted
-                        dark:text-axcio-text-muted-dark
-                    "
+                    class="mx-auto h-10 w-10 ep-m-muted"
                     aria-hidden="true"
                 ></i>
 
-                <h2 class="mt-3 text-lg font-semibold">
+                <h2 class="mt-3 ep-m-subtitle">
                     Aucune photo du projet
                 </h2>
 
                 <p
-                    class="
-                        mt-2 text-sm text-axcio-text-muted
-                        dark:text-axcio-text-muted-dark
-                    "
+                    class="mt-2 ep-text-muted"
                 >
                     La photo du projet n’a pas encore été renseignée.
                 </p>

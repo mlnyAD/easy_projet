@@ -58,32 +58,20 @@
 
     <link
         rel="stylesheet"
-        href="{% static 'dist/output.css' %}?v=9"
+        href="{% static 'dist/output.css' %}?v=34"
     >
 
 </head>
 
 <body
-    class="
-        flex h-dvh flex-col overflow-hidden
-        bg-axcio-page text-axcio-text
-        dark:bg-axcio-page-dark dark:text-axcio-text-dark
-    "
+    class="flex h-dvh flex-col overflow-hidden ep-m-body"
 >
 
     <header
-        class="
-            z-20 shrink-0 border-b border-axcio-border-light
-            bg-axcio-surface px-4 py-3
-            dark:border-axcio-border-dark
-            dark:bg-axcio-surface-dark
-        "
+        class="z-20 shrink-0 ep-m-header px-4 py-3"
     >
         <div
-            class="
-                mx-auto flex max-w-3xl items-center
-                justify-between gap-3
-            "
+            class="mx-auto flex max-w-3xl items-center justify-between gap-3"
         >
             <a
                 href="{% url 'chantier:home' %}"
@@ -98,8 +86,8 @@
             </a>
 
             <details class="relative min-w-0 flex-1">
-                <summary class="flex min-h-11 cursor-pointer items-center gap-1 text-sm font-semibold" style="list-style: none;">
-                    <span class="truncate">
+                <summary class="flex min-h-11 cursor-pointer items-center gap-1 ep-text-sm ep-font-semibold" style="list-style: none;">
+                    <span class="ep-truncate">
                         {% if request.user.first_name or request.user.last_name %}
                             {{ request.user.first_name }} {{ request.user.last_name }}
                         {% else %}
@@ -108,11 +96,11 @@
                     </span>
                     <i data-lucide="chevron-down" class="h-4 w-4 shrink-0" aria-hidden="true"></i>
                 </summary>
-                <div class="absolute left-0 top-full z-50 mt-1 w-64 max-w-[80vw] rounded-lg border border-axcio-border-light bg-axcio-surface p-2 shadow-lg dark:border-axcio-border-dark dark:bg-axcio-surface-dark">
-                    <p class="truncate px-3 py-2 text-xs text-axcio-text-muted dark:text-axcio-text-muted-dark">{{ request.user.email }}</p>
-                    <a href="{% url 'chantier:account' %}" class="flex min-h-11 items-center gap-2 rounded-md px-3 text-sm hover:bg-axcio-surface-alt dark:hover:bg-axcio-surface-alt-dark"><i data-lucide="user-round" class="h-4 w-4" aria-hidden="true"></i>Mon compte</a>
-                    <button type="button" disabled title="Support bientôt disponible" class="flex min-h-11 w-full items-center gap-2 px-3 text-left text-sm text-axcio-text-muted"><i data-lucide="circle-help" class="h-4 w-4" aria-hidden="true"></i>Support</button>
-                    <div class="border-t border-axcio-border-light px-3 py-2 text-xs text-axcio-text-muted dark:border-axcio-border-dark dark:text-axcio-text-muted-dark">
+                <div class="absolute left-0 top-full z-50 mt-1 w-64 max-w-[80vw] ep-m-menu p-2">
+                    <p class="ep-truncate px-3 py-2 ep-text-muted-xs">{{ request.user.email }}</p>
+                    <a href="{% url 'chantier:account' %}" class="flex min-h-11 items-center gap-2 ep-m-hover-row px-3 ep-text-sm"><i data-lucide="user-round" class="h-4 w-4" aria-hidden="true"></i>Mon compte</a>
+                    <button type="button" disabled title="Support bientôt disponible" class="flex min-h-11 w-full items-center gap-2 px-3 text-left ep-text-sm ep-m-muted"><i data-lucide="circle-help" class="h-4 w-4" aria-hidden="true"></i>Support</button>
+                    <div class="ep-m-divider-top px-3 py-2 ep-text-muted-xs">
                         {% include "layout/version_lines.html" %}
                     </div>
                 </div>
@@ -122,11 +110,7 @@
 
                 <a
                     href="{% url 'chantier:message-list' %}"
-                    class="
-                        relative inline-flex h-10 w-10 items-center
-                        justify-center rounded-md
-                        text-axcio-light hover:bg-axcio-light/10
-                    "
+                    class="relative inline-flex h-10 w-10 items-center justify-center ep-m-icon-link"
                     aria-label="Mes messages"
                     title="Mes messages"
                     data-unread-url="{% url 'communications:unread-status' %}"
@@ -142,17 +126,44 @@
 
                         <span
                             data-unread-badge
-                            class="
-                                absolute -right-1 -top-1 flex h-5 min-w-5
-                                items-center justify-center rounded-full
-                                bg-red-600 px-1 text-xs font-semibold text-white
-                            "
+                            class="absolute -right-1 -top-1 flex h-5 min-w-5 items-center justify-center ep-m-badge-danger px-1 ep-text-xs ep-font-semibold"
                         >
                             {{ unread_message_count }}
                         </span>
 
                     {% endif %}
                 </a>
+
+                <div class="relative" data-theme-menu>
+                    <button
+                        type="button"
+                        class="inline-flex h-10 w-10 items-center justify-center ep-m-header-action"
+                        aria-label="Choisir le thème"
+                        aria-haspopup="menu"
+                        aria-expanded="false"
+                        title="Thème"
+                        data-theme-trigger
+                    >
+                        <i data-lucide="sun-moon" class="h-5 w-5" aria-hidden="true" data-theme-icon></i>
+                    </button>
+                    <div class="absolute right-0 top-full z-50 mt-1 w-48 ep-m-menu p-2 hidden" role="menu" aria-label="Choix du thème" data-theme-dropdown>
+                        <button type="button" role="menuitem" class="flex min-h-11 w-full items-center gap-2 px-3 text-left ep-text-sm ep-m-hover-row" data-theme-option="system">
+                            <i data-lucide="monitor" class="h-4 w-4" aria-hidden="true"></i>
+                            <span class="flex-1">Système</span>
+                            <i data-lucide="check" class="h-4 w-4 hidden" aria-hidden="true" data-theme-check="system"></i>
+                        </button>
+                        <button type="button" role="menuitem" class="flex min-h-11 w-full items-center gap-2 px-3 text-left ep-text-sm ep-m-hover-row" data-theme-option="light">
+                            <i data-lucide="sun" class="h-4 w-4" aria-hidden="true"></i>
+                            <span class="flex-1">Clair</span>
+                            <i data-lucide="check" class="h-4 w-4 hidden" aria-hidden="true" data-theme-check="light"></i>
+                        </button>
+                        <button type="button" role="menuitem" class="flex min-h-11 w-full items-center gap-2 px-3 text-left ep-text-sm ep-m-hover-row" data-theme-option="dark">
+                            <i data-lucide="moon" class="h-4 w-4" aria-hidden="true"></i>
+                            <span class="flex-1">Sombre</span>
+                            <i data-lucide="check" class="h-4 w-4 hidden" aria-hidden="true" data-theme-check="dark"></i>
+                        </button>
+                    </div>
+                </div>
 
                 <form
                     method="post"
@@ -162,13 +173,7 @@
 
                     <button
                         type="submit"
-                        class="
-                            inline-flex h-10 w-10 items-center justify-center
-                            rounded-md text-axcio-text-muted
-                            hover:bg-axcio-surface-alt hover:text-axcio-light
-                            dark:text-axcio-text-muted-dark
-                            dark:hover:bg-axcio-surface-alt-dark
-                        "
+                        class="inline-flex h-10 w-10 items-center justify-center ep-m-header-action"
                         aria-label="Se déconnecter"
                         title="Se déconnecter"
                     >
@@ -186,10 +191,7 @@
     </header>
 
     <main
-        class="
-            min-h-0 flex-1 overflow-y-auto
-            px-4 py-4 pb-8
-        "
+        class="min-h-0 flex-1 overflow-y-auto px-4 py-4 pb-8"
     >
         <div class="mx-auto max-w-3xl">
             {% block content %}
@@ -202,6 +204,7 @@
         defer
     ></script>
     <script src="{% static 'js/framework/unread_messages.js' %}" defer></script>
+    <script src="{% static 'js/framework/theme.js' %}?v=1" defer></script>
 
     <script>
         document.addEventListener(

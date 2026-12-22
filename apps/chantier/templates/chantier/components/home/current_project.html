@@ -3,25 +3,21 @@
 {% if current_project %}
 
     <section
-        class="
-            rounded-lg bg-axcio-light p-4 text-white
-        "
+        class="ep-m-on-accent p-4"
     >
         <div
-            class="
-                flex items-start justify-between gap-4
-            "
+            class="flex items-start justify-between gap-4"
         >
             <div>
-                <p class="text-sm text-white/80">
+                <p class="ep-text-sm ep-m-on-accent-muted">
                     Chantier sélectionné
                 </p>
 
-                <h2 class="mt-1 text-lg font-semibold">
+                <h2 class="mt-1 ep-m-subtitle">
                     {{ current_project.name }}
                 </h2>
 
-                <p class="mt-1 text-sm text-white/80">
+                <p class="mt-1 ep-text-sm ep-m-on-accent-muted">
                     {{ current_project.reference }}
 
                     {% if current_project.city %}
@@ -32,11 +28,7 @@
 
             <a
                 href="#mes-projets"
-                class="
-                    inline-flex min-h-10 items-center rounded-md
-                    border border-white/50 px-3 py-2 text-sm
-                    font-medium hover:bg-white/10
-                "
+                class="inline-flex min-h-10 items-center ep-m-on-accent-outline px-3 py-2 ep-text-sm ep-font-medium"
             >
                 Changer
             </a>

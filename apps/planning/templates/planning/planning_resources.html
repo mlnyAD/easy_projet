@@ -66,14 +66,14 @@
                                 </button>
 
                                 <div class="min-w-0">
-                                    <div class="truncate font-semibold">
+                                    <div class="ep-truncate ep-font-semibold">
                                         {{ resource.last_name }}
                                         {{ resource.first_name }}
                                     </div>
 
                                     {% if resource.email %}
                                         <div
-                                            class="ep-text-muted-xs truncate"
+                                            class="ep-text-muted-xs ep-truncate"
                                         >
                                             {{ resource.email }}
                                         </div>
@@ -125,7 +125,7 @@
                                         </a>
 
                                         <div
-                                            class="ep-text-muted-xs truncate"
+                                            class="ep-text-muted-xs ep-truncate"
                                             title="{{ assignment.project_reference }} — {{ assignment.project_name }} · {{ assignment.work_package_code }} — {{ assignment.work_package_name }} · {{ assignment.allocation_percent }} %"
                                         >
                                             {{ assignment.project_reference }}

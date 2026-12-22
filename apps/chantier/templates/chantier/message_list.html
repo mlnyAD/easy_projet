@@ -13,21 +13,19 @@
         <div class="flex items-start justify-between gap-3">
             <div>
                 <p
-                    class="text-sm text-axcio-text-muted
-                           dark:text-axcio-text-muted-dark"
+                    class="ep-text-muted"
                 >
                     Messagerie interne
                 </p>
 
-                <h1 class="mt-1 text-2xl font-semibold">
+                <h1 class="mt-1 ep-m-title">
                     Mes messages
                 </h1>
             </div>
 
             <a
                 href="{% url 'chantier:home' %}"
-                class="inline-flex min-h-10 items-center gap-2
-                       text-sm font-medium text-axcio-light"
+                class="inline-flex min-h-10 items-center gap-2 ep-text-sm ep-font-medium ep-m-accent"
             >
                 <i
                     data-lucide="arrow-left"
@@ -45,12 +43,7 @@
 
         <a
             href="{% url 'chantier:message-create' %}"
-            class="
-                inline-flex min-h-11 w-full items-center
-                justify-center gap-2 rounded-md
-                bg-axcio-light px-4 py-3
-                text-sm font-semibold text-white
-            "
+            class="inline-flex min-h-11 w-full items-center justify-center gap-2 ep-m-primary px-4 py-3 ep-text-sm ep-font-semibold"
         >
             <i
                 data-lucide="square-pen"
@@ -61,9 +54,9 @@
             Nouveau message
         </a>
 
-        <div data-unread-chantier-notice hidden class="rounded-lg border border-axcio-light p-3 text-sm">
+        <div data-unread-chantier-notice hidden class="ep-m-selected p-3 ep-text-sm">
             Nouveau message disponible.
-            <button type="button" data-unread-chantier-refresh class="font-medium text-axcio-light">Actualiser la liste</button>
+            <button type="button" data-unread-chantier-refresh class="ep-font-medium ep-m-accent">Actualiser la liste</button>
         </div>
         <div class="space-y-3">
             {% for conversation in conversations %}
@@ -73,36 +66,27 @@
                     <a
                         href="{% url 'chantier:message-detail' conversation.pk %}"
                         class="
-                            ep-chantier-message-link block rounded-lg border p-4
-                            {% if conversation.has_unread %}
-                                border-axcio-light bg-axcio-light/5
-                            {% else %}
-                                border-axcio-border-light bg-axcio-surface
-                                dark:border-axcio-border-dark
-                                dark:bg-axcio-surface-dark
-                            {% endif %}
+                            ep-chantier-message-link block p-4 {% if conversation.has_unread %}ep-m-selected{% else %}ep-m-surface{% endif %}
                         "
                     >
                         <div>
                             <div class="min-w-0">
-                                <p class="truncate font-semibold">
+                                <p class="ep-truncate ep-font-semibold">
                                     {% if last_message.author %}
                                         {{ last_message.author }}
                                     {% else %}
                                         {{ last_message.sender_name|default:last_message.sender_email|default:"Système" }}
                                     {% endif %}
                                 </p>
-                                <p class="mt-1 truncate text-sm">
+                                <p class="mt-1 ep-truncate ep-text-sm">
                                     {{ last_message.subject|default:"Message" }}
                                 </p>
-                                <p class="mt-1 text-xs text-axcio-text-muted dark:text-axcio-text-muted-dark">
+                                <p class="mt-1 ep-text-muted-xs">
                                     {{ last_message.created_at|date:"d/m/Y H:i" }}
                                 </p>
                             {% if conversation.has_unread %}
                                 <span
-                                    class="shrink-0 rounded-full
-                                           bg-axcio-light px-2 py-1
-                                           text-xs font-medium text-white"
+                                    class="shrink-0 ep-m-badge px-2 py-1 ep-text-xs ep-font-medium"
                                 >
                                     Nouveau
                                 </span>
@@ -125,12 +109,7 @@
 
             {% empty %}
                 <div
-                    class="rounded-lg border border-axcio-border-light
-                           bg-axcio-surface p-5 text-sm
-                           text-axcio-text-muted
-                           dark:border-axcio-border-dark
-                           dark:bg-axcio-surface-dark
-                           dark:text-axcio-text-muted-dark"
+                    class="ep-m-surface p-5 ep-text-muted"
                 >
                     Aucun message ne vous est adressé.
                 </div>

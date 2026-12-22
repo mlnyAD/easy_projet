@@ -7,7 +7,7 @@
     <h1 class="ep-title">Répondre au message</h1>
     <article class="ep-card ep-card-body">
         <p class="ep-list-cell-strong">{{ original.author|default:original.sender_name }} — {{ original.created_at|date:"d/m/Y H:i" }}</p>
-        <p class="ep-text-secondary mt-2 text-sm">{{ original.body|linebreaksbr }}</p>
+        <p class="ep-text-secondary mt-2 ep-text-sm">{{ original.body|linebreaksbr }}</p>
     </article>
     {% if not project %}
         <form method="get" class="ep-stack ep-stack-tight">

@@ -31,7 +31,7 @@ document.addEventListener("DOMContentLoaded", () => {
             if (!Array.isArray(data.recipients)) throw new Error("Réponse invalide");
             data.recipients.forEach((recipient, index) => {
                 const label = document.createElement("label");
-                label.className = "flex min-h-11 items-center gap-3 rounded-md px-2 py-1 hover:bg-axcio-surface-alt dark:hover:bg-axcio-surface-alt-dark";
+                label.className = "flex min-h-11 items-center gap-3 px-2 py-1 ep-m-hover-row";
                 const input = document.createElement("input");
                 input.type = "checkbox";
                 input.name = "recipients";
@@ -39,7 +39,7 @@ document.addEventListener("DOMContentLoaded", () => {
                 input.id = `id_recipients_${index}`;
                 input.checked = selected.has(recipient.id);
                 const name = document.createElement("span");
-                name.className = "text-sm font-medium";
+                name.className = "ep-text-sm ep-font-medium";
                 name.textContent = recipient.label;
                 label.append(input, name);
                 list.append(label);

@@ -1,0 +1,32 @@
+/* ==========================================================================
+   EASY PROJET UI - UTILITAIRES TYPOGRAPHIQUES
+   ==========================================================================
+
+   Équivalents EDF des utilitaires de taille et de graisse de texte.
+   Importé AVANT les autres fichiers EDF : lorsqu'un élément cumule un de ces
+   utilitaires et une classe de composant (ep-title-sm, ep-text-muted…), la
+   classe du composant, définie plus loin, l'emporte.
+*/
+.ep-text-xs {
+    font-size: 0.75rem;
+    line-height: 1rem;
+}
+
+.ep-text-sm {
+    font-size: 0.875rem;
+    line-height: 1.25rem;
+}
+
+.ep-font-medium {
+    font-weight: 500;
+}
+
+.ep-font-semibold {
+    font-weight: 600;
+}
+
+.ep-truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}

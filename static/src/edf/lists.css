@@ -834,3 +834,10 @@ html.dark .ep-list-filter-select:hover {
     background-color: transparent;
     cursor: default;
 }
+
+
+/* ---- Mode sombre : compléments (contrôle G3) ----------------------------- */
+.dark .ep-list-row-action-locked,
+.dark .ep-list-row-action-locked:hover {
+    color: var(--color-axcio-text-muted-dark);
+}

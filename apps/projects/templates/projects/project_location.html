@@ -173,11 +173,11 @@
                 {% for project in unlocalized_projects %}
                     <div class="ep-card-body ep-divider">
                         <div class="ep-fact-value">{{ project.reference }} — {{ project.name }}</div>
-                        <div class="ep-text-secondary text-sm mt-1">{{ project.company }}</div>
+                        <div class="ep-text-secondary ep-text-sm mt-1">{{ project.company }}</div>
                         {% if project.address %}
                             <div class="ep-text-muted mt-1">{{ project.address }}</div>
                         {% endif %}
-                        <div class="ep-text-warning text-sm mt-2">{{ project.localization_error }}</div>
+                        <div class="ep-text-warning ep-text-sm mt-2">{{ project.localization_error }}</div>
                     </div>
                 {% endfor %}
             </div>

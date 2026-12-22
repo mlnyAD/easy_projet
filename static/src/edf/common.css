@@ -136,3 +136,101 @@
 .ep-text-warning {
     color: var(--color-axcio-warning);
 }
+
+
+/* ---- Dialogue modal (edf/dialog/dialog.html) ----------------------------- */
+.ep-dialog {
+    width: 100%;
+    max-width: 28rem;
+    margin: auto;
+    padding: 0;
+    border: 1px solid var(--color-axcio-border-light);
+    border-radius: 0.5rem;
+    background-color: var(--color-axcio-page);
+    color: var(--color-axcio-text);
+    box-shadow: 0 20px 25px -5px rgb(0 0 0 / 0.2);
+}
+
+.ep-dialog::backdrop {
+    background-color: rgb(0 0 0 / 0.3);
+}
+
+.ep-dialog-body {
+    padding: 1.25rem;
+}
+
+.ep-dialog-title {
+    margin-bottom: 1rem;
+    color: var(--color-axcio-text);
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.dark .ep-dialog {
+    border-color: var(--color-axcio-border-dark);
+    background-color: var(--color-axcio-page-dark);
+    color: var(--color-axcio-text-dark);
+}
+
+.dark .ep-dialog-title {
+    color: var(--color-axcio-text-dark);
+}
+
+
+/* Bouton de texte discret (lien d'action en ligne dans un panneau). */
+.ep-text-button {
+    display: inline-flex;
+    min-height: 2.5rem;
+    align-items: center;
+    color: var(--color-axcio-light);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.ep-text-button:hover {
+    text-decoration: underline;
+}
+
+/* Page d'authentification : fond, centrage, carte. */
+.ep-auth-body {
+    display: flex;
+    min-height: 100vh;
+    align-items: center;
+    justify-content: center;
+    padding-inline: 1rem;
+    background-color: var(--color-axcio-page);
+    color: var(--color-axcio-text);
+}
+
+.dark .ep-auth-body {
+    background-color: var(--color-axcio-page-dark);
+    color: var(--color-axcio-text-dark);
+}
+
+.ep-auth-card {
+    width: 100%;
+    max-width: 28rem;
+    padding: 1.5rem;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+}
+
+/* Lien souligné dans un texte courant. */
+.ep-link-underline {
+    text-decoration: underline;
+}
+
+.ep-link-underline:hover {
+    opacity: 0.8;
+}
+
+/* Pastille de couleur (légendes, repères de criticité). */
+.ep-swatch {
+    display: inline-block;
+    border-radius: 0.125rem;
+}
+
+.ep-swatch-risk {
+    width: 1rem;
+    height: 1rem;
+    border: 1px solid;
+}

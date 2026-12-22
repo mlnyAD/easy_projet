@@ -1,5 +1,6 @@
 @import "tailwindcss";
 
+@import "./edf/utilities.css";
 @import "./edf/layout.css";
 @import "./edf/page.css";
 @import "./edf/nav.css";
@@ -14,6 +15,7 @@
 @import "./edf/documents.css";
 @import "./edf/planning.css";
 @import "./edf/communications.css";
+@import "./edf/chantier.css";
 @import "./edf/brand.css";
 
 @source "../../templates/**/*.html";

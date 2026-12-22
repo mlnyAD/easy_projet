@@ -12,8 +12,7 @@
 
         <a
             href="{% url 'chantier:project-detail' project.pk %}"
-            class="inline-flex min-h-11 items-center gap-2
-                   text-sm font-medium text-axcio-light"
+            class="inline-flex min-h-11 items-center gap-2 ep-text-sm ep-font-medium ep-m-accent"
         >
             <i
                 data-lucide="arrow-left"
@@ -24,11 +23,10 @@
         </a>
 
         <div>
-            <p class="text-sm text-axcio-text-muted
-                      dark:text-axcio-text-muted-dark">
+            <p class="ep-text-muted">
                 {{ project.reference }}
             </p>
-            <h1 class="mt-1 text-2xl font-semibold">
+            <h1 class="mt-1 ep-m-title">
                 Album photo
             </h1>
         </div>
@@ -39,10 +37,7 @@
                     href="{% url 'documents:version-view' photo.current_version.pk %}"
                     target="_blank"
                     rel="noopener"
-                    class="overflow-hidden rounded-lg border
-                           border-axcio-border-light bg-axcio-surface
-                           dark:border-axcio-border-dark
-                           dark:bg-axcio-surface-dark"
+                    class="overflow-hidden ep-m-surface"
                 >
                     <img
                         src="{% url 'documents:version-view' photo.current_version.pk %}"
@@ -50,18 +45,13 @@
                         class="aspect-square w-full object-cover"
                     >
 
-                    <p class="truncate p-3 text-sm font-medium">
+                    <p class="ep-truncate p-3 ep-text-sm ep-font-medium">
                         {{ photo.title }}
                     </p>
                 </a>
             {% empty %}
                 <div
-                    class="col-span-full rounded-lg border
-                           border-axcio-border-light bg-axcio-surface p-5
-                           text-sm text-axcio-text-muted
-                           dark:border-axcio-border-dark
-                           dark:bg-axcio-surface-dark
-                           dark:text-axcio-text-muted-dark"
+                    class="col-span-full ep-m-surface p-5 ep-text-muted"
                 >
                     Aucune photo n’est disponible pour ce chantier.
                 </div>

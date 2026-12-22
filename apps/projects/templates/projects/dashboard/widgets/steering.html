@@ -50,9 +50,7 @@
             </div>
 
             <div
-                class="mt-0.5 flex items-center
-                       gap-2 text-xs font-medium
-                       ep-title-sm"
+                class="ep-title-sm mt-0.5 flex items-center gap-2"
             >
                 <span>
                     {{ dashboard_next_meeting.scheduled_at|date:"d/m" }}
@@ -64,7 +62,7 @@
             </div>
 
             <div
-                class="truncate text-xs ep-text-secondary"
+                class="ep-truncate ep-text-xs ep-text-secondary"
                 title="{{ dashboard_next_meeting.subject }}"
             >
                 {{ dashboard_next_meeting.subject }}
@@ -84,7 +82,7 @@
 
     <div
         class="mt-auto flex items-center
-               justify-between pt-2 text-xs"
+               justify-between pt-2 ep-text-xs"
     >
         <span
             class=" ep-icon-muted"
@@ -93,7 +91,7 @@
         </span>
 
         <span
-            class="font-medium ep-icon-muted"
+            class="ep-font-medium ep-icon-muted"
         >
             —
         </span>

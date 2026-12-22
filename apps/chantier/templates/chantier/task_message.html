@@ -12,10 +12,7 @@
 
         <a
             href="{% url 'chantier:task-list' %}"
-            class="
-                inline-flex min-h-11 items-center gap-2
-                text-sm font-medium text-axcio-light
-            "
+            class="inline-flex min-h-11 items-center gap-2 ep-text-sm ep-font-medium ep-m-accent"
         >
             <i
                 data-lucide="arrow-left"
@@ -29,23 +26,17 @@
         <div>
 
             <p
-                class="
-                    text-sm text-axcio-text-muted
-                    dark:text-axcio-text-muted-dark
-                "
+                class="ep-text-muted"
             >
                 {{ current_project.reference }}
             </p>
 
-            <h1 class="mt-1 text-xl font-semibold">
+            <h1 class="mt-1 ep-m-title-md">
                 Écrire au chef de projet
             </h1>
 
             <p
-                class="
-                    mt-2 text-sm text-axcio-text-muted
-                    dark:text-axcio-text-muted-dark
-                "
+                class="mt-2 ep-text-muted"
             >
                 Tâche : {{ task.name }}
             </p>
@@ -55,23 +46,15 @@
         {% if project_manager %}
 
             <div
-                class="
-                    rounded-lg border border-axcio-border-light
-                    bg-axcio-surface p-4
-                    dark:border-axcio-border-dark
-                    dark:bg-axcio-surface-dark
-                "
+                class="ep-m-surface p-4"
             >
                 <p
-                    class="
-                        text-sm text-axcio-text-muted
-                        dark:text-axcio-text-muted-dark
-                    "
+                    class="ep-text-muted"
                 >
                     Destinataire
                 </p>
 
-                <p class="mt-1 font-semibold">
+                <p class="mt-1 ep-font-semibold">
                     {{ project_manager.user }}
                 </p>
             </div>
@@ -85,10 +68,7 @@
                 {% if form.non_field_errors %}
 
                     <div
-                        class="
-                            rounded-md border border-red-300
-                            bg-red-50 px-3 py-2 text-sm text-red-800
-                        "
+                        class="ep-m-alert-danger px-3 py-2 ep-text-sm"
                     >
                         {{ form.non_field_errors }}
                     </div>
@@ -99,7 +79,7 @@
 
                     <label
                         for="{{ form.body.id_for_label }}"
-                        class="mb-2 block text-sm font-semibold"
+                        class="mb-2 block ep-text-sm ep-font-semibold"
                     >
                         {{ form.body.label }}
                     </label>
@@ -107,17 +87,14 @@
                     {{ form.body }}
 
                     <p
-                        class="
-                            mt-2 text-sm text-axcio-text-muted
-                            dark:text-axcio-text-muted-dark
-                        "
+                        class="mt-2 ep-text-muted"
                     >
                         Décrivez simplement ce que vous constatez.
                     </p>
 
                     {% for error in form.body.errors %}
 
-                        <p class="mt-1 text-sm text-red-600">
+                        <p class="mt-1 ep-text-sm ep-m-danger-text">
                             {{ error }}
                         </p>
 
@@ -127,12 +104,7 @@
 
                 <button
                     type="submit"
-                    class="
-                        inline-flex min-h-12 w-full items-center
-                        justify-center gap-2 rounded-md
-                        bg-axcio-light px-4 py-3
-                        text-base font-semibold text-white
-                    "
+                    class="inline-flex min-h-12 w-full items-center justify-center gap-2 ep-m-primary px-4 py-3 ep-m-text-base ep-font-semibold"
                 >
                     <i
                         data-lucide="send"
@@ -148,10 +120,7 @@
         {% else %}
 
             <div
-                class="
-                    rounded-lg border border-amber-300
-                    bg-amber-50 p-4 text-sm text-amber-900
-                "
+                class="ep-m-alert-warning p-4 ep-text-sm"
             >
                 Aucun chef de projet titulaire actif n’est configuré
                 pour ce chantier.

@@ -12,10 +12,7 @@
 
         <a
             href="{% url 'chantier:project-detail' project.pk %}"
-            class="
-                inline-flex min-h-10 items-center gap-2
-                text-sm font-medium text-axcio-light
-            "
+            class="inline-flex min-h-10 items-center gap-2 ep-text-sm ep-font-medium ep-m-accent"
         >
             <i
                 data-lucide="arrow-left"
@@ -28,15 +25,12 @@
 
         <div>
             <p
-                class="
-                    text-sm text-axcio-text-muted
-                    dark:text-axcio-text-muted-dark
-                "
+                class="ep-text-muted"
             >
                 {{ project.reference }}
             </p>
 
-            <h1 class="mt-1 text-2xl font-semibold">
+            <h1 class="mt-1 ep-m-title">
                 Participants
             </h1>
         </div>
@@ -46,23 +40,15 @@
             {% for membership in participants %}
 
                 <section
-                    class="
-                        rounded-lg border border-axcio-border-light
-                        bg-axcio-surface p-4
-                        dark:border-axcio-border-dark
-                        dark:bg-axcio-surface-dark
-                    "
+                    class="ep-m-surface p-4"
                 >
-                    <p class="font-semibold">
+                    <p class="ep-font-semibold">
                         {{ membership.user.first_name }}
                         {{ membership.user.last_name|upper }}
                     </p>
 
                     <p
-                        class="
-                            mt-1 text-sm text-axcio-text-muted
-                            dark:text-axcio-text-muted-dark
-                        "
+                        class="mt-1 ep-text-muted"
                     >
                         {{ membership.role.label }}
                     </p>
@@ -71,14 +57,7 @@
             {% empty %}
 
                 <section
-                    class="
-                        rounded-lg border border-dashed
-                        border-axcio-border-light bg-axcio-surface p-6
-                        text-center text-sm text-axcio-text-muted
-                        dark:border-axcio-border-dark
-                        dark:bg-axcio-surface-dark
-                        dark:text-axcio-text-muted-dark
-                    "
+                    class="ep-m-surface ep-m-surface-dashed p-6 text-center ep-text-muted"
                 >
                     Aucun participant actif.
                 </section>

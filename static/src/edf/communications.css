@@ -1626,3 +1626,49 @@ a.ep-chantier-message-link {
     align-items: center;
     gap: 0.5rem;
 }
+
+
+/* ---- Mode sombre : textes et filets atténués (contrôle G3) -------------- */
+.dark .ep-communication-panel-pin,
+.dark .ep-communication-panel-close,
+.dark .ep-chantier-message-trash-button,
+.dark .ep-communication-summary-trash,
+.dark .ep-communication-message-meta,
+.dark .ep-communication-message-recipient-channel,
+.dark .ep-communication-attachment,
+.dark .ep-communication-panel-empty,
+.dark .ep-communication-composer-button,
+.dark .ep-communication-recipient-label,
+.dark .ep-communication-recipient-row-company,
+.dark .ep-communication-recipient-channel-icon,
+.dark .ep-communication-selected-file-remove {
+    color: var(--color-axcio-text-muted-dark);
+}
+
+.dark .ep-communication-composer-toggle,
+.dark .ep-communication-composer-cancel,
+.dark .ep-communication-recipient-row-name {
+    color: var(--color-axcio-text-secondary-dark);
+}
+
+.dark .ep-communication-panel-composing .ep-communication-composer-heading {
+    border-color: var(--color-axcio-border-dark);
+}
+
+/* Destinataire sans rôle (cochable en pleine ligne). */
+.ep-recipient-option {
+    display: flex;
+    min-height: 2.75rem;
+    align-items: center;
+    gap: 0.75rem;
+    border-radius: 0.375rem;
+    padding: 0.25rem 0.5rem;
+}
+
+.ep-recipient-option:hover {
+    background-color: var(--color-axcio-surface-alt);
+}
+
+.dark .ep-recipient-option:hover {
+    background-color: var(--color-axcio-surface-alt-dark);
+}

@@ -34,7 +34,7 @@
                         <div>
                             <div class="ep-list-cell-strong">{{ notification.title }}</div>
                             {% if notification.body %}
-                                <div class="ep-text-secondary mt-1 text-sm">{{ notification.body }}</div>
+                                <div class="ep-text-secondary mt-1 ep-text-sm">{{ notification.body }}</div>
                             {% endif %}
                         </div>
                         <time class="ep-feed-time" datetime="{{ notification.created_at|date:'c' }}">

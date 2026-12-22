@@ -1,10 +1,10 @@
-<section class="ep-panel p-5">
-    <h2 class="text-lg font-semibold">Risques actifs</h2>
-    <p class="mt-2 text-3xl font-semibold">{{ summary.total }}</p>
+<section class="ep-card ep-card-body">
+    <h2 class="ep-title-sm">Risques actifs</h2>
+    <p class="ep-title-xl mt-2">{{ summary.total }}</p>
     <ul class="ep-text-muted mt-2 space-y-1">
         {% for level in summary.levels %}<li>{{ level.label }} : {{ level.count }}</li>{% endfor %}
     </ul>
-    <p class="mt-3 text-sm">Coûts estimés : {% if summary.estimated_cost is not None %}{{ summary.estimated_cost }}{% else %}non renseignés{% endif %}</p>
+    <p class="mt-3 ep-text-sm">Coûts estimés : {% if summary.estimated_cost is not None %}{{ summary.estimated_cost }}{% else %}non renseignés{% endif %}</p>
     <p class="ep-text-muted">Risques sans coût estimé : {{ summary.uncosted }}</p>
     <a class="ep-button ep-button-cancel mt-4" href="{% url 'risks:list' %}"><span class="ep-button-label">Voir les risques</span></a>
 </section>

@@ -41,12 +41,12 @@
                 {% for comment in reserve_comments %}
                     <article class="ep-card ep-card-body">
                         <div class="flex items-start justify-between gap-3">
-                            <p class="ep-list-cell-strong text-sm">{{ comment.author }}</p>
+                            <p class="ep-list-cell-strong ep-text-sm">{{ comment.author }}</p>
                             <time class="ep-text-muted-xs shrink-0">
                                 {{ comment.created_at|date:"d/m/Y H:i" }}
                             </time>
                         </div>
-                        <div class="ep-text-secondary mt-2 whitespace-pre-line text-sm">
+                        <div class="ep-text-secondary mt-2 whitespace-pre-line ep-text-sm">
                             {{ comment.body }}
                         </div>
                     </article>

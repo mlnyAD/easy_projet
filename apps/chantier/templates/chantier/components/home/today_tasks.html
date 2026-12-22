@@ -2,20 +2,15 @@
 
 <section>
     <div
-        class="
-            mb-3 flex items-end justify-between gap-3
-        "
+        class="mb-3 flex items-end justify-between gap-3"
     >
         <div>
-            <h2 class="text-lg font-semibold">
+            <h2 class="ep-m-subtitle">
                 Mes tâches aujourd’hui
             </h2>
 
             <p
-                class="
-                    mt-1 text-sm text-axcio-text-muted
-                    dark:text-axcio-text-muted-dark
-                "
+                class="mt-1 ep-text-muted"
             >
                 {{ today|date:"l d F" }}
             </p>
@@ -24,10 +19,7 @@
         {% if current_project %}
             <a
                 href="{% url 'chantier:task-list' %}"
-                class="
-                    text-sm font-medium text-axcio-light
-                    hover:underline
-                "
+                class="ep-text-sm ep-font-medium ep-m-accent hover:underline"
             >
                 Voir le chantier
             </a>
@@ -39,14 +31,7 @@
             {% include "chantier/components/task_card.html" %}
         {% empty %}
             <div
-                class="
-                    rounded-lg border border-axcio-border-light
-                    bg-axcio-surface p-5 text-sm
-                    text-axcio-text-muted
-                    dark:border-axcio-border-dark
-                    dark:bg-axcio-surface-dark
-                    dark:text-axcio-text-muted-dark
-                "
+                class="ep-m-surface p-5 ep-text-muted"
             >
                 Aucune tâche prévue aujourd’hui.
             </div>
