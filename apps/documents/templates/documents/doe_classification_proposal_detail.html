@@ -10,88 +10,55 @@
 
     <div class="ep-page ep-page-roomy">
 
-        <div
-            class="
-                flex flex-wrap items-start justify-between gap-4
-            "
-        >
+        {% include "edf/page/header.html" %}
+
+        <div class="ep-card ep-card-body text-sm">
             <div>
-                <a
-                    href="{{ return_url }}"
-                    class="text-sm text-axcio-light hover:underline"
-                >
-                    ← Retour au DOE
-                </a>
-
-                <h1 class="mt-2 text-2xl font-semibold">
-                    Proposition de classement IA
-                </h1>
-
-                <p
-                    class="ep-text-muted mt-1"
-                >
-                    {{ project.reference }} — {{ project.name }}
-                </p>
+                {{ proposal.input_document_count }}
+                document{{ proposal.input_document_count|pluralize }}
+                analysé{{ proposal.input_document_count|pluralize }}
             </div>
 
-            <div
-                class="ep-panel px-4 py-3 text-sm"
-            >
-                <div>
-                    {{ proposal.input_document_count }}
-                    document{{ proposal.input_document_count|pluralize }}
-                    analysé{{ proposal.input_document_count|pluralize }}
-                </div>
-
-                <div
-                    class="ep-text-muted-xs mt-1"
-                >
-                    Demandée par {{ proposal.requested_by }}
-                    le {{ proposal.created_at|date:"d/m/Y H:i" }}
-                </div>
+            <div class="ep-text-muted-xs mt-1">
+                Demandée par {{ proposal.requested_by }}
+                le {{ proposal.created_at|date:"d/m/Y H:i" }}
             </div>
         </div>
 
         {% if proposal.doe_generation.doe_template %}
 
-            <div
-                class="ep-panel px-4 py-3 text-sm"
-            >
+            <div class="ep-card ep-card-body text-sm">
                 Modèle DOE :
-                <span class="font-medium">
+                <span class="ep-list-cell-strong">
                     {{ proposal.doe_generation.doe_template.name }}
                 </span>
             </div>
 
         {% endif %}
 
-        <section
-            class="ep-panel overflow-hidden"
-        >
-            <div class="overflow-x-auto">
+        <section class="ep-card overflow-hidden">
+            <div class="ep-matrix-scroll">
 
-                <table class="w-full text-left text-sm">
+                <table class="ep-matrix">
 
-                    <thead
-                        class="ep-text-muted-xs border-b border-axcio-border-light dark:border-axcio-border-dark"
-                    >
+                    <thead>
                         <tr>
-                            <th class="px-4 py-3 font-medium">
+                            <th>
                                 Document
                             </th>
-                            <th class="px-4 py-3 font-medium">
+                            <th>
                                 Dossier proposé
                             </th>
-                            <th class="px-4 py-3 font-medium">
+                            <th>
                                 Confiance
                             </th>
-                            <th class="px-4 py-3 font-medium">
+                            <th>
                                 Justification
                             </th>
-                            <th class="px-4 py-3 font-medium">
+                            <th>
                                 État
                             </th>
-                            <th class="px-4 py-3 text-right font-medium">
+                            <th class="ep-matrix-num">
                                 Action
                             </th>
                         </tr>
@@ -101,15 +68,9 @@
 
                         {% for item in proposal.items.all %}
 
-                            <tr
-                                class="
-                                    border-b border-axcio-border-light
-                                    last:border-0
-                                    dark:border-axcio-border-dark
-                                "
-                            >
-                                <td class="px-4 py-3">
-                                    <div class="font-medium">
+                            <tr>
+                                <td>
+                                    <div class="ep-list-cell-strong">
                                         {{ item.document.title }}{% if item.document.current_version %}{{ item.document.current_version.extension }}{% endif %}
                                     </div>
 
@@ -121,7 +82,7 @@
                                     </div>
                                 </td>
 
-                                <td class="px-4 py-3">
+                                <td>
 
                                     {% if item.proposed_folder %}
 
@@ -129,12 +90,7 @@
 
                                     {% else %}
 
-                                        <span
-                                            class="
-                                                text-axcio-text-muted
-                                                dark:text-axcio-text-muted-dark
-                                            "
-                                        >
+                                        <span class="ep-text-muted">
                                             Aucun classement proposé
                                         </span>
 
@@ -142,27 +98,20 @@
 
                                 </td>
 
-                                <td class="px-4 py-3">
+                                <td>
                                     {{ item.confidence_percent }} %
                                 </td>
 
-                                <td class="px-4 py-3">
+                                <td>
                                     {{ item.reason|default:"—" }}
                                 </td>
 
-                                <td class="px-4 py-3">
-                                    <span
-                                        class="
-                                            rounded-full bg-amber-100 px-2 py-1
-                                            text-xs font-medium text-amber-800
-                                            dark:bg-amber-950/50
-                                            dark:text-amber-200
-                                        "
-                                    >
+                                <td>
+                                    <span class="ep-badge ep-badge-warning">
                                         {{ item.get_status_display }}
                                     </span>
                                 </td>
-                                <td class="px-4 py-3 text-right">
+                                <td class="ep-matrix-num">
 
                                     {% if item.status == "PENDING" %}
 
@@ -178,12 +127,7 @@
 
                                                 <select
                                                     name="destination_id"
-                                                    class="
-                                                        rounded-md border border-axcio-border-light
-                                                        bg-axcio-page px-2 py-1.5 text-sm
-                                                        dark:border-axcio-border-dark
-                                                        dark:bg-axcio-page-dark
-                                                    "
+                                                    class="ep-input"
                                                     required
                                                 >
                                                     <option value="">
@@ -204,21 +148,9 @@
                                                     {% endfor %}
                                                 </select>
 
-                                                <button
-                                                    type="submit"
-                                                    class="
-                                                        inline-flex items-center gap-1 rounded-md
-                                                        bg-axcio-light px-3 py-1.5 text-sm font-medium
-                                                        text-axcio-text-inverse hover:bg-axcio-dark
-                                                    "
-                                                >
-                                                    <i
-                                                        data-lucide="check"
-                                                        class="h-4 w-4"
-                                                        aria-hidden="true"
-                                                    ></i>
-
-                                                    Valider
+                                                <button type="submit" class="ep-button ep-button-execute ep-button-sm">
+                                                    <i data-lucide="check" class="ep-button-icon" aria-hidden="true"></i>
+                                                    <span class="ep-button-label">Valider</span>
                                                 </button>
                                             </form>
 
@@ -229,23 +161,9 @@
                                             >
                                                 {% csrf_token %}
 
-                                                <button
-                                                    type="submit"
-                                                    class="
-                                                        inline-flex items-center gap-1 rounded-md
-                                                        border border-red-300 px-3 py-1.5 text-sm
-                                                        font-medium text-red-700 hover:bg-red-50
-                                                        dark:border-red-900 dark:text-red-300
-                                                        dark:hover:bg-red-950/30
-                                                    "
-                                                >
-                                                    <i
-                                                        data-lucide="x"
-                                                        class="h-4 w-4"
-                                                        aria-hidden="true"
-                                                    ></i>
-
-                                                    Refuser
+                                                <button type="submit" class="ep-button ep-button-danger ep-button-sm">
+                                                    <i data-lucide="x" class="ep-button-icon" aria-hidden="true"></i>
+                                                    <span class="ep-button-label">Refuser</span>
                                                 </button>
                                             </form>
 
@@ -270,7 +188,7 @@
                             <tr>
                                 <td
                                     colspan="6"
-                                    class="ep-text-muted px-4 py-8 text-center"
+                                    class="ep-matrix-empty"
                                 >
                                     Aucun document n’a été analysé.
                                 </td>

@@ -433,6 +433,37 @@ class ActivityReportLevel1AccessTests(TestCase):
             200,
         )
 
+    def test_review_detail_uses_edf_components(self):
+        self.client.force_login(self.manager_b)
+
+        response = self.client.get(
+            reverse(
+                "reporting:review-detail",
+                kwargs={"pk": self.review_b.pk},
+            )
+        )
+
+        self.assertContains(response, "ep-page-header")
+        self.assertContains(response, "ep-matrix")
+        self.assertContains(response, "ep-badge")
+        self.assertContains(response, "Valider")
+
+    def test_week_entry_page_uses_edf_components(self):
+        CatalogValue.objects.get_or_create(
+            catalog_type=CatalogType.objects.get(code="ACTIVITY_REPORT"),
+            code="DRAFT",
+            defaults={"label": "Brouillon", "sort_order": 5},
+        )
+
+        self.client.force_login(self.report_user)
+
+        response = self.client.get(reverse("reporting:week"))
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "ep-page-header")
+        self.assertContains(response, "data-activity-report-table")
+        self.assertContains(response, "Semaine courante")
+
     def test_review_b_contains_only_project_b_rows(self):
         self.client.force_login(
             self.manager_b

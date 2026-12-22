@@ -10,22 +10,12 @@
 
     <div class="ep-page ep-page-roomy ep-page-narrow">
 
-        <div>
-            <h1 class="text-2xl font-semibold">
-                Générer le DOE
-            </h1>
-
-            <p
-                class="ep-text-muted mt-1"
-            >
-                {{ project.reference }} — {{ project.name }}
-            </p>
-        </div>
+        {% include "edf/page/header.html" %}
 
         <form
             method="post"
             novalidate
-            class="ep-panel space-y-5 p-5"
+            class="ep-card ep-card-body space-y-5"
         >
             {% csrf_token %}
 
@@ -48,7 +38,7 @@
                 <div>
                     <label
                         for="{{ form.doe_template.id_for_label }}"
-                        class="block text-sm font-medium"
+                        class="ep-field-label"
                     >
                         {{ form.doe_template.label }}
                     </label>
@@ -64,7 +54,7 @@
                     </p>
 
                     {% for error in form.doe_template.errors %}
-                        <p class="mt-1 text-sm text-axcio-danger">
+                        <p class="ep-field-errors mt-1">
                             {{ error }}
                         </p>
                     {% endfor %}
@@ -72,9 +62,7 @@
 
             {% else %}
 
-                <div
-                    class="ep-text-muted rounded-md border border-axcio-border-light bg-axcio-surface-alt p-4 dark:border-axcio-border-dark dark:bg-axcio-surface-alt-dark"
-                >
+                <div class="ep-alert-info">
                     Aucun modèle de DOE actif n'est défini pour
                     cet environnement client. Le DOE reprendra
                     l'arborescence source des documents sélectionnés.
@@ -83,7 +71,7 @@
             {% endif %}
 
             <div
-                class="ep-divider flex flex-wrap justify-end gap-3 pt-5"
+                class="ep-form-actions ep-divider pt-5"
             >
                 <a
                     href="{{ return_url }}"

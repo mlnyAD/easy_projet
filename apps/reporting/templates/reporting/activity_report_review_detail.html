@@ -1,7 +1,3 @@
-
-
-
-
 {% extends "layout/base.html" %}
 
 {% block title %}
@@ -12,538 +8,159 @@
 
 <div class="ep-page ep-page-roomy">
 
-    <div class="flex flex-wrap items-center justify-between gap-4">
+    {% include "edf/page/header.html" %}
 
-        <div>
-            <h1
-                class="ep-title"
-            >
-                Rapport d'activité
-            </h1>
+    <div class="ep-card">
 
-            <p
-                class="ep-text-muted mt-1"
-            >
-                {{ report.user }}
-                —
-                semaine du
-                {{ week_start|date:"d/m/Y" }}
-                au
-                {{ week_end|date:"d/m/Y" }}
-            </p>
-        </div>
-
-        <a
-            href="{% url 'reporting:review-list' %}"
-            class="inline-flex items-center gap-2
-                   rounded-lg border
-                   border-axcio-border-light
-                   px-4 py-2 text-sm font-medium
-                   text-axcio-text-secondary
-                   transition-colors
-                   hover:bg-axcio-surface-alt
-                   dark:border-axcio-border-dark
-                   dark:text-axcio-text-secondary-dark
-                   dark:hover:bg-axcio-surface-alt-dark"
-        >
-            <i
-                data-lucide="arrow-left"
-                class="h-4 w-4"
-                aria-hidden="true"
-            ></i>
-
-            Retour
-        </a>
-
-    </div>
-
-
-    <div
-        class="rounded-xl border
-               border-axcio-border-light
-               bg-axcio-surface
-               dark:border-axcio-border-dark
-               dark:bg-axcio-surface-dark"
-    >
-
-        <div
-            class="flex flex-wrap items-center
-                   justify-between gap-4 p-5"
-        >
+        <div class="ep-card-section-bar">
 
             <div>
-
-                <div
-                    class="ep-text-muted-xs font-semibold uppercase tracking-wide"
-                >
-                    Projet
+                <div class="ep-fact-label">Projet</div>
+                <div class="ep-fact-value">
+                    {{ review.project.reference }} — {{ review.project.name }}
                 </div>
-
-                <div
-                    class="mt-1 font-medium
-                           text-axcio-text
-                           dark:text-axcio-text-dark"
-                >
-                    {{ review.project.reference }}
-                    —
-                    {{ review.project.name }}
-                </div>
-
             </div>
 
-
             <div>
-
                 {% if is_validated %}
-
-                    <span
-                        class="inline-flex items-center
-                               rounded-full bg-green-100
-                               px-3 py-1
-                               text-xs font-medium
-                               text-green-700"
-                    >
-                        Validé
-                    </span>
-
+                    <span class="ep-badge ep-badge-success">Validé</span>
                 {% elif is_ignored %}
-
-                    <span
-                        class="inline-flex items-center
-                               rounded-full
-                               bg-axcio-surface-alt
-                               px-3 py-1
-                               text-xs font-medium
-                               text-axcio-text-secondary
-                               dark:bg-axcio-surface-alt-dark
-                               dark:text-axcio-text-secondary-dark"
-                    >
-                        Ignoré
-                    </span>
-
+                    <span class="ep-badge">Ignoré</span>
                 {% else %}
-
-                    <span
-                        class="inline-flex items-center
-                               rounded-full bg-amber-100
-                               px-3 py-1
-                               text-xs font-medium
-                               text-amber-700"
-                    >
-                        À valider
-                    </span>
-
+                    <span class="ep-badge ep-badge-warning">À valider</span>
                 {% endif %}
-
             </div>
 
         </div>
 
+        <div class="ep-matrix-scroll">
 
-        <div class="overflow-x-auto">
+            <table class="ep-matrix">
 
-            <table class="min-w-full text-sm">
-
-                <thead
-                    class="border-y
-                           border-axcio-border-light
-                           bg-axcio-surface-alt
-                           dark:border-axcio-border-dark
-                           dark:bg-axcio-surface-alt-dark"
-                >
-
+                <thead>
                     <tr>
-
-                        <th
-                            class="ep-text-muted-xs min-w-72 px-4 py-3 text-left font-semibold uppercase tracking-wide"
-                        >
-                            Activité
-                        </th>
-
+                        <th class="ep-matrix-wide">Activité</th>
 
                         {% for day in days %}
-
-                            <th
-                                class="min-w-20 px-2 py-3
-                                       text-center text-xs
-                                       font-semibold uppercase
-                                       tracking-wide
-                                       text-axcio-text-muted
-                                       dark:text-axcio-text-muted-dark
-                                       {% if forloop.counter0 >= 5 %}
-                                           bg-axcio-page
-                                           dark:bg-axcio-page-dark
-                                       {% endif %}"
-                            >
-                                <div>
-                                    {{ day|date:"D" }}
-                                </div>
-
-                                <div
-                                    class="mt-1 font-normal normal-case"
-                                >
-                                    {{ day|date:"d/m" }}
-                                </div>
+                            <th class="ep-matrix-col{% if forloop.counter0 >= 5 %} ep-matrix-weekend{% endif %}">
+                                {{ day|date:"D" }}
+                                <span class="ep-matrix-sub">{{ day|date:"d/m" }}</span>
                             </th>
-
                         {% endfor %}
 
-
-                        <th
-                            class="ep-text-muted-xs min-w-20 px-4 py-3 text-center font-semibold uppercase tracking-wide"
-                        >
-                            Total
-                        </th>
-
+                        <th class="ep-matrix-col">Total</th>
                     </tr>
-
                 </thead>
 
-
-                <tbody
-                    class="divide-y
-                           divide-axcio-border-light
-                           dark:divide-axcio-border-dark"
-                >
+                <tbody>
 
                     {% for row in report_rows %}
 
-                        <tr
-                            class="
-                                transition-colors
-                                {% if row.is_review_project %}
-                                    bg-axcio-light/5
-                                {% elif row.kind == 'activity' %}
-                                    bg-amber-50/60
-                                    dark:bg-amber-950/10
-                                {% endif %}
-                            "
-                        >
+                        <tr class="{% if row.is_review_project %}ep-matrix-row-review{% elif row.kind == 'activity' %}ep-matrix-row-transverse{% endif %}">
 
-                            <td class="px-4 py-3">
-
-                                <div
-                                    class="font-medium
-                                           text-axcio-text
-                                           dark:text-axcio-text-dark"
-                                >
-                                    {{ row.label }}
-                                </div>
-
+                            <td>
+                                <div class="ep-matrix-label">{{ row.label }}</div>
 
                                 {% if row.project_label %}
-
-                                    <div
-                                        class="ep-text-muted-xs mt-1 flex flex-wrap items-center gap-2"
-                                    >
-                                        <span>
-                                            {{ row.project_label }}
-                                        </span>
+                                    <div class="ep-matrix-meta">
+                                        <span>{{ row.project_label }}</span>
 
                                         {% if row.is_review_project %}
-
                                             {% if is_validated %}
-
-                                                <span
-                                                    class="inline-flex
-                                                           rounded-full
-                                                           bg-green-100
-                                                           px-2 py-0.5
-                                                           font-medium
-                                                           text-green-700"
-                                                >
-                                                    Projet validé
-                                                </span>
-
+                                                <span class="ep-badge ep-badge-success">Projet validé</span>
                                             {% else %}
-
-                                                <span
-                                                    class="inline-flex
-                                                           rounded-full
-                                                           bg-amber-100
-                                                           px-2 py-0.5
-                                                           font-medium
-                                                           text-amber-700"
-                                                >
-                                                    Projet à valider
-                                                </span>
-
+                                                <span class="ep-badge ep-badge-warning">Projet à valider</span>
                                             {% endif %}
-
                                         {% endif %}
                                     </div>
-
                                 {% else %}
-
-                                    <div
-                                        class="mt-1 text-xs
-                                               text-amber-700
-                                               dark:text-amber-400"
-                                    >
-                                        Activité transverse
-                                    </div>
-
+                                    <div class="ep-matrix-meta ep-text-warning">Activité transverse</div>
                                 {% endif %}
-
                             </td>
-
 
                             {% for entry in row.entries %}
-
-                                <td
-                                    class="px-2 py-3 text-center
-                                           text-axcio-text-secondary
-                                           dark:text-axcio-text-secondary-dark
-                                           {% if forloop.counter0 >= 5 %}
-                                               bg-axcio-page/70
-                                               dark:bg-axcio-page-dark/70
-                                           {% endif %}"
-                                >
-
-                                    <div>
-                                        {{ entry.regular_hours|floatformat:2 }}
-                                    </div>
+                                <td class="ep-matrix-col ep-matrix-cell-value{% if forloop.counter0 >= 5 %} ep-matrix-weekend{% endif %}">
+                                    <div>{{ entry.regular_hours|floatformat:2 }}</div>
 
                                     {% if entry.overtime_hours %}
-
-                                        <div
-                                            class="ep-text-muted-xs mt-1"
-                                        >
-                                            + {{ entry.overtime_hours|floatformat:2 }} HS
-                                        </div>
-
+                                        <div class="ep-text-muted-xs mt-1">+ {{ entry.overtime_hours|floatformat:2 }} HS</div>
                                     {% endif %}
-
                                 </td>
-
                             {% endfor %}
 
-
-                            <td
-                                class="px-4 py-3
-                                       text-center font-semibold
-                                       text-axcio-text
-                                       dark:text-axcio-text-dark"
-                            >
-                                {{ row.total|floatformat:2 }}
-                            </td>
+                            <td class="ep-matrix-col ep-list-cell-strong">{{ row.total|floatformat:2 }}</td>
 
                         </tr>
-
 
                     {% empty %}
 
                         <tr>
-
-                            <td
-                                colspan="9"
-                                class="ep-text-muted px-4 py-10 text-center"
-                            >
-                                Aucune activité à afficher.
-                            </td>
-
+                            <td colspan="9" class="ep-matrix-empty">Aucune activité à afficher.</td>
                         </tr>
 
                     {% endfor %}
 
                 </tbody>
 
-
                 {% if report_rows %}
-
-                    <tfoot
-                        class="ep-divider bg-axcio-surface-alt dark:bg-axcio-surface-alt-dark"
-                    >
-
+                    <tfoot>
                         <tr>
-
-                            <td
-                                class="ep-title-sm px-4 py-3 text-right"
-                            >
-                                Total jour
-                            </td>
-
+                            <td class="text-right">Total jour</td>
 
                             {% for total in day_totals %}
-
-                                <td
-                                    class="px-2 py-3
-                                           text-center font-semibold
-                                           text-axcio-text
-                                           dark:text-axcio-text-dark
-                                           {% if forloop.counter0 >= 5 %}
-                                               bg-axcio-page
-                                               dark:bg-axcio-page-dark
-                                           {% endif %}"
-                                >
+                                <td class="ep-matrix-col{% if forloop.counter0 >= 5 %} ep-matrix-weekend{% endif %}">
                                     {{ total|floatformat:2 }}
                                 </td>
-
                             {% endfor %}
 
-
-                            <td
-                                class="px-4 py-3
-                                       text-center font-semibold
-                                       text-axcio-text
-                                       dark:text-axcio-text-dark"
-                            >
-                                {{ week_total|floatformat:2 }}
-                            </td>
-
+                            <td class="ep-matrix-col">{{ week_total|floatformat:2 }}</td>
                         </tr>
-
                     </tfoot>
-
                 {% endif %}
 
             </table>
 
         </div>
 
-
         {% if report.global_comment %}
-
-            <div
-                class="ep-divider p-5"
-            >
-
-                <div
-                    class="ep-text-muted-xs font-semibold uppercase tracking-wide"
-                >
-                    Commentaire
-                </div>
-
-                <div
-                    class="mt-2 text-sm
-                           text-axcio-text-secondary
-                           dark:text-axcio-text-secondary-dark"
-                >
-                    {{ report.global_comment }}
-                </div>
-
+            <div class="ep-divider ep-card-section">
+                <div class="ep-fact-label">Commentaire</div>
+                <div class="ep-text-secondary mt-2 text-sm">{{ report.global_comment }}</div>
             </div>
-
         {% endif %}
 
+        <div class="ep-divider ep-card-section-bar">
 
-        <div
-            class="ep-divider flex flex-wrap items-center justify-between gap-4 p-5"
-        >
-
-            <div
-                class="ep-text-muted"
-            >
-
+            <div class="ep-text-muted">
                 {% if is_validated %}
-
-                    Validé par
-                    <span
-                        class="font-medium
-                               text-axcio-text
-                               dark:text-axcio-text-dark"
-                    >
-                        {{ review.reviewed_by }}
-                    </span>
-
-                    le
-                    {{ review.reviewed_at|date:"d/m/Y H:i" }}
-
+                    Validé par <span class="ep-list-cell-strong">{{ review.reviewed_by }}</span>
+                    le {{ review.reviewed_at|date:"d/m/Y H:i" }}
                 {% elif is_ignored %}
-
-                    Ignoré par
-                    <span
-                        class="font-medium
-                               text-axcio-text
-                               dark:text-axcio-text-dark"
-                    >
-                        {{ review.reviewed_by }}
-                    </span>
-
-                    le
-                    {{ review.reviewed_at|date:"d/m/Y H:i" }}
-
+                    Ignoré par <span class="ep-list-cell-strong">{{ review.reviewed_by }}</span>
+                    le {{ review.reviewed_at|date:"d/m/Y H:i" }}
                 {% else %}
-
                     Rapport à valider pour ce projet.
-
                 {% endif %}
-
             </div>
 
-
             {% if can_validate %}
-
-                <form method="post" class="flex flex-wrap gap-3">
+                <form method="post" class="ep-form-actions">
                     {% csrf_token %}
 
-                    <a
-                        href="{% url 'reporting:review-list' %}"
-                        class="inline-flex items-center
-                               justify-center rounded-lg border
-                               border-axcio-border-light
-                               px-4 py-2 text-sm font-medium
-                               text-axcio-text-secondary
-                               transition-colors
-                               hover:bg-axcio-surface-alt
-                               dark:border-axcio-border-dark
-                               dark:text-axcio-text-secondary-dark
-                               dark:hover:bg-axcio-surface-alt-dark"
-                    >
-                        Annuler
+                    <a href="{% url 'reporting:review-list' %}" class="ep-button ep-button-cancel">
+                        <span class="ep-button-label">Annuler</span>
                     </a>
 
-                    <button
-                        type="submit"
-                        name="action"
-                        value="ignore"
-                        class="inline-flex items-center
-                               justify-center rounded-lg border
-                               border-axcio-border-light
-                               px-4 py-2 text-sm font-medium
-                               text-axcio-text-secondary
-                               transition-colors
-                               hover:bg-axcio-surface-alt
-                               dark:border-axcio-border-dark
-                               dark:text-axcio-text-secondary-dark
-                               dark:hover:bg-axcio-surface-alt-dark"
-                    >
-                        <i
-                            data-lucide="circle-x"
-                            class="mr-2 h-4 w-4"
-                            aria-hidden="true"
-                        ></i>
-
-                        Ignorer
+                    <button type="submit" name="action" value="ignore" class="ep-button ep-button-secondary">
+                        <i data-lucide="circle-x" class="ep-button-icon" aria-hidden="true"></i>
+                        <span class="ep-button-label">Ignorer</span>
                     </button>
 
-                    <button
-                        type="submit"
-                        name="action"
-                        value="validate"
-                        class="inline-flex items-center
-                               justify-center rounded-lg
-                               bg-axcio-light
-                               px-4 py-2
-                               text-sm font-medium
-                               text-white
-                               transition-colors
-                               hover:bg-axcio-light-hover
-                               focus:outline-none
-                               focus:ring-2
-                               focus:ring-axcio-light"
-                    >
-                        <i
-                            data-lucide="check"
-                            class="mr-2 h-4 w-4"
-                            aria-hidden="true"
-                        ></i>
-
-                        Valider
+                    <button type="submit" name="action" value="validate" class="ep-button ep-button-execute">
+                        <i data-lucide="check" class="ep-button-icon" aria-hidden="true"></i>
+                        <span class="ep-button-label">Valider</span>
                     </button>
-
                 </form>
-
             {% endif %}
 
         </div>

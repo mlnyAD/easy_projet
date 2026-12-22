@@ -1,5 +1,4 @@
 
-
 <div
     data-tree
     {% for workspace in tree_view.workspaces %}
@@ -7,85 +6,37 @@
             data-tree-root-url="{{ workspace.url }}"
         {% endif %}
     {% endfor %}
-    class="flex h-full min-h-0 flex-col
-           border-r border-axcio-border-light
-           bg-axcio-page
-           dark:border-axcio-border-dark
-           dark:bg-axcio-page-dark"
+    class="ep-tree"
 >
     {% if tree_view.workspaces|length > 1 %}
 
-        <div
-            class="flex shrink-0 gap-1 overflow-x-auto
-                   border-b border-axcio-border-light
-                   p-2
-                   dark:border-axcio-border-dark"
-        >
+        <div class="ep-tree-section ep-tree-workspaces">
             {% for workspace in tree_view.workspaces %}
 
                 {% if workspace.is_active %}
 
-                    <span
-                        class="inline-flex items-center gap-2
-                               rounded-md bg-axcio-surface-alt
-                               px-3 py-2 text-sm font-medium
-                               text-axcio-text
-                               dark:bg-axcio-surface-alt-dark
-                               dark:text-axcio-text-dark"
-                    >
+                    <span class="ep-tree-item ep-tree-item-current">
                         {% if workspace.icon %}
-                            <i
-                                data-lucide="{{ workspace.icon }}"
-                                class="h-4 w-4 shrink-0"
-                                aria-hidden="true"
-                            ></i>
+                            <i data-lucide="{{ workspace.icon }}" class="ep-tree-item-icon" aria-hidden="true"></i>
                         {% endif %}
-
                         {{ workspace.label }}
                     </span>
 
                 {% elif workspace.url %}
 
-                    <a
-                        href="{{ workspace.url }}"
-                        class="inline-flex items-center gap-2
-                               rounded-md px-3 py-2 text-sm
-                               text-axcio-text-muted
-                               hover:bg-axcio-surface-alt
-                               hover:text-axcio-text
-                               dark:text-axcio-text-muted-dark
-                               dark:hover:bg-axcio-surface-alt-dark
-                               dark:hover:text-axcio-text-dark"
-                    >
+                    <a href="{{ workspace.url }}" class="ep-tree-item ep-tree-item-muted">
                         {% if workspace.icon %}
-                            <i
-                                data-lucide="{{ workspace.icon }}"
-                                class="h-4 w-4 shrink-0"
-                                aria-hidden="true"
-                            ></i>
+                            <i data-lucide="{{ workspace.icon }}" class="ep-tree-item-icon" aria-hidden="true"></i>
                         {% endif %}
-
                         {{ workspace.label }}
                     </a>
 
                 {% else %}
 
-                    <span
-                        class="inline-flex cursor-not-allowed
-                               items-center gap-2 rounded-md
-                               px-3 py-2 text-sm
-                               text-axcio-text-muted opacity-50
-                               dark:text-axcio-text-muted-dark"
-                        aria-disabled="true"
-                    >
+                    <span class="ep-tree-item ep-tree-item-muted ep-tree-item-disabled" aria-disabled="true">
                         {% if workspace.icon %}
-                            <i
-                                data-lucide="{{ workspace.icon }}"
-                                class="h-4 w-4 shrink-0"
-                                aria-hidden="true"
-                            ></i>
+                            <i data-lucide="{{ workspace.icon }}" class="ep-tree-item-icon" aria-hidden="true"></i>
                         {% endif %}
-
                         {{ workspace.label }}
                     </span>
 
@@ -98,11 +49,7 @@
 
     {% if tree_view.commands %}
 
-        <div
-            class="shrink-0 space-y-1 border-b
-                   border-axcio-border-light p-2
-                   dark:border-axcio-border-dark"
-        >
+        <div class="ep-tree-section ep-tree-commands">
             {% for command in tree_view.commands %}
 
                 {% if command.method == "POST" and command.url %}
@@ -112,30 +59,13 @@
 
                         <button
                             type="submit"
-                            {% if not command.is_enabled %}
-                                disabled
-                            {% endif %}
-                            class="flex w-full items-center gap-2
-                                   rounded-md px-2 py-2 text-left
-                                   text-sm
-                                   text-axcio-text
-                                   hover:bg-axcio-surface-alt
-                                   disabled:cursor-not-allowed
-                                   disabled:opacity-50
-                                   dark:text-axcio-text-dark
-                                   dark:hover:bg-axcio-surface-alt-dark"
+                            {% if not command.is_enabled %}disabled{% endif %}
+                            class="ep-tree-item ep-tree-item-block"
                         >
                             {% if command.icon %}
-                                <i
-                                    data-lucide="{{ command.icon }}"
-                                    class="h-4 w-4 shrink-0"
-                                    aria-hidden="true"
-                                ></i>
+                                <i data-lucide="{{ command.icon }}" class="ep-tree-item-icon" aria-hidden="true"></i>
                             {% endif %}
-
-                            <span class="truncate">
-                                {{ command.label }}
-                            </span>
+                            <span class="ep-tree-label">{{ command.label }}</span>
                         </button>
                     </form>
 
@@ -143,30 +73,13 @@
 
                     <a
                         href="{{ command.url }}"
-                        {% if not command.is_enabled %}
-                            aria-disabled="true"
-                        {% endif %}
-                        class="flex items-center gap-2 rounded-md
-                               px-2 py-2 text-sm
-                               text-axcio-text
-                               hover:bg-axcio-surface-alt
-                               {% if not command.is_enabled %}
-                                   pointer-events-none cursor-not-allowed opacity-50
-                               {% endif %}
-                               dark:text-axcio-text-dark
-                               dark:hover:bg-axcio-surface-alt-dark"
+                        {% if not command.is_enabled %}aria-disabled="true"{% endif %}
+                        class="ep-tree-item{% if not command.is_enabled %} ep-tree-item-disabled pointer-events-none{% endif %}"
                     >
                         {% if command.icon %}
-                            <i
-                                data-lucide="{{ command.icon }}"
-                                class="h-4 w-4 shrink-0"
-                                aria-hidden="true"
-                            ></i>
+                            <i data-lucide="{{ command.icon }}" class="ep-tree-item-icon" aria-hidden="true"></i>
                         {% endif %}
-
-                        <span class="truncate">
-                            {{ command.label }}
-                        </span>
+                        <span class="ep-tree-label">{{ command.label }}</span>
                     </a>
 
                 {% else %}
@@ -174,30 +87,13 @@
                     <button
                         type="button"
                         data-tree-command="{{ command.identifier }}"
-                        {% if not command.is_enabled %}
-                            disabled
-                        {% endif %}
-                        class="flex w-full items-center gap-2
-                               rounded-md px-2 py-2 text-left
-                               text-sm
-                               text-axcio-text
-                               hover:bg-axcio-surface-alt
-                               disabled:cursor-not-allowed
-                               disabled:opacity-50
-                               dark:text-axcio-text-dark
-                               dark:hover:bg-axcio-surface-alt-dark"
+                        {% if not command.is_enabled %}disabled{% endif %}
+                        class="ep-tree-item ep-tree-item-block"
                     >
                         {% if command.icon %}
-                            <i
-                                data-lucide="{{ command.icon }}"
-                                class="h-4 w-4 shrink-0"
-                                aria-hidden="true"
-                            ></i>
+                            <i data-lucide="{{ command.icon }}" class="ep-tree-item-icon" aria-hidden="true"></i>
                         {% endif %}
-
-                        <span class="truncate">
-                            {{ command.label }}
-                        </span>
+                        <span class="ep-tree-label">{{ command.label }}</span>
                     </button>
 
                 {% endif %}
@@ -209,26 +105,9 @@
 
     {% if tree_view.root_nodes %}
 
-        <div
-            class="grid shrink-0 grid-cols-2 gap-1
-                   border-b border-axcio-border-light p-2
-                   dark:border-axcio-border-dark"
-        >
-            <button
-                type="button"
-                data-tree-action="expand-all"
-                class="inline-flex items-center justify-center gap-1.5
-                       rounded-md px-2 py-1.5 text-xs font-medium
-                       text-axcio-text
-                       hover:bg-axcio-surface-alt
-                       dark:text-axcio-text-dark
-                       dark:hover:bg-axcio-surface-alt-dark"
-            >
-                <i
-                    data-lucide="chevrons-down"
-                    class="h-3.5 w-3.5"
-                    aria-hidden="true"
-                ></i>
+        <div class="ep-tree-section ep-tree-toolbar">
+            <button type="button" data-tree-action="expand-all" class="ep-tree-item ep-tree-item-small">
+                <i data-lucide="chevrons-down" class="ep-tree-item-chevron" aria-hidden="true"></i>
 
                 <span
                     data-tree-action-label
@@ -239,21 +118,8 @@
                 </span>
             </button>
 
-            <button
-                type="button"
-                data-tree-action="collapse-all"
-                class="inline-flex items-center justify-center gap-1.5
-                       rounded-md px-2 py-1.5 text-xs font-medium
-                       text-axcio-text
-                       hover:bg-axcio-surface-alt
-                       dark:text-axcio-text-dark
-                       dark:hover:bg-axcio-surface-alt-dark"
-            >
-                <i
-                    data-lucide="chevrons-up"
-                    class="h-3.5 w-3.5"
-                    aria-hidden="true"
-                ></i>
+            <button type="button" data-tree-action="collapse-all" class="ep-tree-item ep-tree-item-small">
+                <i data-lucide="chevrons-up" class="ep-tree-item-chevron" aria-hidden="true"></i>
 
                 <span
                     data-tree-action-label
@@ -267,31 +133,15 @@
 
     {% endif %}
 
-    <nav
-        class="flex min-h-0 flex-1 flex-col overflow-auto p-2"
-        aria-label="Arborescence"
-    >
+    <nav class="ep-tree-body" aria-label="Arborescence">
         <div>
             {% for node in tree_view.root_nodes %}
-
                 {% include "edf/tree/node.html" with node=node %}
-
             {% empty %}
-
-                <p
-                    class="px-2 py-3 text-xs
-                           text-axcio-text-muted
-                           dark:text-axcio-text-muted-dark"
-                >
-                    Aucun élément.
-                </p>
-
+                <p class="ep-tree-empty">Aucun élément.</p>
             {% endfor %}
         </div>
 
-        <div
-            data-tree-empty-area
-            class="min-h-10 flex-1"
-        ></div>
+        <div data-tree-empty-area class="ep-tree-empty-area"></div>
     </nav>
 </div>

@@ -887,3 +887,52 @@ class ProjectViewTests(TestCase):
             response,
             "19/01/2026",
         )
+
+    def test_workspace_uses_standard_page_header(self):
+        response = self.client.get(
+            reverse("projects:workspace", kwargs={"pk": self.project.pk})
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "ep-page-header")
+        self.assertContains(response, "Retour aux projets")
+        self.assertContains(response, "project-action-card")
+        # Le lien Planning ne doit plus contenir de balise imbriquée.
+        self.assertNotContains(response, "<a\n                        <a")
+
+    def test_photo_form_uses_standard_components(self):
+        response = self.client.get(
+            reverse("projects:photo", kwargs={"pk": self.project.pk})
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "ep-page-header")
+        self.assertContains(response, "ep-photo")
+        self.assertContains(response, "Enregistrer")
+        self.assertContains(
+            response,
+            reverse("projects:workspace", kwargs={"pk": self.project.pk}),
+        )
+
+    def test_location_page_uses_standard_header_and_back_link(self):
+        response = self.client.get(
+            reverse("projects:locations") + f"?project={self.project.pk}"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "Localisation des projets")
+        self.assertContains(
+            response,
+            reverse("projects:workspace", kwargs={"pk": self.project.pk}),
+        )
+
+    def test_dashboard_uses_standard_page_header(self):
+        response = self.client.get(
+            reverse("projects:dashboard", kwargs={"pk": self.project.pk})
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "ep-page-header")
+        self.assertContains(response, "Tableau de bord")
+        self.assertContains(response, "Retour au projet")
+        self.assertContains(response, "ep-widget")

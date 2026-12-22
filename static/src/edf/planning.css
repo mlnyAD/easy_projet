@@ -678,3 +678,563 @@
         --ep-resource-schedule-timeline-width: 60rem;
     }
 }
+
+/* ==========================================================================
+   ep-matrix : tableau croisé (ressources/métiers × semaines)
+   ==========================================================================
+
+   <div class="ep-matrix-scroll">
+       <table class="ep-matrix">
+           <thead><tr>
+               <th class="ep-matrix-sticky">Ressource</th>
+               <th class="ep-matrix-col">S12 <small>…</small></th>
+           </tr></thead>
+           <tbody><tr>
+               <td class="ep-matrix-sticky">…</td>
+               <td class="ep-matrix-col"><div class="ep-matrix-cell ep-matrix-cell-overload">120 %</div></td>
+           </tr></tbody>
+       </table>
+   </div>
+
+   Première colonne figée au défilement horizontal. Quatre états de cellule :
+   overload (surcharge), nominal, available (disponible), idle (sans charge).
+*/
+.ep-matrix-scroll {
+    overflow-x: auto;
+}
+
+.ep-matrix {
+    min-width: 100%;
+    border-collapse: separate;
+    border-spacing: 0;
+    font-size: 0.875rem;
+}
+
+.ep-matrix th,
+.ep-matrix td {
+    border-right: 1px solid var(--color-axcio-border-light);
+    border-bottom: 1px solid var(--color-axcio-border-light);
+    padding: 0.5rem 0.75rem;
+}
+
+.ep-matrix thead th {
+    background-color: var(--color-axcio-surface-alt);
+    padding-block: 0.75rem;
+    font-weight: 500;
+    text-align: left;
+}
+
+.ep-matrix-col {
+    min-width: 6rem;
+    text-align: center;
+}
+
+.ep-matrix thead th.ep-matrix-col {
+    text-align: center;
+}
+
+.ep-matrix-wide {
+    min-width: 12rem;
+}
+
+.ep-matrix-num {
+    text-align: right;
+    font-weight: 500;
+}
+
+.ep-matrix thead th.ep-matrix-num {
+    text-align: right;
+}
+
+.ep-matrix-sticky {
+    position: sticky;
+    left: 0;
+    z-index: 10;
+    min-width: 14rem;
+    background-color: var(--color-axcio-surface);
+}
+
+.ep-matrix thead th.ep-matrix-sticky {
+    z-index: 20;
+    background-color: var(--color-axcio-surface-alt);
+}
+
+.ep-matrix-sub {
+    display: block;
+    margin-top: 0.25rem;
+    color: var(--color-axcio-text-muted);
+    font-size: 0.625rem;
+    font-weight: 400;
+}
+
+.ep-matrix-empty {
+    padding: 2.5rem 1rem !important;
+    color: var(--color-axcio-text-muted);
+    text-align: center;
+}
+
+.ep-matrix-cell {
+    cursor: help;
+    border: 1px solid var(--color-axcio-border-light);
+    border-radius: 0.375rem;
+    background-color: var(--color-axcio-surface-alt);
+    padding: 0.75rem 0.5rem;
+    color: var(--color-axcio-text-muted);
+    font-weight: 600;
+    text-align: center;
+}
+
+.ep-matrix-cell-overload {
+    border-color: var(--color-axcio-danger);
+    background-color: var(--color-axcio-danger-soft);
+    color: var(--color-axcio-danger);
+}
+
+.ep-matrix-cell-nominal {
+    border-color: var(--color-axcio-success);
+    background-color: var(--color-axcio-success-soft);
+    color: var(--color-axcio-success);
+}
+
+.ep-matrix-cell-available {
+    border-color: var(--color-axcio-info);
+    background-color: var(--color-axcio-info-soft);
+    color: var(--color-axcio-info);
+}
+
+.dark .ep-matrix th,
+.dark .ep-matrix td,
+.dark .ep-matrix-cell {
+    border-color: var(--color-axcio-border-dark);
+}
+
+.dark .ep-matrix thead th,
+.dark .ep-matrix thead th.ep-matrix-sticky {
+    background-color: var(--color-axcio-surface-alt-dark);
+}
+
+.dark .ep-matrix-sticky {
+    background-color: var(--color-axcio-surface-dark);
+}
+
+.dark .ep-matrix-sub,
+.dark .ep-matrix-empty {
+    color: var(--color-axcio-text-muted-dark);
+}
+
+.dark .ep-matrix-cell {
+    background-color: var(--color-axcio-surface-alt-dark);
+    color: var(--color-axcio-text-muted-dark);
+}
+
+.dark .ep-matrix-cell-overload {
+    border-color: var(--color-axcio-danger);
+    background-color: var(--color-axcio-danger-soft-dark);
+    color: var(--color-axcio-danger);
+}
+
+.dark .ep-matrix-cell-nominal {
+    border-color: var(--color-axcio-success);
+    background-color: var(--color-axcio-success-soft-dark);
+    color: var(--color-axcio-success);
+}
+
+.dark .ep-matrix-cell-available {
+    border-color: var(--color-axcio-info);
+    background-color: var(--color-axcio-info-soft-dark);
+    color: var(--color-axcio-info);
+}
+
+
+/* ==========================================================================
+   ep-month : calendrier mensuel
+   ========================================================================== */
+.ep-month-nav {
+    display: flex;
+    flex-direction: column;
+    gap: 1rem;
+    padding: 1rem;
+}
+
+@media (min-width: 768px) {
+    .ep-month-nav {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+
+.ep-month-title {
+    color: var(--color-axcio-text);
+    font-size: 1.125rem;
+    font-weight: 600;
+    text-align: center;
+}
+
+.dark .ep-month-title {
+    color: var(--color-axcio-text-dark);
+}
+
+.ep-month-scroll {
+    overflow-x: auto;
+}
+
+.ep-month {
+    min-width: 980px;
+}
+
+.ep-month-row {
+    display: grid;
+    grid-template-columns: repeat(7, minmax(0, 1fr));
+    border-bottom: 1px solid var(--color-axcio-border-light);
+}
+
+.ep-month-weekday {
+    border-right: 1px solid var(--color-axcio-border-light);
+    padding: 0.75rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-align: center;
+}
+
+.ep-month-day {
+    min-height: 9rem;
+    border-right: 1px solid var(--color-axcio-border-light);
+    background-color: var(--color-axcio-surface);
+    padding: 0.5rem;
+}
+
+.ep-month-day-outside {
+    background-color: var(--color-axcio-surface-alt);
+}
+
+.ep-month-day-head {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    margin-bottom: 0.5rem;
+}
+
+.ep-month-day-number {
+    display: inline-flex;
+    width: 1.75rem;
+    height: 1.75rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    color: var(--color-axcio-text);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.ep-month-day-outside .ep-month-day-number {
+    color: var(--color-axcio-text-muted);
+}
+
+.ep-month-day-number-state {
+    background-color: var(--color-axcio-danger);
+    color: #fff;
+}
+
+.ep-month-day-count {
+    color: var(--color-axcio-text-muted);
+    font-size: 0.625rem;
+}
+
+.ep-month-events {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+/* Événements : couleurs par type (mêmes teintes que la légende et le Gantt). */
+.ep-month-event {
+    cursor: help;
+    overflow: hidden;
+    border: 1px solid #93C5FD;
+    border-radius: 0.25rem;
+    background-color: #DBEAFE;
+    padding: 0.25rem 0.5rem;
+    color: #1E3A8A;
+    font-size: 0.75rem;
+}
+
+.ep-month-event-project {
+    border-color: #0D5262;
+    background-color: #E8F3F3;
+    color: #0D5262;
+}
+
+.ep-month-event-work_package {
+    border-color: #2563EB;
+    background-color: #EFF6FF;
+    color: #1E40AF;
+}
+
+.ep-month-event-meeting {
+    border-color: #7C3AED;
+    background-color: #F3E8FF;
+    color: #5B21B6;
+}
+
+.ep-month-event-title {
+    overflow: hidden;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ep-month-event-subtitle {
+    margin-top: 0.125rem;
+    overflow: hidden;
+    opacity: 0.8;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dark .ep-month-row,
+.dark .ep-month-weekday,
+.dark .ep-month-day {
+    border-color: var(--color-axcio-border-dark);
+}
+
+.dark .ep-month-day {
+    background-color: var(--color-axcio-surface-dark);
+}
+
+.dark .ep-month-day-outside {
+    background-color: var(--color-axcio-surface-alt-dark);
+}
+
+.dark .ep-month-day-number {
+    color: var(--color-axcio-text-dark);
+}
+
+.dark .ep-month-day-outside .ep-month-day-number,
+.dark .ep-month-day-count {
+    color: var(--color-axcio-text-muted-dark);
+}
+
+.dark .ep-month-day-number-state {
+    color: #fff;
+}
+
+
+/* ==========================================================================
+   ep-legend : légende des couleurs d'un écran de planning
+   ========================================================================== */
+.ep-legend {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem 1.5rem;
+    padding-inline: 0.5rem;
+    color: var(--color-axcio-text-muted);
+    font-size: 0.75rem;
+}
+
+.ep-legend-item {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+}
+
+.ep-legend-swatch {
+    display: inline-block;
+    width: 1.125rem;
+    height: 0.75rem;
+    border: 1px solid #93C5FD;
+    border-radius: 0.125rem;
+    background-color: #DBEAFE;
+}
+
+.ep-legend-swatch-project {
+    border-color: #0D5262;
+    background-color: #E8F3F3;
+}
+
+.ep-legend-swatch-work_package {
+    border-color: #2563EB;
+    background-color: #EFF6FF;
+}
+
+.ep-legend-swatch-meeting {
+    border-color: #7C3AED;
+    background-color: #F3E8FF;
+}
+
+.ep-legend-swatch-state {
+    width: 0.875rem;
+    height: 0.875rem;
+    border: 0;
+    border-radius: 9999px;
+    background-color: var(--color-axcio-danger);
+}
+
+.dark .ep-legend {
+    color: var(--color-axcio-text-muted-dark);
+}
+
+
+/* Bouton de repli/dépli d'une ligne du Gantt. */
+.ep-planning-toggle {
+    display: inline-flex;
+    width: 1.25rem;
+    height: 1.25rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    margin-right: 0.25rem;
+    border-radius: 0.25rem;
+    color: var(--color-axcio-text-secondary);
+    font-size: 0.875rem;
+    line-height: 1;
+}
+
+.ep-planning-toggle:hover {
+    background-color: var(--color-axcio-border-light);
+}
+
+.ep-planning-toggle:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-axcio-light);
+}
+
+.dark .ep-planning-toggle {
+    color: var(--color-axcio-text-secondary-dark);
+}
+
+.dark .ep-planning-toggle:hover {
+    background-color: var(--color-axcio-border-dark);
+}
+
+/* Infobulle des dépendances du Gantt (affichée par script). */
+.ep-planning-tooltip {
+    max-width: 320px;
+    white-space: pre-line;
+    border: 1px solid var(--color-axcio-border-light);
+    border-radius: 0.375rem;
+    background-color: var(--color-axcio-surface);
+    padding: 0.5rem 0.75rem;
+    color: var(--color-axcio-text);
+    font-size: 0.75rem;
+    box-shadow: 0 4px 10px rgb(0 0 0 / 0.15);
+}
+
+.dark .ep-planning-tooltip {
+    border-color: var(--color-axcio-border-dark);
+    background-color: var(--color-axcio-surface-dark);
+    color: var(--color-axcio-text-dark);
+}
+
+
+/* ---- Variantes de ep-matrix (rapports d'activité) ------------------------ */
+
+/* Colonnes de week-end (samedi, dimanche) : fond légèrement distinct. */
+.ep-matrix .ep-matrix-weekend {
+    background-color: var(--color-axcio-page);
+}
+
+.dark .ep-matrix .ep-matrix-weekend {
+    background-color: var(--color-axcio-page-dark);
+}
+
+/* Ligne de projet en cours de relecture / activité transverse. */
+.ep-matrix tr.ep-matrix-row-review > td {
+    background-color: color-mix(in srgb, var(--color-axcio-light) 6%, transparent);
+}
+
+.ep-matrix tr.ep-matrix-row-transverse > td {
+    background-color: color-mix(in srgb, var(--color-axcio-warning) 8%, transparent);
+}
+
+.ep-matrix tfoot td {
+    background-color: var(--color-axcio-surface-alt);
+    font-weight: 600;
+}
+
+.dark .ep-matrix tfoot td {
+    background-color: var(--color-axcio-surface-alt-dark);
+}
+
+.ep-matrix-label {
+    font-weight: 500;
+}
+
+.ep-matrix-meta {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    gap: 0.5rem;
+    margin-top: 0.25rem;
+    color: var(--color-axcio-text-muted);
+    font-size: 0.75rem;
+}
+
+.dark .ep-matrix-meta {
+    color: var(--color-axcio-text-muted-dark);
+}
+
+.ep-matrix-center {
+    text-align: center;
+}
+
+.ep-matrix-cell-value {
+    color: var(--color-axcio-text-secondary);
+}
+
+.dark .ep-matrix-cell-value {
+    color: var(--color-axcio-text-secondary-dark);
+}
+
+.ep-card-section {
+    padding: 1.25rem;
+}
+
+.ep-card-section-bar {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    padding: 1.25rem;
+}
+
+/* Saisie hebdomadaire : lignes heures normales / supplémentaires. */
+.ep-matrix .ep-matrix-top > td,
+.ep-matrix .ep-matrix-top > th {
+    border-bottom: 0;
+    vertical-align: top;
+}
+
+.ep-matrix .ep-matrix-row-overtime > td,
+.ep-matrix .ep-matrix-row-overtime > th {
+    background-color: color-mix(in srgb, var(--color-axcio-surface-alt) 40%, transparent);
+}
+
+.ep-matrix thead th.ep-matrix-subhead {
+    padding-top: 0;
+    color: var(--color-axcio-text-muted);
+    font-size: 0.75rem;
+    font-weight: 400;
+}
+
+.ep-matrix .ep-matrix-rowhead {
+    background-color: transparent;
+    color: var(--color-axcio-text-secondary);
+    font-size: 0.75rem;
+    font-weight: 500;
+    text-align: left;
+}
+
+.ep-matrix-entry input {
+    text-align: center;
+}
+
+/* Champ de saisie d'heures (grille hebdomadaire). */
+.ep-input.ep-hours-input {
+    width: 4.5rem;
+    margin-inline: auto;
+    padding: 0.375rem 0.5rem;
+    text-align: center;
+}

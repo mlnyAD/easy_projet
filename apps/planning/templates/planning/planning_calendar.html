@@ -1,464 +1,105 @@
-
-
 <div class="space-y-4">
 
-    {# ============================================================ #}
-    {# Navigation mensuelle                                         #}
-    {# ============================================================ #}
+    {# Navigation mensuelle #}
 
-    <div
-        class="ep-panel flex flex-col gap-4 p-4 md:flex-row md:items-center md:justify-between"
-    >
+    <div class="ep-card ep-month-nav">
 
         <a
             href="?view={{ view_calendar }}{% if selected_project %}&project={{ selected_project.pk }}{% endif %}&state_date={{ period.state_date|date:'Y-m-d' }}&date_from={{ period.date_from|date:'Y-m-d' }}&date_to={{ period.date_to|date:'Y-m-d' }}&calendar_year={{ calendar.previous_year }}&calendar_month={{ calendar.previous_month }}"
-            class="
-                inline-flex items-center gap-2
-                rounded-md border px-3 py-2
-                text-sm font-medium
-                border-axcio-border-light
-                text-axcio-text
-                hover:bg-axcio-surface-alt
-                dark:border-axcio-border-dark
-                dark:text-axcio-text-dark
-                dark:hover:bg-axcio-surface-alt-dark
-            "
+            class="ep-button ep-button-cancel"
         >
-            <span aria-hidden="true">
-                ←
-            </span>
-
-            Mois précédent
+            <i data-lucide="arrow-left" class="ep-button-icon" aria-hidden="true"></i>
+            <span class="ep-button-label">Mois précédent</span>
         </a>
 
-
         <div class="text-center">
-
-            <h2
-                class="
-                    text-lg font-semibold
-                    text-axcio-text
-                    dark:text-axcio-text-dark
-                "
-            >
-                {{ calendar.month_label }}
-            </h2>
+            <h2 class="ep-month-title">{{ calendar.month_label }}</h2>
 
             {% if selected_project %}
-                <div
-                    class="ep-text-muted-xs mt-1"
-                >
-                    {{ selected_project.reference }}
-                    —
-                    {{ selected_project.name }}
+                <div class="ep-text-muted-xs mt-1">
+                    {{ selected_project.reference }} — {{ selected_project.name }}
                 </div>
             {% endif %}
-
         </div>
-
 
         <a
             href="?view={{ view_calendar }}{% if selected_project %}&project={{ selected_project.pk }}{% endif %}&state_date={{ period.state_date|date:'Y-m-d' }}&date_from={{ period.date_from|date:'Y-m-d' }}&date_to={{ period.date_to|date:'Y-m-d' }}&calendar_year={{ calendar.next_year }}&calendar_month={{ calendar.next_month }}"
-            class="
-                inline-flex items-center justify-end gap-2
-                rounded-md border px-3 py-2
-                text-sm font-medium
-                border-axcio-border-light
-                text-axcio-text
-                hover:bg-axcio-surface-alt
-                dark:border-axcio-border-dark
-                dark:text-axcio-text-dark
-                dark:hover:bg-axcio-surface-alt-dark
-            "
+            class="ep-button ep-button-cancel"
         >
-            Mois suivant
-
-            <span aria-hidden="true">
-                →
-            </span>
+            <span class="ep-button-label">Mois suivant</span>
+            <i data-lucide="arrow-right" class="ep-button-icon" aria-hidden="true"></i>
         </a>
 
     </div>
 
 
-    {# ============================================================ #}
-    {# Calendrier                                                   #}
-    {# ============================================================ #}
+    {# Calendrier #}
 
-    <div
-        class="ep-panel overflow-hidden"
-    >
+    <div class="ep-card overflow-hidden">
+        <div class="ep-month-scroll">
+            <div class="ep-month">
 
-        <div class="overflow-x-auto">
-
-            <div style="min-width: 980px;">
-
-                {# ------------------------------------------------ #}
-                {# Jours de semaine                                #}
-                {# ------------------------------------------------ #}
-
-                <div
-                    class="
-                        grid
-                        border-b
-                        border-axcio-border-light
-                        dark:border-axcio-border-dark
-                    "
-                    style="grid-template-columns: repeat(7, minmax(0, 1fr));"
-                >
-
-                    <div
-                        class="
-                            border-r px-3 py-3
-                            text-center text-sm font-medium
-                            border-axcio-border-light
-                            dark:border-axcio-border-dark
-                        "
-                    >
-                        Lundi
-                    </div>
-
-                    <div
-                        class="
-                            border-r px-3 py-3
-                            text-center text-sm font-medium
-                            border-axcio-border-light
-                            dark:border-axcio-border-dark
-                        "
-                    >
-                        Mardi
-                    </div>
-
-                    <div
-                        class="
-                            border-r px-3 py-3
-                            text-center text-sm font-medium
-                            border-axcio-border-light
-                            dark:border-axcio-border-dark
-                        "
-                    >
-                        Mercredi
-                    </div>
-
-                    <div
-                        class="
-                            border-r px-3 py-3
-                            text-center text-sm font-medium
-                            border-axcio-border-light
-                            dark:border-axcio-border-dark
-                        "
-                    >
-                        Jeudi
-                    </div>
-
-                    <div
-                        class="
-                            border-r px-3 py-3
-                            text-center text-sm font-medium
-                            border-axcio-border-light
-                            dark:border-axcio-border-dark
-                        "
-                    >
-                        Vendredi
-                    </div>
-
-                    <div
-                        class="
-                            border-r px-3 py-3
-                            text-center text-sm font-medium
-                            border-axcio-border-light
-                            dark:border-axcio-border-dark
-                        "
-                    >
-                        Samedi
-                    </div>
-
-                    <div
-                        class="
-                            px-3 py-3
-                            text-center text-sm font-medium
-                        "
-                    >
-                        Dimanche
-                    </div>
-
+                <div class="ep-month-row">
+                    <div class="ep-month-weekday">Lundi</div>
+                    <div class="ep-month-weekday">Mardi</div>
+                    <div class="ep-month-weekday">Mercredi</div>
+                    <div class="ep-month-weekday">Jeudi</div>
+                    <div class="ep-month-weekday">Vendredi</div>
+                    <div class="ep-month-weekday">Samedi</div>
+                    <div class="ep-month-weekday">Dimanche</div>
                 </div>
 
-
-                {# ------------------------------------------------ #}
-                {# Semaines du mois                                 #}
-                {# ------------------------------------------------ #}
-
                 {% for week in calendar.weeks %}
-
-                    <div
-                        class="
-                            grid
-                            border-b
-                            border-axcio-border-light
-                            bg-axcio-surface-alt
-                            dark:border-axcio-border-dark
-                            dark:bg-axcio-surface-alt-dark
-                        "
-                        style="grid-template-columns: repeat(7, minmax(0, 1fr));"
-                    >
-
+                    <div class="ep-month-row">
                         {% for day in week.days %}
+                            <div class="ep-month-day{% if not day.is_current_month %} ep-month-day-outside{% endif %}">
 
-                            <div
-                                class="
-                                    min-h-36 border-r p-2
-                                    border-axcio-border-light
-                                    dark:border-axcio-border-dark
-
-                                    {% if not day.is_current_month %}
-                                        bg-axcio-surface-alt
-                                        dark:bg-axcio-surface-alt-dark
-                                    {% else %}
-                                        bg-white
-                                        dark:bg-axcio-surface-dark
-                                    {% endif %}
-                                "
-                            >
-
-                                {# Date #}
-
-                                <div
-                                    class="
-                                        mb-2 flex items-center
-                                        justify-between
-                                    "
-                                >
-
+                                <div class="ep-month-day-head">
                                     <span
-                                        class="
-                                            inline-flex h-7 w-7
-                                            items-center justify-center
-                                            rounded-full text-sm font-medium
-
-                                            {% if day.day == period.state_date %}
-                                                text-white
-                                            {% elif not day.is_current_month %}
-                                                text-axcio-text-muted
-                                                dark:text-axcio-text-muted-dark
-                                            {% else %}
-                                                text-axcio-text
-                                                dark:text-axcio-text-dark
-                                            {% endif %}
-                                        "
-                                        {% if day.day == period.state_date %}
-                                            style="
-                                                background-color: #DC2626;
-                                            "
-                                            title="Date de situation"
-                                        {% endif %}
+                                        class="ep-month-day-number{% if day.day == period.state_date %} ep-month-day-number-state{% endif %}"
+                                        {% if day.day == period.state_date %}title="Date de situation"{% endif %}
                                     >
                                         {{ day.day.day }}
                                     </span>
 
                                     {% if day.events %}
-                                        <span
-                                            class="
-                                                text-[10px]
-                                                text-axcio-text-muted
-                                                dark:text-axcio-text-muted-dark
-                                            "
-                                        >
-                                            {{ day.events|length }}
-                                        </span>
+                                        <span class="ep-month-day-count">{{ day.events|length }}</span>
                                     {% endif %}
-
                                 </div>
 
-
-                                {# Événements #}
-
-                                <div class="space-y-1">
-
+                                <div class="ep-month-events">
                                     {% for event in day.events %}
-
                                         <div
-                                            class="
-                                                cursor-help
-                                                overflow-hidden rounded
-                                                border px-2 py-1
-                                                text-xs
-                                            "
-
-                                            {% if event.object_type == "project" %}
-                                                style="
-                                                    border-color: #0D5262;
-                                                    background-color: #E8F3F3;
-                                                    color: #0D5262;
-                                                "
-
-                                            {% elif event.object_type == "work_package" %}
-                                                style="
-                                                    border-color: #2563EB;
-                                                    background-color: #EFF6FF;
-                                                    color: #1E40AF;
-                                                "
-
-                                            {% elif event.object_type == "meeting" %}
-                                                style="
-                                                    border-color: #7C3AED;
-                                                    background-color: #F3E8FF;
-                                                    color: #5B21B6;
-                                                "
-
-                                            {% else %}
-                                                style="
-                                                    border-color: #93C5FD;
-                                                    background-color: #DBEAFE;
-                                                    color: #1E3A8A;
-                                                "
-                                            {% endif %}
-
+                                            class="ep-month-event ep-month-event-{{ event.object_type }}"
                                             title="{{ event.title }}&#10;{{ event.subtitle }}&#10;Projet : {{ event.project_reference }} - {{ event.project_name }}"
                                         >
-
-                                            <div
-                                                class="
-                                                    truncate
-                                                    font-medium
-                                                "
-                                            >
-                                                {{ event.title }}
-                                            </div>
+                                            <div class="ep-month-event-title">{{ event.title }}</div>
 
                                             {% if event.subtitle %}
-                                                <div
-                                                    class="
-                                                        mt-0.5 truncate
-                                                        opacity-80
-                                                    "
-                                                >
-                                                    {{ event.subtitle }}
-                                                </div>
+                                                <div class="ep-month-event-subtitle">{{ event.subtitle }}</div>
                                             {% endif %}
-
                                         </div>
-
                                     {% endfor %}
-
                                 </div>
 
                             </div>
-
                         {% endfor %}
-
                     </div>
-
                 {% endfor %}
 
             </div>
-
         </div>
-
     </div>
 
 
-    {# ============================================================ #}
-    {# Légende                                                      #}
-    {# ============================================================ #}
+    {# Légende #}
 
-    <div
-        class="ep-text-muted-xs flex flex-wrap items-center gap-x-6 gap-y-2 px-2"
-    >
-
-        <div class="flex items-center gap-2">
-
-            <span
-                class="inline-block rounded-sm"
-                style="
-                    width: 18px;
-                    height: 12px;
-                    background-color: #E8F3F3;
-                    border: 1px solid #0D5262;
-                "
-            ></span>
-
-            <span>
-                Projet
-            </span>
-
-        </div>
-
-
-        <div class="flex items-center gap-2">
-
-            <span
-                class="inline-block rounded-sm"
-                style="
-                    width: 18px;
-                    height: 12px;
-                    background-color: #EFF6FF;
-                    border: 1px solid #2563EB;
-                "
-            ></span>
-
-            <span>
-                Lot de travaux
-            </span>
-
-        </div>
-
-
-        <div class="flex items-center gap-2">
-
-            <span
-                class="inline-block rounded-sm"
-                style="
-                    width: 18px;
-                    height: 12px;
-                    background-color: #DBEAFE;
-                    border: 1px solid #93C5FD;
-                "
-            ></span>
-
-            <span>
-                Tâche
-            </span>
-
-        </div>
-
-
-        <div class="flex items-center gap-2">
-
-            <span
-                class="inline-block rounded-sm"
-                style="
-                    width: 18px;
-                    height: 12px;
-                    background-color: #F3E8FF;
-                    border: 1px solid #7C3AED;
-                "
-            ></span>
-
-            <span>
-                Réunion
-            </span>
-
-        </div>
-
-
-        <div class="flex items-center gap-2">
-
-            <span
-                class="inline-block rounded-full"
-                style="
-                    width: 14px;
-                    height: 14px;
-                    background-color: #DC2626;
-                "
-            ></span>
-
-            <span>
-                Date de situation
-            </span>
-
-        </div>
-
+    <div class="ep-legend">
+        <div class="ep-legend-item"><span class="ep-legend-swatch ep-legend-swatch-project"></span><span>Projet</span></div>
+        <div class="ep-legend-item"><span class="ep-legend-swatch ep-legend-swatch-work_package"></span><span>Lot de travaux</span></div>
+        <div class="ep-legend-item"><span class="ep-legend-swatch"></span><span>Tâche</span></div>
+        <div class="ep-legend-item"><span class="ep-legend-swatch ep-legend-swatch-meeting"></span><span>Réunion</span></div>
+        <div class="ep-legend-item"><span class="ep-legend-swatch ep-legend-swatch-state"></span><span>Date de situation</span></div>
     </div>
 
 </div>

@@ -1,7 +1,3 @@
-
-
-
-
 {% extends "layout/base.html" %}
 
 {% block title %}
@@ -12,20 +8,11 @@
 
 <div class="ep-page ep-page-roomy">
 
-    <div
-        class="flex flex-wrap items-center
-               justify-between gap-4"
-    >
-        <div>
-            <h1
-                class="ep-title"
-            >
-                Rapport d'activité
-            </h1>
+    <header class="ep-page-header">
 
-            <p
-                class="ep-text-muted mt-1"
-            >
+        <div class="ep-page-heading">
+            <h1 class="ep-page-title">Rapport d'activité</h1>
+            <p class="ep-page-subtitle">
                 Saisie en heures. Semaine du
                 {{ week_start|date:"d/m/Y" }}
                 au
@@ -33,432 +20,176 @@
             </p>
         </div>
 
-        <div class="flex items-center gap-2">
-
+        <div class="ep-page-actions">
             <a
                 href="{% url 'reporting:week' %}?week={{ previous_week|date:'Y-m-d' }}"
-                class="inline-flex h-9 w-9
-                       items-center justify-center
-                       rounded-md border
-                       border-axcio-border-light
-                       text-axcio-text-secondary
-                       hover:bg-axcio-surface-alt
-                       dark:border-axcio-border-dark
-                       dark:text-axcio-text-secondary-dark
-                       dark:hover:bg-axcio-surface-alt-dark"
+                class="ep-button ep-button-secondary"
                 title="Semaine précédente"
+                aria-label="Semaine précédente"
             >
-                <i
-                    data-lucide="chevron-left"
-                    class="h-4 w-4"
-                    aria-hidden="true"
-                ></i>
+                <i data-lucide="chevron-left" class="ep-button-icon" aria-hidden="true"></i>
             </a>
 
-            <a
-                href="{% url 'reporting:week' %}"
-                class="inline-flex items-center
-                       rounded-md border
-                       border-axcio-border-light
-                       px-3 py-2 text-sm
-                       text-axcio-text-secondary
-                       hover:bg-axcio-surface-alt
-                       dark:border-axcio-border-dark
-                       dark:text-axcio-text-secondary-dark
-                       dark:hover:bg-axcio-surface-alt-dark"
-            >
-                Semaine courante
+            <a href="{% url 'reporting:week' %}" class="ep-button ep-button-secondary">
+                <span class="ep-button-label">Semaine courante</span>
             </a>
 
             <a
                 href="{% url 'reporting:week' %}?week={{ next_week|date:'Y-m-d' }}"
-                class="inline-flex h-9 w-9
-                       items-center justify-center
-                       rounded-md border
-                       border-axcio-border-light
-                       text-axcio-text-secondary
-                       hover:bg-axcio-surface-alt
-                       dark:border-axcio-border-dark
-                       dark:text-axcio-text-secondary-dark
-                       dark:hover:bg-axcio-surface-alt-dark"
+                class="ep-button ep-button-secondary"
                 title="Semaine suivante"
+                aria-label="Semaine suivante"
             >
-                <i
-                    data-lucide="chevron-right"
-                    class="h-4 w-4"
-                    aria-hidden="true"
-                ></i>
+                <i data-lucide="chevron-right" class="ep-button-icon" aria-hidden="true"></i>
             </a>
-
         </div>
-    </div>
+
+    </header>
 
 
     {% if messages %}
         {% for message in messages %}
-            <div
-                class="rounded-lg border px-4 py-3 text-sm
-                       {% if message.tags == 'success' %}
-                           border-green-200 bg-green-50 text-green-700
-                       {% elif message.tags == 'error' %}
-                           border-red-200 bg-red-50 text-red-700
-                       {% else %}
-                           border-amber-200 bg-amber-50 text-amber-700
-                       {% endif %}"
-            >
+            <div class="{% if message.tags == 'success' %}ep-alert-success{% elif message.tags == 'error' %}ep-alert{% else %}ep-alert-warning{% endif %}">
                 {{ message }}
             </div>
         {% endfor %}
     {% endif %}
 
 
-    <div
-        class="rounded-xl border
-               border-axcio-border-light
-               bg-axcio-surface
-               dark:border-axcio-border-dark
-               dark:bg-axcio-surface-dark"
-    >
+    <div class="ep-card">
 
-        <div
-            class="flex flex-wrap items-center
-                   justify-between gap-3 p-5"
-        >
+        <div class="ep-card-section-bar">
             <div>
-                <div
-                    class="text-sm font-medium
-                           text-axcio-text
-                           dark:text-axcio-text-dark"
-                >
-                    {{ report.user }}
-                </div>
-
-                <div
-                    class="ep-text-muted-xs mt-1"
-                >
-                    Statut :
-                    {{ report.status.label }}
-                </div>
+                <div class="ep-fact-value">{{ report.user }}</div>
+                <div class="ep-text-muted-xs mt-1">Statut : {{ report.status.label }}</div>
             </div>
 
             {% if is_submitted %}
-                <span
-                    class="rounded-full
-                           bg-green-100 px-3 py-1
-                           text-xs font-medium
-                           text-green-700"
-                >
-                    Transmis
-                </span>
+                <span class="ep-badge ep-badge-success">Transmis</span>
             {% else %}
-                <span
-                    class="rounded-full
-                           bg-amber-100 px-3 py-1
-                           text-xs font-medium
-                           text-amber-700"
-                >
-                    Brouillon
-                </span>
+                <span class="ep-badge ep-badge-warning">Brouillon</span>
             {% endif %}
         </div>
 
-
         <form method="post" novalidate>
             {% csrf_token %}
-
             {{ entry_formset.management_form }}
 
+            <div class="ep-matrix-scroll">
+                <table class="ep-matrix ep-matrix-entry" data-activity-report-table>
 
-            <div class="overflow-x-auto">
-
-                <table
-                    class="min-w-full text-sm"
-                    data-activity-report-table
-                >
-
-                    <thead
-                        class="border-y
-                               border-axcio-border-light
-                               bg-axcio-surface-alt
-                               dark:border-axcio-border-dark
-                               dark:bg-axcio-surface-alt-dark"
-                    >
+                    <thead>
                         <tr>
-                            <th
-                                class="min-w-72 px-3 py-3
-                                       text-left font-medium"
-                                rowspan="2"
-                            >
-                                Activité
-                            </th>
-
-                            <th
-                                class="min-w-36 px-3 py-3
-                                       text-left font-medium"
-                                rowspan="2"
-                            >
-                                Type d'heures
-                            </th>
+                            <th class="ep-matrix-wide" rowspan="2">Activité</th>
+                            <th class="ep-matrix-wide" rowspan="2">Type d'heures</th>
 
                             {% for day in days %}
-                                <th
-                                    class="min-w-24 px-2 py-3
-                                           text-center font-medium
-                                           {% if forloop.counter0 >= 5 %}
-                                               bg-axcio-page
-                                               dark:bg-axcio-page-dark
-                                           {% endif %}"
-                                >
-                                    <div>
-                                        {{ day|date:"D" }}
-                                    </div>
-
-                                    <div
-                                        class="ep-text-muted-xs mt-1 font-normal"
-                                    >
-                                        {{ day|date:"d/m" }}
-                                    </div>
+                                <th class="ep-matrix-col{% if forloop.counter0 >= 5 %} ep-matrix-weekend{% endif %}">
+                                    {{ day|date:"D" }}
+                                    <span class="ep-matrix-sub">{{ day|date:"d/m" }}</span>
                                 </th>
                             {% endfor %}
 
-                            <th
-                                class="min-w-20 px-3 py-3
-                                       text-center font-medium"
-                                rowspan="2"
-                            >
-                                Total
-                            </th>
+                            <th class="ep-matrix-col" rowspan="2">Total</th>
                         </tr>
-
                         <tr>
                             {% for day in days %}
-                                <th
-                                    class="px-2 pb-3 text-center
-                                           text-xs font-normal
-                                           text-axcio-text-muted
-                                           dark:text-axcio-text-muted-dark
-                                           {% if forloop.counter0 >= 5 %}
-                                               bg-axcio-page
-                                               dark:bg-axcio-page-dark
-                                           {% endif %}"
-                                >
-                                    Heures
-                                </th>
+                                <th class="ep-matrix-col ep-matrix-subhead{% if forloop.counter0 >= 5 %} ep-matrix-weekend{% endif %}">Heures</th>
                             {% endfor %}
                         </tr>
                     </thead>
 
-
-                    <tbody
-                        class="divide-y
-                               divide-axcio-border-light
-                               dark:divide-axcio-border-dark"
-                    >
-
+                    <tbody>
                         {% for row in report_rows %}
 
-                            <tr
-                                data-activity-row
-                                class="align-top"
-                            >
-
-                                <td
-                                    class="px-3 py-3"
-                                    rowspan="2"
-                                >
-                                    <div
-                                        class="font-medium
-                                               text-axcio-text
-                                               dark:text-axcio-text-dark"
-                                    >
-                                        {{ row.label }}
-                                    </div>
+                            <tr data-activity-row class="ep-matrix-top">
+                                <td rowspan="2">
+                                    <div class="ep-matrix-label">{{ row.label }}</div>
 
                                     {% if row.project_label %}
-                                        <div
-                                            class="ep-text-muted-xs mt-1"
-                                        >
-                                            {{ row.project_label }}
-                                        </div>
+                                        <div class="ep-text-muted-xs mt-1">{{ row.project_label }}</div>
                                     {% endif %}
                                 </td>
 
-
-                                <th
-                                    scope="row"
-                                    class="px-3 pt-3 text-left
-                                           text-xs font-medium
-                                           text-axcio-text-secondary
-                                           dark:text-axcio-text-secondary-dark"
-                                >
-                                    Heures normales
-                                </th>
+                                <th scope="row" class="ep-matrix-rowhead">Heures normales</th>
 
                                 {% for form in row.forms %}
                                     <td
-                                        class="px-2 pt-3 text-center
-                                               {% if forloop.counter0 >= 5 %}
-                                                   bg-axcio-page/70
-                                                   dark:bg-axcio-page-dark/70
-                                               {% endif %}"
+                                        class="ep-matrix-col{% if forloop.counter0 >= 5 %} ep-matrix-weekend{% endif %}"
                                         data-activity-day-index="{{ forloop.counter0 }}"
                                     >
-
                                         {{ form.id }}
 
                                         {% if not is_submitted %}
                                             {{ form.regular_hours }}
                                         {% else %}
-                                            <span
-                                                data-hour-value="{{ form.instance.regular_hours }}"
-                                                data-hour-kind="regular"
-                                            >
+                                            <span data-hour-value="{{ form.instance.regular_hours }}" data-hour-kind="regular">
                                                 {{ form.instance.regular_hours }}
                                             </span>
                                         {% endif %}
 
                                         {% if form.regular_hours.errors %}
-                                            <div
-                                                class="mt-1 text-xs
-                                                       text-red-600"
-                                            >
-                                                {{ form.regular_hours.errors }}
-                                            </div>
+                                            <div class="ep-field-errors">{{ form.regular_hours.errors }}</div>
                                         {% endif %}
                                     </td>
                                 {% endfor %}
 
-                                <td
-                                    class="px-3 pt-3
-                                           text-center font-medium"
-                                    data-row-regular-total
-                                >
-                                    0
-                                </td>
-
+                                <td class="ep-matrix-col ep-list-cell-strong" data-row-regular-total>0</td>
                             </tr>
 
-
-                            <tr
-                                data-activity-row-overtime
-                                class="bg-axcio-surface-alt/40
-                                       dark:bg-axcio-surface-alt-dark/40"
-                            >
-
-                                <th
-                                    scope="row"
-                                    class="px-3 pb-3 text-left
-                                           text-xs font-medium
-                                           text-axcio-text-secondary
-                                           dark:text-axcio-text-secondary-dark"
-                                >
-                                    Heures supplémentaires
-                                </th>
+                            <tr data-activity-row-overtime class="ep-matrix-row-overtime">
+                                <th scope="row" class="ep-matrix-rowhead">Heures supplémentaires</th>
 
                                 {% for form in row.forms %}
                                     <td
-                                        class="px-2 pb-3 text-center
-                                               {% if forloop.counter0 >= 5 %}
-                                                   bg-axcio-page/70
-                                                   dark:bg-axcio-page-dark/70
-                                               {% endif %}"
+                                        class="ep-matrix-col{% if forloop.counter0 >= 5 %} ep-matrix-weekend{% endif %}"
                                         data-activity-day-index="{{ forloop.counter0 }}"
                                     >
-
                                         {% if not is_submitted %}
                                             {{ form.overtime_hours }}
                                         {% else %}
-                                            <span
-                                                data-hour-value="{{ form.instance.overtime_hours }}"
-                                                data-hour-kind="overtime"
-                                            >
+                                            <span data-hour-value="{{ form.instance.overtime_hours }}" data-hour-kind="overtime">
                                                 {{ form.instance.overtime_hours }}
                                             </span>
                                         {% endif %}
 
                                         {% if form.overtime_hours.errors %}
-                                            <div
-                                                class="mt-1 text-xs
-                                                       text-red-600"
-                                            >
-                                                {{ form.overtime_hours.errors }}
-                                            </div>
+                                            <div class="ep-field-errors">{{ form.overtime_hours.errors }}</div>
                                         {% endif %}
                                     </td>
                                 {% endfor %}
 
-                                <td
-                                    class="px-3 pb-3
-                                           text-center font-medium"
-                                    data-row-overtime-total
-                                >
-                                    0
-                                </td>
-
+                                <td class="ep-matrix-col ep-list-cell-strong" data-row-overtime-total>0</td>
                             </tr>
+
                         {% empty %}
 
                             <tr>
-                                <td
-                                    colspan="10"
-                                    class="ep-text-muted px-4 py-8 text-center"
-                                >
-                                    Aucune tâche planifiée pour cette semaine.
-                                </td>
+                                <td colspan="10" class="ep-matrix-empty">Aucune tâche planifiée pour cette semaine.</td>
                             </tr>
 
                         {% endfor %}
-
                     </tbody>
 
-
                     {% if report_rows %}
-                        <tfoot
-                            class="ep-divider bg-axcio-surface-alt font-medium dark:bg-axcio-surface-alt-dark"
-                        >
+                        <tfoot>
                             <tr>
-
-                                <td class="px-3 py-3" colspan="2">
-                                    Total jour
-                                </td>
+                                <td colspan="2">Total jour</td>
 
                                 {% for day in days %}
-                                    <td
-                                        class="px-2 py-3 text-center"
-                                        data-day-total="{{ forloop.counter0 }}"
-                                    >
-                                        0
-                                    </td>
+                                    <td class="ep-matrix-col" data-day-total="{{ forloop.counter0 }}">0</td>
                                 {% endfor %}
 
-                                <td
-                                    class="px-3 py-3 text-center"
-                                    data-week-total
-                                >
-                                    0
-                                </td>
-
+                                <td class="ep-matrix-col" data-week-total>0</td>
                             </tr>
                         </tfoot>
                     {% endif %}
 
                 </table>
-
             </div>
 
-
-            <div
-                class="ep-divider p-5"
-            >
-
-                <label
-                    for="id_global_comment"
-                    class="block text-sm font-medium
-                           text-axcio-text
-                           dark:text-axcio-text-dark"
-                >
-                    Commentaire
-                </label>
+            <div class="ep-divider ep-card-section">
+                <label for="id_global_comment" class="ep-field-label">Commentaire</label>
 
                 <textarea
                     id="id_global_comment"
@@ -466,51 +197,25 @@
                     rows="3"
                     maxlength="250"
                     {% if is_submitted %}disabled{% endif %}
-                    class="ep-panel mt-2 w-full px-3 py-2 text-sm text-axcio-text focus:border-axcio-light focus:outline-none focus:ring-1 focus:ring-axcio-light dark:text-axcio-text-dark"
+                    class="ep-textarea mt-2"
                     placeholder="Commentaire éventuel..."
                 >{{ report.global_comment }}</textarea>
-
             </div>
 
-
             {% if not is_submitted %}
+                <div class="ep-divider ep-card-section">
+                    <div class="ep-form-actions">
+                        <button type="submit" name="action" value="save" class="ep-button ep-button-secondary">
+                            <i data-lucide="save" class="ep-button-icon" aria-hidden="true"></i>
+                            <span class="ep-button-label">Enregistrer</span>
+                        </button>
 
-                <div
-                    class="ep-divider flex flex-wrap items-center justify-end gap-3 p-5"
-                >
-
-                    <button
-                        type="submit"
-                        name="action"
-                        value="save"
-                        class="inline-flex items-center
-                               rounded-lg border
-                               border-axcio-border-light
-                               px-4 py-2 text-sm font-medium
-                               text-axcio-text-secondary
-                               hover:bg-axcio-surface-alt
-                               dark:border-axcio-border-dark
-                               dark:text-axcio-text-secondary-dark
-                               dark:hover:bg-axcio-surface-alt-dark"
-                    >
-                        Enregistrer
-                    </button>
-
-                    <button
-                        type="submit"
-                        name="action"
-                        value="submit"
-                        class="inline-flex items-center
-                               rounded-lg bg-axcio-light
-                               px-4 py-2 text-sm font-medium
-                               text-white
-                               hover:bg-axcio-light-hover"
-                    >
-                        Transmettre
-                    </button>
-
+                        <button type="submit" name="action" value="submit" class="ep-button ep-button-execute">
+                            <i data-lucide="send" class="ep-button-icon" aria-hidden="true"></i>
+                            <span class="ep-button-label">Transmettre</span>
+                        </button>
+                    </div>
                 </div>
-
             {% endif %}
 
         </form>

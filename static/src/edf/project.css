@@ -51,3 +51,209 @@
 .dark .project-action-card:hover {
     background-color: var(--color-axcio-surface-alt-dark);
 }
+
+/*
+ * project-action-card-disabled
+ * Variante inactive de la carte d'action : fonction à venir ou non autorisée.
+ */
+.project-action-card-disabled {
+    cursor: not-allowed;
+    opacity: 0.7;
+    background-color: var(--color-axcio-surface-alt);
+    color: var(--color-axcio-text-muted);
+}
+
+.project-action-card-disabled:hover {
+    border-color: var(--color-axcio-border-light);
+    background-color: var(--color-axcio-surface-alt);
+    transform: none;
+}
+
+.dark .project-action-card-disabled,
+.dark .project-action-card-disabled:hover {
+    border-color: var(--color-axcio-border-dark);
+    background-color: var(--color-axcio-surface-alt-dark);
+    color: var(--color-axcio-text-muted-dark);
+}
+
+
+/*
+ * ep-widget
+ * Carte de tableau de bord : variante compacte de ep-card, en colonne,
+ * dont le contenu occupe la hauteur disponible.
+ */
+.ep-widget {
+    display: flex;
+    min-height: 10rem;
+    height: 100%;
+    flex-direction: column;
+    padding: 0.75rem;
+}
+
+.ep-widget-body {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+    text-align: center;
+}
+
+.ep-widget-footer {
+    margin-top: auto;
+    padding-top: 0.5rem;
+}
+
+
+/*
+ * ep-facts
+ * Liste de faits « libellé / valeur » (dl) disposée en grille.
+ */
+.ep-facts {
+    display: grid;
+    gap: 1rem;
+}
+
+@media (min-width: 640px) {
+    .ep-facts {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+
+    .ep-facts-wide {
+        grid-column: span 2 / span 2;
+    }
+}
+
+.ep-fact-label {
+    color: var(--color-axcio-text-muted);
+    font-size: 0.75rem;
+    letter-spacing: 0.05em;
+    text-transform: uppercase;
+}
+
+.ep-fact-value {
+    margin-top: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.dark .ep-fact-label {
+    color: var(--color-axcio-text-muted-dark);
+}
+
+
+/*
+ * ep-stat
+ * Tuile d'indicateur : libellé et valeur chiffrée.
+ */
+.ep-stat {
+    border-radius: 0.5rem;
+    background-color: var(--color-axcio-surface-alt);
+    padding: 0.5rem 0.75rem;
+}
+
+.dark .ep-stat {
+    background-color: var(--color-axcio-surface-alt-dark);
+}
+
+.ep-stat-label {
+    color: var(--color-axcio-text-muted);
+    font-size: 0.75rem;
+}
+
+.ep-stat-value {
+    margin-top: 0.25rem;
+    font-size: 1.125rem;
+    font-weight: 600;
+}
+
+.ep-stat-grid {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.75rem;
+}
+
+@media (min-width: 640px) {
+    .ep-stat-grid {
+        grid-template-columns: repeat(4, minmax(0, 1fr));
+    }
+}
+
+.dark .ep-stat-label {
+    color: var(--color-axcio-text-muted-dark);
+}
+
+
+/*
+ * ep-progress
+ * Barre d'avancement (élément progress natif).
+ */
+.ep-progress {
+    display: block;
+    width: 100%;
+    height: 0.75rem;
+    overflow: hidden;
+    border-radius: 9999px;
+    background-color: var(--color-axcio-input-disabled);
+}
+
+.dark .ep-progress {
+    background-color: var(--color-axcio-input-disabled-dark);
+}
+
+.ep-progress::-webkit-progress-bar {
+    background-color: transparent;
+}
+
+.ep-progress::-webkit-progress-value {
+    background-color: var(--color-axcio-light);
+    border-radius: 9999px;
+}
+
+.ep-progress::-moz-progress-bar {
+    background-color: var(--color-axcio-light);
+    border-radius: 9999px;
+}
+
+
+/*
+ * ep-photo
+ * Cadre de photo (projet) : image recouvrante ou pictogramme de remplacement.
+ */
+.ep-photo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border: 1px solid var(--color-axcio-border-light);
+    border-radius: 0.5rem;
+    background-color: var(--color-axcio-surface-alt);
+}
+
+.dark .ep-photo {
+    border-color: var(--color-axcio-border-dark);
+    background-color: var(--color-axcio-surface-alt-dark);
+}
+
+.ep-photo img {
+    width: 100%;
+    height: 100%;
+    object-fit: cover;
+}
+
+
+/*
+ * ep-summary
+ * Synthèse d'un projet : photo (1/3) et informations (2/3).
+ * Sous 1024 px, les deux blocs s'empilent.
+ */
+.ep-summary {
+    display: grid;
+    align-items: start;
+    gap: 1.5rem;
+}
+
+@media (min-width: 1024px) {
+    .ep-summary {
+        grid-template-columns: 1fr 2fr;
+    }
+}

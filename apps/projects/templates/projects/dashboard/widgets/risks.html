@@ -2,15 +2,7 @@
 
 <a
     href="{% url 'risks:list-by-project' project.pk %}"
-    class="flex h-full min-h-40 flex-col
-           rounded-xl border
-           border-axcio-border-light
-           bg-axcio-surface p-3
-           shadow-sm transition-colors
-           hover:bg-axcio-surface-alt
-           dark:border-axcio-border-dark
-           dark:bg-axcio-surface-dark
-           dark:hover:bg-axcio-surface-alt-dark"
+    class="ep-card ep-card-link ep-widget"
 >
     <div
         class="flex items-center
@@ -24,9 +16,7 @@
 
         <i
             data-lucide="arrow-up-right"
-            class="h-4 w-4
-                   text-axcio-text-muted
-                   dark:text-axcio-text-muted-dark"
+            class="h-4 w-4 ep-icon-muted"
             aria-hidden="true"
         ></i>
     </div>

@@ -1,61 +1,21 @@
+<form method="get" class="ep-card ep-filter-bar">
 
-
-<form
-    method="get"
-    class="
-        grid grid-cols-1 gap-3 rounded-lg border p-3
-        border-axcio-border-light
-        dark:border-axcio-border-dark
-        md:grid-cols-2
-        xl:grid-cols-5
-    "
->
-
-    <input
-        type="hidden"
-        name="view"
-        value="{{ selected_view }}"
-    >
+    <input type="hidden" name="view" value="{{ selected_view }}">
 
     {% if return_url %}
-
-        <input
-            type="hidden"
-            name="next"
-            value="{{ return_url }}"
-        >
-
+        <input type="hidden" name="next" value="{{ return_url }}">
     {% endif %}
 
-    <div>
-        <label
-            for="id_project"
-            class="mb-0.5 block text-sm font-medium"
-        >
-            Projet
-        </label>
+    <div class="ep-filter-field">
+        <label for="id_project">Projet</label>
 
-        <select
-            id="id_project"
-            name="project"
-            class="
-                w-full rounded-md border px-3 py-1.5
-                border-axcio-border-light
-                bg-white
-                dark:border-axcio-border-dark
-                dark:bg-axcio-surface-dark
-            "
-        >
-            <option value="">
-                Tous les projets
-            </option>
+        <select id="id_project" name="project" class="ep-input">
+            <option value="">Tous les projets</option>
 
             {% for project in projects %}
                 <option
                     value="{{ project.pk }}"
-                    {% if selected_project and selected_project.pk == project.pk %}
-                        selected
-                    {% endif %}
+                    {% if selected_project and selected_project.pk == project.pk %}selected{% endif %}
                 >
                     {{ project.reference }} - {{ project.name }}
                 </option>
@@ -63,76 +23,22 @@
         </select>
     </div>
 
-    <div>
-        <label
-            for="id_state_date"
-            class="mb-0.5 block text-sm font-medium"
-        >
-            Date de situation
-        </label>
-
-        <input
-            id="id_state_date"
-            type="date"
-            name="state_date"
-            value="{{ period.state_date|date:'Y-m-d' }}"
-            class="
-                w-full rounded-md border px-3 py-1.5
-                border-axcio-border-light
-                bg-white
-                dark:border-axcio-border-dark
-                dark:bg-axcio-surface-dark
-            "
-        >
+    <div class="ep-filter-field">
+        <label for="id_state_date">Date de situation</label>
+        <input id="id_state_date" type="date" name="state_date" value="{{ period.state_date|date:'Y-m-d' }}" class="ep-input">
     </div>
 
-    <div>
-        <label
-            for="id_date_from"
-            class="mb-0.5 block text-sm font-medium"
-        >
-            Début de période
-        </label>
-
-        <input
-            id="id_date_from"
-            type="date"
-            name="date_from"
-            value="{{ period.date_from|date:'Y-m-d' }}"
-            class="
-                w-full rounded-md border px-3 py-1.5
-                border-axcio-border-light
-                bg-white
-                dark:border-axcio-border-dark
-                dark:bg-axcio-surface-dark
-            "
-        >
+    <div class="ep-filter-field">
+        <label for="id_date_from">Début de période</label>
+        <input id="id_date_from" type="date" name="date_from" value="{{ period.date_from|date:'Y-m-d' }}" class="ep-input">
     </div>
 
-    <div>
-        <label
-            for="id_date_to"
-            class="mb-0.5 block text-sm font-medium"
-        >
-            Fin de période
-        </label>
-
-        <input
-            id="id_date_to"
-            type="date"
-            name="date_to"
-            value="{{ period.date_to|date:'Y-m-d' }}"
-            class="
-                w-full rounded-md border px-3 py-1.5
-                border-axcio-border-light
-                bg-white
-                dark:border-axcio-border-dark
-                dark:bg-axcio-surface-dark
-            "
-        >
+    <div class="ep-filter-field">
+        <label for="id_date_to">Fin de période</label>
+        <input id="id_date_to" type="date" name="date_to" value="{{ period.date_to|date:'Y-m-d' }}" class="ep-input">
     </div>
 
-    <div class="flex items-end gap-2">
+    <div class="ep-filter-actions">
 
         {% if selected_view == view_gantt %}
 
@@ -173,18 +79,9 @@
 
         {% endif %}
 
-        <button
-            type="submit"
-            class="
-                flex-1 rounded-md px-4 py-1.5
-                font-medium text-white
-                transition-colors
-            "
-            style="background-color: #0D5262;"
-            onmouseover="this.style.backgroundColor='#1E7477'"
-            onmouseout="this.style.backgroundColor='#0D5262'"
-        >
-            Actualiser
+        <button type="submit" class="ep-button ep-button-execute">
+            <i data-lucide="refresh-cw" class="ep-button-icon" aria-hidden="true"></i>
+            <span class="ep-button-label">Actualiser</span>
         </button>
     </div>
 

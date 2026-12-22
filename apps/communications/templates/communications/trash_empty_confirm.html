@@ -1,11 +1,11 @@
 {% extends base_template %}
 {% block title %}Vider la corbeille{% endblock %}
 {% block content %}
-<section class="space-y-4" data-trash-fragment>
-  <h1 class="text-xl font-semibold">Vider la corbeille</h1>
+<section class="ep-stack ep-stack-tight" data-trash-fragment>
+  <h1 class="ep-title">Vider la corbeille</h1>
   <p>Supprimer définitivement pour vous les {{ message_count }} message(s) de votre corbeille, toutes pages confondues ?</p>
   <p>Cette action est irréversible pour vous. Les autres participants conservent leurs messages.</p>
-  <div class="flex flex-wrap gap-3">
+  <div class="ep-form-actions">
     <form method="post" action="{% url 'communications:trash-empty' %}">
       {% csrf_token %}
       <input type="hidden" name="source" value="{{ source }}">

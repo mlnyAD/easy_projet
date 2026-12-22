@@ -1,6 +1,6 @@
-<section class="ep-panel p-5">
-    <h2 class="text-lg font-semibold">Réserves actives</h2>
-    <p class="mt-2 text-3xl font-semibold">{{ summary.total }}</p>
+<section class="ep-card ep-card-body">
+    <h2 class="ep-title-sm">Réserves actives</h2>
+    <p class="ep-title-xl mt-2">{{ summary.total }}</p>
     <ul class="ep-text-muted mt-2 space-y-1">
         {% for status in summary.statuses %}<li>{{ status.label }} : {{ status.count }}</li>{% endfor %}
     </ul>

@@ -1,5 +1,3 @@
-
-
 {% extends "layout/base.html" %}
 
 {% block title %}
@@ -9,171 +7,63 @@
 {% block content %}
     <div class="ep-page ep-page-roomy">
 
-        <div class="flex flex-wrap items-center justify-between gap-4">
-            <div>
-                <p
-                    class="text-sm font-medium text-axcio-light"
-                >
-                    {{ project.reference }}
-                </p>
+        {% include "edf/page/header.html" %}
 
-                <h1
-                    class="ep-title-xl"
-                >
-                    {{ project.name }}
-                </h1>
-            </div>
+        <section class="ep-card ep-card-body ep-summary">
 
-            <a
-                href="{% url 'projects:list' %}"
-                class="inline-flex items-center gap-2 rounded-lg
-                       border border-axcio-border
-                       bg-axcio-surface-alt px-4 py-2
-                       text-sm font-medium
-                       text-axcio-text-secondary
-                       transition-colors
-                       hover:bg-axcio-border-light
-                       focus:outline-none focus:ring-2
-                       focus:ring-axcio-light
-                       dark:border-axcio-border-dark
-                       dark:bg-axcio-surface-alt-dark
-                       dark:text-axcio-text-secondary-dark
-                       dark:hover:bg-axcio-border-dark"
-            >
-                <i
-                    data-lucide="arrow-left"
-                    class="h-4 w-4"
-                    aria-hidden="true"
-                ></i>
-
-                Retour aux projets
-            </a>
-        </div>
-
-        <section
-            class="grid gap-6 rounded-xl border
-                   border-axcio-border-light bg-axcio-surface p-6
-                   shadow-sm
-                   dark:border-axcio-border-dark
-                   dark:bg-axcio-surface-dark
-                   lg:grid-cols-3"
-        >
-
-            <div
-                class="flex min-h-56 items-center justify-center
-                    overflow-hidden rounded-xl border
-                    border-axcio-border-light
-                    bg-axcio-surface-alt
-                    dark:border-axcio-border-dark
-                    dark:bg-axcio-surface-alt-dark"
-            >
+            <div class="ep-photo min-h-56">
                 {% if project.project_photo %}
-
                     <img
                         src="{{ project.project_photo.url }}"
                         alt="Photo du projet {{ project.name }}"
-                        class="h-56 w-full object-cover"
                     >
-
                 {% else %}
-
                     <div class="text-center">
-                        <i
-                            data-lucide="image"
-                            class="mx-auto h-10 w-10
-                                text-axcio-text-muted"
-                            aria-hidden="true"
-                        ></i>
-
-                        <p
-                            class="ep-text-muted mt-2"
-                        >
-                            Aucune photo du projet
-                        </p>
+                        <i data-lucide="image" class="mx-auto h-10 w-10 ep-text-muted" aria-hidden="true"></i>
+                        <p class="ep-text-muted mt-2">Aucune photo du projet</p>
                     </div>
-
                 {% endif %}
             </div>
 
-            <div class="space-y-5 lg:col-span-2">
-                <dl class="grid gap-4 sm:grid-cols-2">
+            <div class="space-y-5">
+                <dl class="ep-facts">
                     <div>
-                        <dt class="text-xs uppercase tracking-wide
-                                text-axcio-text-muted">
-                            Chef de projet
-                        </dt>
-
-                        <dd class="mt-1 text-sm font-medium">
-                            {{ responsible_project_manager|default:"Non renseigné" }}
-                        </dd>
+                        <dt class="ep-fact-label">Chef de projet</dt>
+                        <dd class="ep-fact-value">{{ responsible_project_manager|default:"Non renseigné" }}</dd>
                     </div>
 
                     <div>
-                        <dt class="text-xs uppercase tracking-wide
-                                   text-axcio-text-muted">
-                            Maître d’ouvrage
-                        </dt>
-                        <dd class="mt-1 text-sm font-medium">
-                            {{ project.owner_company|default:"Non renseigné" }}
-                        </dd>
+                        <dt class="ep-fact-label">Maître d’ouvrage</dt>
+                        <dd class="ep-fact-value">{{ project.owner_company|default:"Non renseigné" }}</dd>
                     </div>
 
-                        {% if can_administer_project %}
-
-                            <div>
-                                <dt class="text-xs uppercase tracking-wide text-axcio-text-muted">
-                                    Photo
-                                </dt>
-
-                                <dd class="mt-1">
-                                    <a
-                                        href="{% url 'projects:photo' project.pk %}"
-                                        class="inline-flex items-center gap-2 text-sm font-medium
-                                            text-axcio-light hover:underline"
-                                    >
-                                        <i
-                                            data-lucide="image-plus"
-                                            class="h-4 w-4"
-                                            aria-hidden="true"
-                                        ></i>
-
-                                        Sélectionner une photo
-                                    </a>
-                                </dd>
-                            </div>
-
-                        {% endif %}
+                    {% if can_administer_project %}
+                        <div>
+                            <dt class="ep-fact-label">Photo</dt>
+                            <dd class="ep-fact-value">
+                                <a href="{% url 'projects:photo' project.pk %}" class="ep-link">
+                                    <i data-lucide="image-plus" class="h-4 w-4" aria-hidden="true"></i>
+                                    Sélectionner une photo
+                                </a>
+                            </dd>
+                        </div>
+                    {% endif %}
 
                     <div>
-                        <dt class="text-xs uppercase tracking-wide text-axcio-text-muted">
-                            Maître d’œuvre
-                        </dt>
-
-                        <dd class="mt-1 text-sm font-medium">
-                            {{ project.designer_company|default:"Non renseigné" }}
-                        </dd>
+                        <dt class="ep-fact-label">Maître d’œuvre</dt>
+                        <dd class="ep-fact-value">{{ project.designer_company|default:"Non renseigné" }}</dd>
                     </div>
 
-                    <div class="sm:col-span-2">
-                        <dt class="text-xs uppercase tracking-wide
-                                   text-axcio-text-muted">
-                            Adresse
-                        </dt>
-                        <dd class="mt-1 text-sm font-medium">
+                    <div class="ep-facts-wide">
+                        <dt class="ep-fact-label">Adresse</dt>
+                        <dd class="ep-fact-value">
                             {% if project.address_1 %}
                                 {{ project.address_1 }}
-                                {% if project.address_2 %}
-                                    — {{ project.address_2 }}
-                                {% endif %}
-                                {% if project.address_3 %}
-                                    — {{ project.address_3 }}
-                                {% endif %}
+                                {% if project.address_2 %}— {{ project.address_2 }}{% endif %}
+                                {% if project.address_3 %}— {{ project.address_3 }}{% endif %}
                                 <br>
-                                {{ project.postal_code }}
-                                {{ project.city }}
-                                {% if project.country %}
-                                    — {{ project.country }}
-                                {% endif %}
+                                {{ project.postal_code }} {{ project.city }}
+                                {% if project.country %}— {{ project.country }}{% endif %}
                             {% else %}
                                 Non renseignée
                             {% endif %}
@@ -181,250 +71,120 @@
                     </div>
 
                     <div>
-                        <dt class="text-xs uppercase tracking-wide
-                                   text-axcio-text-muted">
-                            Début
-                        </dt>
-                        <dd class="mt-1 text-sm font-medium">
-                            {{ project.effective_start_date|date:"d/m/Y"|default:"Non renseigné" }}
-                        </dd>
+                        <dt class="ep-fact-label">Début</dt>
+                        <dd class="ep-fact-value">{{ project.effective_start_date|date:"d/m/Y"|default:"Non renseigné" }}</dd>
                     </div>
 
                     <div>
-                        <dt class="text-xs uppercase tracking-wide
-                                   text-axcio-text-muted">
-                            Fin
-                        </dt>
-                        <dd class="mt-1 text-sm font-medium">
-                            {{ project.effective_end_date|date:"d/m/Y"|default:"Non renseignée" }}
-                        </dd>
+                        <dt class="ep-fact-label">Fin</dt>
+                        <dd class="ep-fact-value">{{ project.effective_end_date|date:"d/m/Y"|default:"Non renseignée" }}</dd>
                     </div>
                 </dl>
 
                 <div>
                     <div class="mb-2 flex items-center justify-between">
-                        <span class="text-sm font-medium">
-                            Avancement
-                        </span>
-
-                        <span class="text-sm text-axcio-text-muted">
-                            {% if progress_percent is not None %}
-                                {{ progress_percent }} %
-                            {% else %}
-                                Non calculé
-                            {% endif %}
+                        <span class="ep-fact-value">Avancement</span>
+                        <span class="ep-text-muted">
+                            {% if progress_percent is not None %}{{ progress_percent }} %{% else %}Non calculé{% endif %}
                         </span>
                     </div>
 
-                    <div
-                        class="h-3 overflow-hidden rounded-full
-                               bg-axcio-input-disabled
-                               dark:bg-axcio-input-disabled-dark"
-                        role="progressbar"
-                        aria-label="Avancement du projet"
-                        aria-valuemin="0"
-                        aria-valuemax="100"
-                        {% if progress_percent is not None %}
-                            aria-valuenow="{{ progress_percent }}"
-                        {% endif %}
-                    >
-                        {% if progress_percent is not None %}
-                            <progress
-                                class="h-3 w-full overflow-hidden rounded-full"
-                                value="{{ progress_percent|default:0 }}"
-                                max="100"
-                                aria-label="Avancement du projet"
-                            >
-                                {{ progress_percent|default:0 }} %
-                            </progress>
-                        {% endif %}
-                    </div>
+                    {% if progress_percent is not None %}
+                        <progress
+                            class="ep-progress"
+                            value="{{ progress_percent|default:0 }}"
+                            max="100"
+                            aria-label="Avancement du projet"
+                        >{{ progress_percent|default:0 }} %</progress>
+                    {% else %}
+                        <div class="ep-progress" role="progressbar" aria-label="Avancement du projet" aria-valuemin="0" aria-valuemax="100"></div>
+                    {% endif %}
                 </div>
 
-                <div class="grid grid-cols-2 gap-3 sm:grid-cols-4">
-                    <div
-                        class="rounded-lg bg-axcio-surface-alt pbe-2
-                               dark:bg-axcio-surface-alt-dark"
-                    >
-                        <p class="text-xs text-axcio-text-muted">
-                            Lots
-                        </p>
-                        <p class="mt-1 text-lg font-semibold">
-                            {{ work_package_count }}
-                        </p>
+                <div class="ep-stat-grid">
+                    <div class="ep-stat">
+                        <p class="ep-stat-label">Lots</p>
+                        <p class="ep-stat-value">{{ work_package_count }}</p>
                     </div>
 
-                    <div
-                        class="rounded-lg bg-axcio-surface-alt p-2
-                               dark:bg-axcio-surface-alt-dark"
-                    >
-                        <p class="text-xs text-axcio-text-muted">
-                            Tâches
-                        </p>
-                        <p class="mt-1 text-lg font-semibold">
-                            {{ task_count }}
-                        </p>
+                    <div class="ep-stat">
+                        <p class="ep-stat-label">Tâches</p>
+                        <p class="ep-stat-value">{{ task_count }}</p>
                     </div>
                 </div>
             </div>
         </section>
 
         <section>
-            <h2
-                class="mb-3 text-lg font-semibold
-                       text-axcio-text
-                       dark:text-axcio-text-dark"
-            >
-                Actions du projet
-            </h2>
+            <h2 class="ep-title mb-3">Actions du projet</h2>
+
             {% if project.is_active %}
 
                 <div class="grid gap-3 sm:grid-cols-2 lg:grid-cols-4 xl:grid-cols-6">
 
-                    <a
-                        href="{% url 'projects:update' project.pk %}?next={% url 'projects:workspace' project.pk %}"
-                        class="project-action-card"
-                    >
-                        <i data-lucide="pen" class="h-6 w-6"></i>
+                    <a href="{% url 'projects:update' project.pk %}?next={% url 'projects:workspace' project.pk %}" class="project-action-card">
+                        <i data-lucide="pen" class="h-6 w-6" aria-hidden="true"></i>
                         <span>Modifier le projet</span>
                     </a>
 
-                    <a
-                        href="{% url 'work:list-by-project' project.pk %}"
-                        class="project-action-card"
-                    >
-                        <i data-lucide="layers-3" class="h-6 w-6"></i>
+                    <a href="{% url 'work:list-by-project' project.pk %}" class="project-action-card">
+                        <i data-lucide="layers-3" class="h-6 w-6" aria-hidden="true"></i>
                         <span>Lots de travaux / Tâches</span>
                     </a>
 
-                    <a
-                        href="{% url 'meetings:list-by-project' project.pk %}"
-                        class="project-action-card"
-                    >
-                        <i
-                            data-lucide="calendar-days"
-                            class="h-6 w-6"
-                            aria-hidden="true"
-                        ></i>
+                    <a href="{% url 'meetings:list-by-project' project.pk %}" class="project-action-card">
+                        <i data-lucide="calendar-days" class="h-6 w-6" aria-hidden="true"></i>
                         <span>Piloter les réunions</span>
                     </a>
 
-                    <a
-                        <a
-                            href="{% url 'planning:home' %}?view=gantt&project={{ project.pk }}&next={{ request.get_full_path|urlencode }}"
-                            class="project-action-card"
-                        >
-                        <i
-                            data-lucide="calendar-range"
-                            class="h-6 w-6"
-                            aria-hidden="true"
-                        ></i>
+                    <a href="{% url 'planning:home' %}?view=gantt&project={{ project.pk }}&next={{ request.get_full_path|urlencode }}" class="project-action-card">
+                        <i data-lucide="calendar-range" class="h-6 w-6" aria-hidden="true"></i>
                         <span>Planning</span>
                     </a>
 
                     {% if can_manage_project_hours %}
-
-                        <a
-                            href="{% url 'reporting:review-list' %}?project={{ project.pk }}&status=VALIDATED&next={{ request.get_full_path|urlencode }}"
-                            class="project-action-card"
-                        >
-                            <i
-                                data-lucide="clock-3"
-                                class="h-6 w-6"
-                                aria-hidden="true"
-                            ></i>
+                        <a href="{% url 'reporting:review-list' %}?project={{ project.pk }}&status=VALIDATED&next={{ request.get_full_path|urlencode }}" class="project-action-card">
+                            <i data-lucide="clock-3" class="h-6 w-6" aria-hidden="true"></i>
                             <span>Rapports d’activité</span>
                         </a>
-
                     {% else %}
-
                         {% include "projects/project_workspace_action_disabled.html" with icon="clock-3" label="Rapports d’activité" %}
-
                     {% endif %}
 
-                    <a
-                        href="{% url 'projects:dashboard' project.pk %}"
-                        class="project-action-card"
-                    >
-                        <i
-                            data-lucide="chart-no-axes-combined"
-                            class="h-6 w-6"
-                            aria-hidden="true"
-                        ></i>
+                    <a href="{% url 'projects:dashboard' project.pk %}" class="project-action-card">
+                        <i data-lucide="chart-no-axes-combined" class="h-6 w-6" aria-hidden="true"></i>
                         <span>Tableau de bord</span>
                     </a>
 
-                    <a
-                        href="{% url 'projects:locations' %}?project={{ project.pk }}"
-                        class="project-action-card"
-                    >
-                        <i
-                            data-lucide="map-pin"
-                            class="h-6 w-6"
-                            aria-hidden="true"
-                        ></i>
+                    <a href="{% url 'projects:locations' %}?project={{ project.pk }}" class="project-action-card">
+                        <i data-lucide="map-pin" class="h-6 w-6" aria-hidden="true"></i>
                         <span>Localiser</span>
                     </a>
 
-                    <a
-                        href="{% url 'risks:list-by-project' project.pk %}"
-                        class="project-action-card"
-                    >
-                        <i
-                            data-lucide="triangle-alert"
-                            class="h-6 w-6"
-                            aria-hidden="true"
-                        ></i>
+                    <a href="{% url 'risks:list-by-project' project.pk %}" class="project-action-card">
+                        <i data-lucide="triangle-alert" class="h-6 w-6" aria-hidden="true"></i>
                         <span>Risques</span>
                     </a>
 
-                    <a
-                        href="{% url 'opr:list-by-project' project.pk %}"
-                        class="project-action-card"
-                    >
-                        <i
-                            data-lucide="clipboard-check"
-                            class="h-6 w-6"
-                            aria-hidden="true"
-                        ></i>
+                    <a href="{% url 'opr:list-by-project' project.pk %}" class="project-action-card">
+                        <i data-lucide="clipboard-check" class="h-6 w-6" aria-hidden="true"></i>
                         <span>OPR</span>
                     </a>
 
                     {% include "projects/project_workspace_action_disabled.html" with icon="banknote" label="Finances" %}
 
-                    <a
-                        href="{% url 'documents:explorer' project.pk %}"
-                        class="project-action-card"
-                    >
-                        <i
-                            data-lucide="folder-open"
-                            class="h-6 w-6"
-                            aria-hidden="true"
-                        ></i>
+                    <a href="{% url 'documents:explorer' project.pk %}" class="project-action-card">
+                        <i data-lucide="folder-open" class="h-6 w-6" aria-hidden="true"></i>
                         <span>Documentation</span>
                     </a>
 
-                    <a
-                        href="{% url 'documents:photo-album' project.pk %}"
-                        class="project-action-card"
-                    >
-                        <i
-                            data-lucide="images"
-                            class="h-6 w-6"
-                            aria-hidden="true"
-                        ></i>
+                    <a href="{% url 'documents:photo-album' project.pk %}" class="project-action-card">
+                        <i data-lucide="images" class="h-6 w-6" aria-hidden="true"></i>
                         <span>Album photos</span>
                     </a>
 
-                    <a
-                        href="{% url 'documents:explorer' project.pk %}?workspace=doe"
-                        class="project-action-card"
-                    >
-                        <i
-                            data-lucide="folder-archive"
-                            class="h-6 w-6"
-                            aria-hidden="true"
-                        ></i>
+                    <a href="{% url 'documents:explorer' project.pk %}?workspace=doe" class="project-action-card">
+                        <i data-lucide="folder-archive" class="h-6 w-6" aria-hidden="true"></i>
                         <span>DOE</span>
                     </a>
 
@@ -432,21 +192,11 @@
 
             {% else %}
 
-                <p
-                    class="rounded-lg border px-4 py-3 text-sm
-                        border-axcio-border-light
-                        bg-axcio-surface-alt
-                        text-axcio-text
-                        dark:border-axcio-border-dark
-                        dark:bg-axcio-surface-alt-dark
-                        dark:text-axcio-text-dark"
-                >
+                <p class="ep-alert-info">
                     Ce projet est inactif : il est accessible en consultation seule.
                 </p>
 
             {% endif %}
-
-
-            </section>
+        </section>
     </div>
 {% endblock %}

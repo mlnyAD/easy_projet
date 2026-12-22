@@ -1,75 +1,25 @@
+{% load ep_buttons %}
+{% url 'projects:workspace' project.pk as project_url %}
 
+<header class="ep-page-header">
 
-<div
-    class="
-        mb-3 flex items-center justify-between gap-4
-    "
->
-    <div class="min-w-0">
-        <h1
-            class="ep-title truncate"
-        >
-            Documentation
-        </h1>
-
-        <p
-            class="ep-text-muted truncate"
-        >
-            {{ project.reference }}
-            —
-            {{ project.name }}
-        </p>
+    <div class="ep-page-heading">
+        <h1 class="ep-page-title">Documentation</h1>
+        <p class="ep-page-subtitle">{{ project.reference }} — {{ project.name }}</p>
     </div>
 
-    <div class="flex shrink-0 items-center gap-2">
+    <div class="ep-page-actions">
         <a
             href="{% url 'documents:trash' project.pk %}?next={{ request.get_full_path|urlencode }}"
-            class="
-                inline-flex items-center gap-2 rounded-lg border
-                border-axcio-border bg-axcio-surface-alt px-3 py-2
-                text-sm font-medium text-axcio-text-secondary
-                transition-colors hover:bg-axcio-border-light
-                focus:outline-none focus:ring-2 focus:ring-axcio-light
-                dark:border-axcio-border-dark
-                dark:bg-axcio-surface-alt-dark
-                dark:text-axcio-text-secondary-dark
-                dark:hover:bg-axcio-border-dark
-            "
+            class="ep-button ep-button-secondary"
             title="Corbeille"
             aria-label="Ouvrir la corbeille documentaire"
         >
-            <i
-                data-lucide="trash-2"
-                class="h-4 w-4"
-                aria-hidden="true"
-            ></i>
-
-            <span class="sr-only">
-                Corbeille
-            </span>
+            <i data-lucide="trash-2" class="ep-button-icon" aria-hidden="true"></i>
+            <span class="sr-only">Corbeille</span>
         </a>
 
-        <a
-            href="{% url 'projects:workspace' project.pk %}"
-            class="
-                inline-flex items-center gap-2 rounded-lg border
-                border-axcio-border bg-axcio-surface-alt px-4 py-2
-                text-sm font-medium text-axcio-text-secondary
-                transition-colors hover:bg-axcio-border-light
-                focus:outline-none focus:ring-2 focus:ring-axcio-light
-                dark:border-axcio-border-dark
-                dark:bg-axcio-surface-alt-dark
-                dark:text-axcio-text-secondary-dark
-                dark:hover:bg-axcio-border-dark
-            "
-        >
-            <i
-                data-lucide="arrow-left"
-                class="h-4 w-4"
-                aria-hidden="true"
-            ></i>
-
-            Retour au projet
-        </a>
+        {% ep_button label="Retour au projet" action="cancel" url=project_url icon="arrow-left" %}
     </div>
-</div>
+
+</header>

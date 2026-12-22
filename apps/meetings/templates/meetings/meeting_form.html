@@ -14,8 +14,8 @@
         {% include "edf/form/messages.html" %}
 
         {% if can_send_invitations %}
-            <div class="mb-4 flex items-center justify-between gap-3 rounded-lg border border-axcio-border-light bg-axcio-surface-alt px-4 py-3 dark:border-axcio-border-dark dark:bg-axcio-surface-alt-dark">
-                <span class="text-sm text-axcio-text-secondary dark:text-axcio-text-secondary-dark">
+            <div class="ep-banner">
+                <span class="ep-text-secondary text-sm">
                     {% if object.invitations_sent %}
                         Invitations faites le {{ object.invitations_sent_at|date:"d/m/Y à H:i" }}.
                     {% else %}

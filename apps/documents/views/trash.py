@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.utils.http import url_has_allowed_host_and_scheme
+from django.urls import reverse
 from django.views.generic import ListView
 
 from framework.integrations.django.list_pagination import (
@@ -121,6 +122,16 @@ class DocumentTrashListView(
 
         context.update(
             {
+                "page_title": "Corbeille",
+                "page_subtitle": (
+                    f"{project.reference} — {project.name}"
+                    + ("" if can_work_on_project else " (lecture seule)")
+                ),
+                "page_back_label": "Documentation",
+                "page_back_url": (
+                    self.get_return_url()
+                    or reverse("documents:explorer", args=[project.pk])
+                ),
                 "project": project,
                 "list_view": list_view,
                 "list": list_view,

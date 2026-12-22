@@ -1310,6 +1310,13 @@ class ActivityReportReviewDetailView(
 
         context.update(
             {
+                "page_title": "Rapport d'activité",
+                "page_subtitle": (
+                    f"{report.user} — semaine du "
+                    f"{week_start:%d/%m/%Y} au {week_end:%d/%m/%Y}"
+                ),
+                "page_back_url": reverse("reporting:review-list"),
+                "page_back_label": "Retour",
                 "report": report,
                 "report_rows": rows,
                 "days": days,

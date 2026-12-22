@@ -1,0 +1,804 @@
+/* ==========================================================================
+   EASY PROJET UI - DOCUMENTS (explorateur, arbre, menus contextuels)
+   ==========================================================================
+
+   Règle : le JavaScript n'ajoute ou ne retire que des classes sémantiques
+   (ep-selected, ep-doc-items-icons, ep-active, hidden) ; il ne manipule
+   plus de classes Tailwind. Les classes ci-dessous ne fixent pas
+   « display » lorsque l'élément est masqué par la classe utilitaire hidden
+   (menus contextuels).
+*/
+
+/* ---- Explorateur : cadre ------------------------------------------------ */
+
+.ep-explorer-page {
+    display: flex;
+    height: calc(100vh - 7rem);
+    flex-direction: column;
+    gap: 0.5rem;
+}
+
+.ep-explorer {
+    display: grid;
+    min-height: 0;
+    flex: 1;
+    grid-template-columns: 280px minmax(0, 1fr);
+    overflow: hidden;
+    border: 1px solid var(--color-axcio-border-light);
+    border-radius: 0.5rem;
+}
+
+.dark .ep-explorer {
+    border-color: var(--color-axcio-border-dark);
+}
+
+@media (max-width: 767px) {
+    .ep-explorer {
+        grid-template-columns: minmax(0, 1fr);
+        grid-template-rows: minmax(0, 14rem) minmax(0, 1fr);
+    }
+}
+
+.ep-explorer-content {
+    min-width: 0;
+    overflow: auto;
+    background-color: var(--color-axcio-page);
+    color: var(--color-axcio-text);
+}
+
+.dark .ep-explorer-content {
+    background-color: var(--color-axcio-page-dark);
+    color: var(--color-axcio-text-dark);
+}
+
+.ep-explorer-bar {
+    display: flex;
+    min-height: 2.5rem;
+    align-items: center;
+    justify-content: space-between;
+    gap: 0.75rem;
+    border-bottom: 1px solid var(--color-axcio-border-light);
+    padding-inline: 0.75rem;
+}
+
+.dark .ep-explorer-bar {
+    border-bottom-color: var(--color-axcio-border-dark);
+}
+
+.ep-explorer-bar-group {
+    display: flex;
+    align-items: center;
+    gap: 0.25rem;
+}
+
+/* Bouton discret (texte + pictogramme) et bouton pictogramme seul. */
+.ep-ghost-button {
+    display: inline-flex;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0.375rem;
+    padding: 0.375rem 0.5rem;
+    color: var(--color-axcio-dark);
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.ep-ghost-button:hover {
+    background-color: var(--color-axcio-surface-alt);
+}
+
+.dark .ep-ghost-button {
+    color: var(--color-axcio-light);
+}
+
+.dark .ep-ghost-button:hover {
+    background-color: var(--color-axcio-surface-alt-dark);
+}
+
+.ep-icon-button {
+    display: inline-flex;
+    width: 2rem;
+    height: 2rem;
+    align-items: center;
+    justify-content: center;
+    border-radius: 0.375rem;
+    color: var(--color-axcio-text-muted);
+}
+
+.ep-icon-button:hover,
+.ep-icon-button.ep-active {
+    background-color: var(--color-axcio-surface-alt);
+}
+
+.dark .ep-icon-button {
+    color: var(--color-axcio-text-muted-dark);
+}
+
+.dark .ep-icon-button:hover,
+.dark .ep-icon-button.ep-active {
+    background-color: var(--color-axcio-surface-alt-dark);
+}
+
+/* ---- Fil d'Ariane de dossiers ------------------------------------------ */
+
+.ep-path {
+    display: flex;
+    min-height: 2rem;
+    align-items: center;
+    gap: 0.25rem;
+    overflow-x: auto;
+    font-size: 0.875rem;
+}
+
+.ep-path a {
+    color: var(--color-axcio-light);
+    white-space: nowrap;
+}
+
+.ep-path a:hover {
+    text-decoration: underline;
+}
+
+.ep-path a[aria-current="page"] {
+    color: var(--color-axcio-text);
+    font-weight: 500;
+}
+
+.ep-path-separator {
+    color: var(--color-axcio-text-muted);
+}
+
+.dark .ep-path a[aria-current="page"] {
+    color: var(--color-axcio-text-dark);
+}
+
+/* ---- Liste de documents ------------------------------------------------- */
+
+.ep-doc-columns {
+    display: grid;
+    min-height: 2.25rem;
+    grid-template-columns: 2rem minmax(0, 1fr) 12rem 7rem 10rem;
+    align-items: center;
+    border-bottom: 1px solid var(--color-axcio-border-light);
+    padding-inline: 0.75rem;
+    color: var(--color-axcio-text-muted);
+    font-size: 0.75rem;
+    font-weight: 600;
+}
+
+.ep-doc-columns .ep-doc-right,
+.ep-doc-row .ep-doc-right {
+    text-align: right;
+}
+
+.ep-doc-row {
+    display: grid;
+    min-height: 2.25rem;
+    grid-template-columns: 2rem minmax(0, 1fr) 12rem 7rem 10rem;
+    align-items: center;
+    border-bottom: 1px solid var(--color-axcio-border-light);
+    padding-inline: 0.75rem;
+    font-size: 0.875rem;
+    cursor: default;
+}
+
+.ep-doc-row:hover,
+.ep-doc-row.ep-selected,
+.ep-doc-tile:hover,
+.ep-doc-tile.ep-selected {
+    background-color: var(--color-axcio-surface-alt);
+}
+
+.ep-doc-icon {
+    width: 1.5rem;
+    height: 1.5rem;
+    object-fit: contain;
+}
+
+.ep-doc-name {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.375rem;
+}
+
+.ep-doc-name > span:first-child {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ep-doc-cell {
+    overflow: hidden;
+    color: var(--color-axcio-text-muted);
+    font-size: 0.75rem;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Mode icônes : la grille remplace la liste (pas de bascule d'affichage en JS). */
+.ep-doc-tile {
+    position: relative;
+    display: none;
+    min-height: 11rem;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    border: 1px solid var(--color-axcio-border-light);
+    border-radius: 0.5rem;
+    background-color: var(--color-axcio-page);
+    padding: 0.75rem;
+    text-align: center;
+    box-shadow: 0 1px 2px rgb(0 0 0 / 0.05);
+    cursor: default;
+    transition: background-color 150ms;
+}
+
+.ep-doc-tile-icon {
+    display: flex;
+    flex: 1;
+    align-items: center;
+    justify-content: center;
+}
+
+.ep-doc-tile-icon img {
+    width: 3.5rem;
+    height: 3.5rem;
+    object-fit: contain;
+}
+
+.ep-doc-tile-name {
+    width: 100%;
+    overflow: hidden;
+    color: var(--color-axcio-text);
+    font-size: 0.875rem;
+    font-weight: 500;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ep-doc-tile-meta {
+    color: var(--color-axcio-text-muted);
+    font-size: 0.75rem;
+    line-height: 1.25rem;
+}
+
+.ep-doc-tile-meta span {
+    display: block;
+}
+
+#document-items.ep-doc-items-icons {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(9rem, 10rem));
+    justify-content: start;
+    gap: 0.75rem;
+    padding: 0.75rem;
+}
+
+#document-items.ep-doc-items-icons .ep-doc-row {
+    display: none;
+}
+
+#document-items.ep-doc-items-icons .ep-doc-tile {
+    display: flex;
+}
+
+.ep-doc-item {
+    display: contents;
+}
+
+.ep-doc-empty {
+    display: flex;
+    height: 10rem;
+    align-items: center;
+    justify-content: center;
+}
+
+.dark .ep-doc-columns,
+.dark .ep-doc-row,
+.dark .ep-doc-tile {
+    border-color: var(--color-axcio-border-dark);
+}
+
+.dark .ep-doc-columns,
+.dark .ep-doc-cell,
+.dark .ep-doc-tile-meta {
+    color: var(--color-axcio-text-muted-dark);
+}
+
+.dark .ep-doc-tile {
+    background-color: var(--color-axcio-page-dark);
+}
+
+.dark .ep-doc-tile-name {
+    color: var(--color-axcio-text-dark);
+}
+
+.dark .ep-doc-row:hover,
+.dark .ep-doc-row.ep-selected,
+.dark .ep-doc-tile:hover,
+.dark .ep-doc-tile.ep-selected {
+    background-color: var(--color-axcio-surface-alt-dark);
+}
+
+/* ---- Pastilles d'un document ------------------------------------------- */
+
+.ep-doc-favorite {
+    display: inline-flex;
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: center;
+    border-radius: 9999px;
+    background-color: var(--color-axcio-success);
+    color: #fff;
+}
+
+.ep-doc-favorite-tile {
+    position: absolute;
+    top: 0.5rem;
+    right: 0.5rem;
+    width: 1.25rem;
+    height: 1.25rem;
+}
+
+.ep-doc-signed {
+    flex-shrink: 0;
+    border-radius: 9999px;
+    background-color: var(--color-axcio-success-soft);
+    padding: 0.125rem 0.375rem;
+    color: var(--color-axcio-success);
+    font-size: 0.5625rem;
+    font-weight: 600;
+}
+
+.dark .ep-doc-signed {
+    background-color: var(--color-axcio-success-soft-dark);
+}
+
+.ep-doc-doe {
+    display: inline-flex;
+    flex-shrink: 0;
+    align-items: center;
+    gap: 0.25rem;
+    border-radius: 0.375rem;
+    background-color: var(--color-axcio-light);
+    padding: 0.25rem 0.5rem;
+    color: #fff;
+    font-size: 0.625rem;
+    font-weight: 500;
+}
+
+/* ---- Encadré d'action (classement assisté du DOE) ---------------------- */
+
+.ep-callout {
+    display: flex;
+    flex-wrap: wrap;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    margin: 0.75rem;
+    border: 1px solid color-mix(in srgb, var(--color-axcio-light) 30%, transparent);
+    border-radius: 0.5rem;
+    background-color: color-mix(in srgb, var(--color-axcio-light) 5%, transparent);
+    padding: 0.75rem 1rem;
+}
+
+.dark .ep-callout {
+    background-color: color-mix(in srgb, var(--color-axcio-light) 10%, transparent);
+}
+
+/* ---- Menus contextuels (hidden géré par le script) --------------------- */
+
+.ep-context-menu {
+    position: fixed;
+    z-index: 50;
+    min-width: 13rem;
+    border: 1px solid var(--color-axcio-border-light);
+    border-radius: 0.5rem;
+    background-color: var(--color-axcio-page);
+    padding-block: 0.25rem;
+    box-shadow: 0 10px 15px rgb(0 0 0 / 0.12);
+}
+
+.ep-context-menu-wide {
+    min-width: 15rem;
+}
+
+.dark .ep-context-menu {
+    border-color: var(--color-axcio-border-dark);
+    background-color: var(--color-axcio-page-dark);
+}
+
+.ep-menu-item:disabled {
+    cursor: not-allowed;
+    font-style: italic;
+    opacity: 0.5;
+}
+
+/* ---- Arbre (edf/tree) --------------------------------------------------- */
+
+.ep-tree {
+    display: flex;
+    height: 100%;
+    min-height: 0;
+    min-width: 0;
+    flex-direction: column;
+    border-right: 1px solid var(--color-axcio-border-light);
+    background-color: var(--color-axcio-page);
+}
+
+.dark .ep-tree {
+    border-right-color: var(--color-axcio-border-dark);
+    background-color: var(--color-axcio-page-dark);
+}
+
+.ep-tree-section {
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--color-axcio-border-light);
+    padding: 0.5rem;
+}
+
+.dark .ep-tree-section {
+    border-bottom-color: var(--color-axcio-border-dark);
+}
+
+.ep-tree-workspaces {
+    display: flex;
+    gap: 0.25rem;
+    overflow-x: auto;
+}
+
+.ep-tree-commands {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+}
+
+.ep-tree-toolbar {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 0.25rem;
+}
+
+.ep-tree-body {
+    display: flex;
+    min-height: 0;
+    flex: 1;
+    flex-direction: column;
+    overflow: auto;
+    padding: 0.5rem;
+}
+
+.ep-tree-empty-area {
+    min-height: 2.5rem;
+    flex: 1;
+}
+
+.ep-tree-empty {
+    padding: 0.75rem 0.5rem;
+    color: var(--color-axcio-text-muted);
+    font-size: 0.75rem;
+}
+
+.dark .ep-tree-empty {
+    color: var(--color-axcio-text-muted-dark);
+}
+
+/* Entrée de l'arbre : onglet d'espace, commande, bouton de barre d'outils, nœud. */
+.ep-tree-item {
+    display: flex;
+    min-width: 0;
+    align-items: center;
+    gap: 0.5rem;
+    border-radius: 0.375rem;
+    padding: 0.375rem 0.5rem;
+    color: var(--color-axcio-text);
+    font-size: 0.875rem;
+    text-align: left;
+}
+
+.ep-tree-item:hover {
+    background-color: var(--color-axcio-surface-alt);
+}
+
+.ep-tree-item:disabled,
+.ep-tree-item-disabled {
+    cursor: not-allowed;
+    opacity: 0.5;
+}
+
+.ep-tree-item-block {
+    width: 100%;
+}
+
+.ep-tree-item-small {
+    justify-content: center;
+    gap: 0.375rem;
+    font-size: 0.75rem;
+    font-weight: 500;
+}
+
+.ep-tree-item-muted {
+    color: var(--color-axcio-text-muted);
+}
+
+.ep-tree-item-current {
+    background-color: var(--color-axcio-surface-alt);
+    font-weight: 500;
+}
+
+.ep-tree-item.ep-tree-item-selected,
+.ep-tree-item.ep-tree-item-selected:hover {
+    background-color: var(--color-axcio-light);
+    color: #fff;
+    font-weight: 500;
+}
+
+.ep-tree-item-icon {
+    width: 1rem;
+    height: 1rem;
+    flex-shrink: 0;
+}
+
+.ep-tree-item-chevron {
+    width: 0.875rem;
+    height: 0.875rem;
+    flex-shrink: 0;
+    transition: transform 150ms;
+}
+
+details[open] > summary .ep-tree-item-chevron {
+    transform: rotate(90deg);
+}
+
+.ep-tree-summary {
+    cursor: pointer;
+    list-style: none;
+}
+
+.ep-tree-summary::-webkit-details-marker {
+    display: none;
+}
+
+.ep-tree-label {
+    min-width: 0;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.ep-tree-children {
+    margin-left: 1rem;
+    border-left: 1px solid var(--color-axcio-border-light);
+    padding-left: 0.5rem;
+}
+
+.dark .ep-tree-item {
+    color: var(--color-axcio-text-dark);
+}
+
+.dark .ep-tree-item-muted {
+    color: var(--color-axcio-text-muted-dark);
+}
+
+.dark .ep-tree-item:hover,
+.dark .ep-tree-item-current {
+    background-color: var(--color-axcio-surface-alt-dark);
+}
+
+.dark .ep-tree-item.ep-tree-item-selected,
+.dark .ep-tree-item.ep-tree-item-selected:hover {
+    background-color: var(--color-axcio-light);
+    color: #fff;
+}
+
+.dark .ep-tree-children {
+    border-left-color: var(--color-axcio-border-dark);
+}
+
+
+/* ---- Variantes ---------------------------------------------------------- */
+
+/* Liste des favoris : colonnes Projet / Chemin / Document / Version / Date. */
+.ep-doc-columns.ep-doc-favorites,
+.ep-doc-row.ep-doc-favorites {
+    grid-template-columns:
+        minmax(10rem, 1fr)
+        minmax(12rem, 1.5fr)
+        minmax(14rem, 2fr)
+        7rem
+        10rem;
+}
+
+.ep-doc-list-frame {
+    min-height: 0;
+    flex: 1;
+    overflow: auto;
+    border: 1px solid var(--color-axcio-border-light);
+    border-radius: 0.5rem;
+    background-color: var(--color-axcio-page);
+}
+
+.dark .ep-doc-list-frame {
+    border-color: var(--color-axcio-border-dark);
+    background-color: var(--color-axcio-page-dark);
+}
+
+.ep-doc-truncate {
+    overflow: hidden;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+/* Entrée de menu destructrice (mise à la corbeille). */
+.ep-menu-item-danger {
+    color: var(--color-axcio-danger);
+}
+
+.ep-menu-item-danger:hover {
+    background-color: var(--color-axcio-danger-soft);
+}
+
+.dark .ep-menu-item-danger {
+    color: var(--color-axcio-danger);
+}
+
+.dark .ep-menu-item-danger:hover {
+    background-color: var(--color-axcio-danger-soft-dark);
+}
+
+
+/* ---- Album photos ------------------------------------------------------- */
+
+.ep-album-stage {
+    display: flex;
+    min-height: 20rem;
+    align-items: center;
+    justify-content: center;
+    overflow: hidden;
+    border-radius: 0.375rem;
+    background-color: var(--color-axcio-surface-alt);
+}
+
+.ep-album-stage img {
+    max-width: 100%;
+    max-height: 65vh;
+    object-fit: contain;
+}
+
+.dark .ep-album-stage {
+    background-color: var(--color-axcio-surface-alt-dark);
+}
+
+.ep-album-strip {
+    display: flex;
+    gap: 0.75rem;
+    margin-top: 1.25rem;
+    overflow-x: auto;
+    padding-bottom: 0.5rem;
+}
+
+.ep-album-thumb {
+    flex-shrink: 0;
+    overflow: hidden;
+    border: 2px solid transparent;
+    border-radius: 0.375rem;
+}
+
+.ep-album-thumb img {
+    width: 7rem;
+    height: 5rem;
+    object-fit: cover;
+}
+
+.ep-album-thumb:focus {
+    outline: none;
+    box-shadow: 0 0 0 2px var(--color-axcio-light);
+}
+
+.ep-album-thumb.ep-active {
+    border-color: var(--color-axcio-light);
+}
+
+
+/* ---- Visionneuses plein écran (éditeur Office, CADViewer) --------------- */
+
+.ep-viewer {
+    height: 100vh;
+    overflow: hidden;
+    background-color: var(--color-axcio-page);
+    color: var(--color-axcio-text);
+}
+
+.dark .ep-viewer {
+    background-color: var(--color-axcio-page-dark);
+    color: var(--color-axcio-text-dark);
+}
+
+.ep-viewer-shell {
+    display: flex;
+    height: 100vh;
+    flex-direction: column;
+}
+
+.ep-viewer-header {
+    display: flex;
+    height: 3.5rem;
+    flex-shrink: 0;
+    align-items: center;
+    justify-content: space-between;
+    gap: 1rem;
+    border-bottom: 1px solid var(--color-axcio-border-light);
+    background-color: var(--color-axcio-surface);
+    padding-inline: 1rem;
+}
+
+.dark .ep-viewer-header {
+    border-bottom-color: var(--color-axcio-border-dark);
+    background-color: var(--color-axcio-surface-dark);
+}
+
+.ep-viewer-title {
+    overflow: hidden;
+    color: var(--color-axcio-text);
+    font-size: 1rem;
+    font-weight: 600;
+    text-overflow: ellipsis;
+    white-space: nowrap;
+}
+
+.dark .ep-viewer-title {
+    color: var(--color-axcio-text-dark);
+}
+
+.ep-viewer-main {
+    position: relative;
+    min-height: 0;
+    flex: 1;
+}
+
+.ep-viewer-banner {
+    flex-shrink: 0;
+    border-bottom: 1px solid var(--color-axcio-border-light);
+    padding: 0.5rem 1rem;
+    font-size: 0.875rem;
+}
+
+.ep-viewer-banner-warning {
+    border-bottom-color: var(--color-axcio-warning);
+    background-color: var(--color-axcio-warning-soft);
+    color: var(--color-axcio-text);
+}
+
+.ep-viewer-banner-info {
+    border-bottom-color: var(--color-axcio-info);
+    background-color: var(--color-axcio-info-soft);
+    color: var(--color-axcio-text);
+}
+
+.dark .ep-viewer-banner-warning {
+    background-color: var(--color-axcio-warning-soft-dark);
+    color: var(--color-axcio-text-dark);
+}
+
+.dark .ep-viewer-banner-info {
+    background-color: var(--color-axcio-info-soft-dark);
+    color: var(--color-axcio-text-dark);
+}
+
+
+/* Zone de dessin de l'éditeur d'annotations de photo (Konva). */
+.ep-annotation-canvas {
+    width: 100%;
+    overflow: auto;
+    touch-action: none;
+    border-radius: 0.5rem;
+    background-color: var(--color-axcio-surface-alt);
+}
+
+.dark .ep-annotation-canvas {
+    background-color: var(--color-axcio-surface-alt-dark);
+}

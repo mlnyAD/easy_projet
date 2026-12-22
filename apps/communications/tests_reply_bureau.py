@@ -27,6 +27,19 @@ class BureauReplyTests(TestCase):
         self.client.force_login(self.reader)
         self.url = reverse("communications:reply", kwargs={"message_pk": self.original.pk})
 
+    def test_reply_page_uses_edf_components(self):
+        response = self.client.get(self.url)
+        self.assertContains(response, "ep-stack")
+        self.assertContains(response, "ep-card")
+        self.assertContains(response, "data-reply-fragment")
+
+    def test_inbox_uses_edf_components(self):
+        response = self.client.get(reverse("communications:inbox"))
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "ep-page-header")
+        self.assertContains(response, "ep-inbox")
+        self.assertContains(response, "data-communication-thread")
+
     def test_reply_all_marks_unavailable(self):
         ClientEnvironmentMembership.objects.filter(user=self.other).update(is_active=False)
         response = self.client.get(self.url, {"mode": "all"})

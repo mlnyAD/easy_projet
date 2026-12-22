@@ -10,52 +10,7 @@ Tableau de bord - {{ project.name }}
 
 <div class="ep-page ep-page-roomy">
 
-    <div
-        class="flex flex-wrap items-center
-               justify-between gap-4"
-    >
-        <div>
-            <p
-                class="text-sm font-medium
-                       text-axcio-light"
-            >
-                {{ project.reference }}
-            </p>
-
-            <h1
-                class="ep-title-xl"
-            >
-                Tableau de bord
-            </h1>
-
-            <p
-                class="ep-text-muted mt-1"
-            >
-                {{ project.name }}
-            </p>
-        </div>
-
-        <a
-            href="{% url 'projects:workspace' project.pk %}"
-            class="inline-flex items-center gap-2
-                   rounded-md border
-                   border-axcio-border-light
-                   px-3 py-2 text-sm font-medium
-                   text-axcio-text
-                   hover:bg-axcio-surface-alt
-                   dark:border-axcio-border-dark
-                   dark:text-axcio-text-dark
-                   dark:hover:bg-axcio-surface-alt-dark"
-        >
-            <i
-                data-lucide="arrow-left"
-                class="h-4 w-4"
-            ></i>
-
-            Retour au projet
-        </a>
-    </div>
-
+    {% include "edf/page/header.html" %}
 
     <div
         class="grid gap-3

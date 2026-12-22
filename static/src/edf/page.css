@@ -180,3 +180,125 @@
 .dark .ep-breadcrumb {
     color: var(--color-axcio-text-muted-dark);
 }
+
+
+/*
+ * ep-tabs
+ * Onglets de navigation d'une page (représentations d'un même écran).
+ * Alimentés par la variable de contexte tabs : liste d'objets
+ * (label, url, is_active, disabled) — voir edf/components/tabs.html.
+ */
+.ep-tabs {
+    display: flex;
+    gap: 1.5rem;
+    overflow-x: auto;
+    border-bottom: 1px solid var(--color-axcio-border-light);
+}
+
+.ep-tab {
+    border-bottom: 2px solid transparent;
+    padding: 0 0.25rem 0.625rem;
+    color: var(--color-axcio-text-muted);
+    font-size: 0.875rem;
+    font-weight: 500;
+    white-space: nowrap;
+    transition: color 150ms, border-color 150ms;
+}
+
+.ep-tab:hover {
+    color: var(--color-axcio-text);
+}
+
+.ep-tab-active,
+.ep-tab-active:hover {
+    border-bottom-color: var(--color-axcio-light);
+    color: var(--color-axcio-dark);
+}
+
+.ep-tab-disabled {
+    cursor: not-allowed;
+    opacity: 0.6;
+}
+
+.dark .ep-tabs {
+    border-bottom-color: var(--color-axcio-border-dark);
+}
+
+.dark .ep-tab {
+    color: var(--color-axcio-text-muted-dark);
+}
+
+.dark .ep-tab:hover {
+    color: var(--color-axcio-text-dark);
+}
+
+.dark .ep-tab-active,
+.dark .ep-tab-active:hover {
+    color: var(--color-axcio-light);
+}
+
+
+/*
+ * ep-filter-bar
+ * Barre de filtres d'un écran (formulaire GET) : grille de champs
+ * libellés et bouton d'action ; 1 colonne, puis 2 (≥ 768 px), puis 5 (≥ 1280 px).
+ */
+.ep-filter-bar {
+    display: grid;
+    grid-template-columns: minmax(0, 1fr);
+    gap: 0.75rem;
+    padding: 0.75rem;
+}
+
+@media (min-width: 768px) {
+    .ep-filter-bar {
+        grid-template-columns: repeat(2, minmax(0, 1fr));
+    }
+}
+
+@media (min-width: 1280px) {
+    .ep-filter-bar {
+        grid-template-columns: repeat(5, minmax(0, 1fr));
+    }
+}
+
+.ep-filter-field label {
+    display: block;
+    margin-bottom: 0.125rem;
+    font-size: 0.875rem;
+    font-weight: 500;
+}
+
+.ep-filter-actions {
+    display: flex;
+    align-items: flex-end;
+    gap: 0.5rem;
+}
+
+.ep-filter-actions .ep-button {
+    flex: 1;
+}
+
+/*
+ * ep-summary-bar
+ * Ligne de synthèse (période, situation) placée sous les filtres.
+ */
+.ep-summary-bar {
+    display: flex;
+    flex-direction: column;
+    gap: 0.25rem;
+    padding: 0.5rem 0.75rem;
+    font-size: 0.875rem;
+}
+
+@media (min-width: 768px) {
+    .ep-summary-bar {
+        flex-direction: row;
+        align-items: center;
+        justify-content: space-between;
+    }
+}
+
+.ep-summary-bar strong {
+    font-weight: 500;
+}

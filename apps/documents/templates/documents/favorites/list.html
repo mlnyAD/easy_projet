@@ -9,13 +9,13 @@
 
 {% block content %}
 
-    <div class="flex h-full min-h-0 flex-col">
+    <div class="ep-page ep-explorer-page">
 
-        <div class="mb-4 flex items-center justify-between">
-            <h1 class="text-xl font-semibold">
-                Favoris
-            </h1>
-        </div>
+        <header class="ep-page-header">
+            <div class="ep-page-heading">
+                <h1 class="ep-page-title">Favoris</h1>
+            </div>
+        </header>
 
         <form class="hidden">
             {% csrf_token %}
@@ -23,36 +23,17 @@
 
         <div
             id="favorite-document-content"
-            class="
-                min-h-0 flex-1 overflow-auto
-                rounded-lg border
-                border-axcio-border-light
-                bg-axcio-page
-                dark:border-axcio-border-dark
-                dark:bg-axcio-page-dark
-            "
+            class="ep-doc-list-frame"
         >
 
             {% if favorites %}
 
-                <div
-                    class="ep-text-muted-xs grid min-h-9 items-center border-b border-axcio-border-light px-3 font-semibold dark:border-axcio-border-dark"
-                    style="
-                        grid-template-columns:
-                        minmax(10rem, 1fr)
-                        minmax(12rem, 1.5fr)
-                        minmax(14rem, 2fr)
-                        7rem
-                        10rem;
-                    "
-                >
+                <div class="ep-doc-columns ep-doc-favorites">
                     <span>Projet</span>
                     <span>Chemin</span>
                     <span>Document</span>
                     <span>Version</span>
-                    <span class="text-right">
-                        Modifié le
-                    </span>
+                    <span class="ep-doc-right">Modifié le</span>
                 </div>
 
                 {% for favorite in favorites %}
@@ -87,48 +68,33 @@
                                     data-document-delete-url="{% url 'documents:document-delete' document.project_id document.pk %}"
                                 {% endif %}
 
-                                class="
-                                    grid min-h-9 cursor-default items-center
-                                    border-b border-axcio-border-light
-                                    px-3 text-sm
-                                    hover:bg-axcio-surface-alt
-                                    dark:border-axcio-border-dark
-                                    dark:hover:bg-axcio-surface-alt-dark
-                                "
-                                style="
-                                    grid-template-columns:
-                                    minmax(10rem, 1fr)
-                                    minmax(12rem, 1.5fr)
-                                    minmax(14rem, 2fr)
-                                    7rem
-                                    10rem;
-                                "
+                                class="ep-doc-row ep-doc-favorites"
                             >
-                                <span class="truncate">
+                                <span class="ep-doc-truncate">
                                     {{ document.project.name }}
                                 </span>
 
                                 <span
-                                    class="ep-text-muted-xs truncate"
+                                    class="ep-doc-cell"
                                 >
                                     {{ document.folder.full_path }}
                                 </span>
 
                                 <span
-                                    class="truncate font-medium"
+                                    class="ep-doc-truncate ep-list-cell-strong"
                                     title="{{ document.title }}{{ document.current_version.extension }}"
                                 >
                                     {{ document.title }}{{ document.current_version.extension }}
                                 </span>
 
                                 <span
-                                    class="ep-text-muted-xs"
+                                    class="ep-doc-cell"
                                 >
                                     V{{ document.current_version.version_number }}
                                 </span>
 
                                 <span
-                                    class="ep-text-muted-xs text-right"
+                                    class="ep-doc-cell ep-doc-right"
                                 >
                                     {{ document.updated_at|date:"d/m/Y H:i" }}
                                 </span>
@@ -157,7 +123,7 @@
             {% else %}
 
                 <div
-                    class="ep-text-muted flex h-40 items-center justify-center"
+                    class="ep-text-muted ep-doc-empty"
                 >
                     Aucun document favori.
                 </div>
@@ -170,11 +136,7 @@
 
     <div
         id="favorite-document-context-menu"
-        class="
-            fixed z-50 hidden min-w-52 rounded-lg border
-            border-axcio-border-light bg-axcio-page py-1 shadow-lg
-            dark:border-axcio-border-dark dark:bg-axcio-page-dark
-        "
+        class="ep-context-menu hidden"
     >
         <button type="button" data-document-action="open" class="ep-menu-item">
             <i data-lucide="external-link" class="h-4 w-4"></i>
@@ -220,7 +182,7 @@
             Retirer des favoris
         </button>
 
-        <button type="button" data-document-work-action data-document-action="delete" class="flex w-full items-center gap-2 px-3 py-2 text-left text-sm text-red-600 hover:bg-red-50 dark:hover:bg-red-950/30">
+        <button type="button" data-document-work-action data-document-action="delete" class="ep-menu-item ep-menu-item-danger">
             <i data-lucide="trash-2" class="h-4 w-4"></i>
             Mettre à la corbeille
         </button>

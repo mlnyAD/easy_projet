@@ -62,19 +62,7 @@ class ActivityReportEntryForm(forms.ModelForm):
                     "step": "0.25",
                     "inputmode": "decimal",
                     "data-hour-input": "regular",
-                    "class": (
-                        "w-16 rounded-md border "
-                        "border-axcio-border-light "
-                        "bg-axcio-surface px-2 py-1.5 "
-                        "text-center text-sm "
-                        "text-axcio-text "
-                        "focus:border-axcio-light "
-                        "focus:outline-none focus:ring-1 "
-                        "focus:ring-axcio-light "
-                        "dark:border-axcio-border-dark "
-                        "dark:bg-axcio-surface-dark "
-                        "dark:text-axcio-text-dark"
-                    ),
+                    "class": "ep-input ep-hours-input",
                 }
             ),
             "overtime_hours": ActivityReportHoursInput(
@@ -83,19 +71,7 @@ class ActivityReportEntryForm(forms.ModelForm):
                     "step": "0.25",
                     "inputmode": "decimal",
                     "data-hour-input": "overtime",
-                    "class": (
-                        "w-16 rounded-md border "
-                        "border-axcio-border-light "
-                        "bg-axcio-surface px-2 py-1.5 "
-                        "text-center text-sm "
-                        "text-axcio-text "
-                        "focus:border-axcio-light "
-                        "focus:outline-none focus:ring-1 "
-                        "focus:ring-axcio-light "
-                        "dark:border-axcio-border-dark "
-                        "dark:bg-axcio-surface-dark "
-                        "dark:text-axcio-text-dark"
-                    ),
+                    "class": "ep-input ep-hours-input",
                 }
             ),
         }

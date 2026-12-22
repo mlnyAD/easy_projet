@@ -1,13 +1,7 @@
 
 
 <div
-    class="flex h-full min-h-40 flex-col
-           rounded-xl border
-           border-axcio-border-light
-           bg-axcio-surface p-3
-           shadow-sm
-           dark:border-axcio-border-dark
-           dark:bg-axcio-surface-dark"
+    class="ep-card ep-widget"
 >
     <h2
         class="ep-title-sm mb-2"
@@ -20,12 +14,7 @@
         <a
             href="{% url 'projects:workspace' project.pk %}"
             title="Afficher le projet"
-            class="group h-16 w-20 shrink-0
-                   overflow-hidden rounded-lg border
-                   border-axcio-border-light
-                   bg-axcio-surface-alt
-                   dark:border-axcio-border-dark
-                   dark:bg-axcio-surface-alt-dark"
+            class="group ep-photo ep-photo-thumb"
         >
             {% if project.project_photo %}
 
@@ -45,9 +34,7 @@
                 >
                     <i
                         data-lucide="image"
-                        class="h-5 w-5
-                               text-axcio-text-muted
-                               dark:text-axcio-text-muted-dark"
+                        class="h-5 w-5 ep-icon-muted"
                     ></i>
                 </div>
 
@@ -65,9 +52,7 @@
             </div>
 
             <div
-                class="truncate text-xs
-                       text-axcio-text-secondary
-                       dark:text-axcio-text-secondary-dark"
+                class="truncate text-xs ep-text-secondary"
                 title="{{ project.owner_company }}"
             >
                 {{ project.owner_company|default:"Client non renseigné" }}
@@ -90,9 +75,7 @@
 
 
     <div
-        class="mt-3 space-y-1 text-xs
-               text-axcio-text-secondary
-               dark:text-axcio-text-secondary-dark"
+        class="mt-3 space-y-1 text-xs ep-text-secondary"
     >
 
         <div class="truncate">

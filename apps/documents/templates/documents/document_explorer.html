@@ -9,19 +9,13 @@
 
 {% block content %}
 
-<div class="flex h-[calc(100vh-7rem)] flex-col">
+<div class="ep-explorer-page">
 
     {% include "documents/explorer/header.html" %}
 
     {% include "documents/explorer/breadcrumb.html" %}
 
-    <div
-        class="grid min-h-0 flex-1
-               overflow-hidden rounded-lg border
-               border-gray-200
-               dark:border-gray-700"
-        style="grid-template-columns: 280px minmax(0, 1fr);"
-    >
+    <div class="ep-explorer">
         {% include "edf/tree/tree.html" %}
         {% include "documents/explorer/content.html" %}
     </div>

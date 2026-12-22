@@ -536,6 +536,21 @@ class ProjectLocationView(ListView):
 
         context["google_maps_api_key"] = settings.GOOGLE_MAPS_API_KEY
 
+        project_id = self.request.GET.get("project")
+
+        context["page_title"] = "Localisation des projets"
+        context["page_subtitle"] = (
+            "Localisation des projets auxquels vous avez accès."
+        )
+        context["page_back_label"] = "Retour"
+        try:
+            context["page_back_url"] = reverse(
+                "projects:workspace",
+                args=[UUID(str(project_id))],
+            )
+        except ValueError:
+            context["page_back_url"] = reverse("projects:list")
+
         return context
 
 
@@ -595,6 +610,11 @@ class ProjectWorkspaceView(DetailView):
             self.request,
             project,
         )
+
+        context["page_title"] = project.name
+        context["page_subtitle"] = project.reference
+        context["page_back_url"] = reverse("projects:list")
+        context["page_back_label"] = "Retour aux projets"
 
         context["can_administer_project"] = (
             ProjectAuthorizationService
@@ -981,6 +1001,19 @@ class ProjectPhotoUpdateView(
 
         return ProjectAuthorizationService.get_administrable_projects(self.request.user)
 
+    def get_context_data(self, **kwargs):
+
+        context = super().get_context_data(**kwargs)
+
+        context["page_title"] = "Photo du projet"
+        context["page_subtitle"] = f"{self.object.reference} — {self.object.name}"
+        context["cancel_url"] = reverse(
+            "projects:workspace",
+            kwargs={"pk": self.object.pk},
+        )
+
+        return context
+
     def get_success_url(self):
 
         return reverse_lazy(
@@ -1052,6 +1085,11 @@ class ProjectDashboardView(DetailView):
         )
 
         context["current_project"] = project
+
+        context["page_title"] = "Tableau de bord"
+        context["page_subtitle"] = f"{project.reference} — {project.name}"
+        context["page_back_url"] = reverse("projects:workspace", args=[project.pk])
+        context["page_back_label"] = "Retour au projet"
 
         open_risks = (
             project.risks.filter(

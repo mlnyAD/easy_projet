@@ -105,3 +105,34 @@
 .dark .ep-menu-item:hover {
     background-color: var(--color-axcio-surface-alt-dark);
 }
+
+
+/* Pictogramme ou texte atténué ; texte secondaire (sans changer la taille). */
+.ep-icon-muted {
+    color: var(--color-axcio-text-muted);
+}
+
+.ep-text-secondary {
+    color: var(--color-axcio-text-secondary);
+}
+
+.dark .ep-icon-muted {
+    color: var(--color-axcio-text-muted-dark);
+}
+
+.dark .ep-text-secondary {
+    color: var(--color-axcio-text-secondary-dark);
+}
+
+/* Photo d'identité d'un projet (vignette cliquable). */
+.ep-photo-thumb {
+    height: 4rem;
+    width: 5rem;
+    flex-shrink: 0;
+}
+
+
+/* Texte d'avertissement (information à surveiller, sans bloquer). */
+.ep-text-warning {
+    color: var(--color-axcio-warning);
+}

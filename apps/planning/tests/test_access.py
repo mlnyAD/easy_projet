@@ -331,6 +331,38 @@ class PlanningAccessTests(TestCase):
             200,
         )
 
+    def test_each_view_uses_edf_components(self):
+        expectations = {
+            "gantt": "ep-planning-gantt",
+            "workload": "ep-matrix",
+            "resources": "ep-resource-schedule",
+            "calendar": "ep-month",
+        }
+
+        for view, marker in expectations.items():
+            with self.subTest(view=view):
+                response = self.get_planning_response(view=view)
+
+                self.assertEqual(response.status_code, 200)
+                self.assertContains(response, "ep-page-header")
+                self.assertContains(response, "ep-tabs")
+                self.assertContains(response, "ep-filter-bar")
+                self.assertContains(response, marker)
+
+    def test_tabs_keep_period_and_mark_active_view(self):
+        response = self.get_planning_response(view="workload")
+
+        tabs = response.context["tabs"]
+
+        self.assertEqual(len(tabs), 4)
+        self.assertEqual(
+            [tab["label"] for tab in tabs if tab["is_active"]],
+            ["Plan de charge"],
+        )
+        for tab in tabs:
+            self.assertIn("date_from=2026-09-01", tab["url"])
+            self.assertIn("date_to=2026-09-30", tab["url"])
+
     # ------------------------------------------------------------------
     # Sélecteur de projet
     # ------------------------------------------------------------------

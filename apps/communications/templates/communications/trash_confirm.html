@@ -1,10 +1,10 @@
 {% extends base_template %}
 {% block title %}Confirmer la suppression{% endblock %}
 {% block content %}
-<section class="space-y-4" data-trash-fragment>
-  <h1 class="text-xl font-semibold">Confirmer la suppression</h1>
+<section class="ep-stack ep-stack-tight" data-trash-fragment>
+  <h1 class="ep-title">Confirmer la suppression</h1>
   <p>Supprimer définitivement « {{ entry.message.subject|default:"Message" }} » pour vous ? Les autres participants conserveront leur message.</p>
-  <div class="flex flex-wrap gap-3">
+  <div class="ep-form-actions">
     <form method="post" action="{% url 'communications:trash-action' entry.message.pk 'delete' %}">{% csrf_token %}<input type="hidden" name="source" value="{{ source }}"><input type="hidden" name="confirm" value="yes"><button type="submit" class="ep-button ep-button-danger">Supprimer définitivement</button></form>
     <a class="ep-button ep-button-cancel" href="{% url 'communications:trash' %}?source={{ source }}">Annuler</a>
   </div>

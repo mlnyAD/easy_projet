@@ -83,7 +83,7 @@ class ReservePhotoListView(PhotoBase):
         project = reserve.opr.project
         photos = reserve.photos.select_related("version", "version__document", "annotated_document", "annotated_document__current_version").filter(version__document__trashed_at__isnull=True)
         available = DocumentVersion.objects.filter(document__project=project, document__trashed_at__isnull=True, document__current_version_id=models.F("pk"), technical_type=DocumentVersion.TechnicalType.IMAGE).select_related("document", "document__folder").exclude(opr_reserve_photos__reserve=reserve).order_by("document__title")
-        return render(request, "opr/reserve_photos.html", {"reserve": reserve, "photos": photos, "available": available, "form": PhotoImportForm(project=project), "can_edit": ProjectAuthorizationService.can_work_on_project(user=request.user, project=project), "return_url": self.return_url(reserve)})
+        return render(request, "opr/reserve_photos.html", {"page_title": f"Photos : {reserve.reference} — {reserve.title}", "page_subtitle": "La suppression d'une association ne supprime pas le document de la GED.", "page_back_label": "Retour à la réserve", "page_back_url": self.return_url(reserve), "reserve": reserve, "photos": photos, "available": available, "form": PhotoImportForm(project=project), "can_edit": ProjectAuthorizationService.can_work_on_project(user=request.user, project=project), "return_url": self.return_url(reserve)})
 
 
 class ReservePhotoAddView(PhotoBase):
@@ -137,7 +137,7 @@ class ReservePhotoAnnotateView(PhotoBase):
             version__document__trashed_at__isnull=True,
             version__technical_type=DocumentVersion.TechnicalType.IMAGE,
         )
-        return render(request, "opr/reserve_photo_annotate.html", {"reserve": reserve, "photo": photo})
+        return render(request, "opr/reserve_photo_annotate.html", {"page_title": f"Annoter : {photo.version.document.title}", "page_back_label": "Retour aux photos", "page_back_url": reverse("opr:reserve-photos", args=[reserve.pk]), "reserve": reserve, "photo": photo})
 
     def post(self, request, pk, photo_pk):
         reserve = self.get_reserve()

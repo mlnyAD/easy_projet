@@ -1,191 +1,64 @@
+<div class="ep-card mt-4">
 
+    <header class="ep-card-header">
+        <div>
+            <h2 class="ep-card-title">Besoins métiers par tâche</h2>
+            <p class="ep-text-muted">
+                Heures prévues réparties sur les semaines de la tâche,
+                indépendamment des personnes affectées.
+            </p>
+        </div>
+    </header>
 
-<div
-    class="ep-panel mt-4"
->
-    <div
-        class="
-            border-b p-4
-            border-axcio-border-light
-            dark:border-axcio-border-dark
-        "
-    >
-        <h2 class="text-base font-semibold">
-            Besoins métiers par tâche
-        </h2>
+    <div class="ep-matrix-scroll">
+        <table class="ep-matrix">
 
-        <p
-            class="ep-text-muted mt-1"
-        >
-            Heures prévues réparties sur les semaines de la tâche,
-            indépendamment des personnes affectées.
-        </p>
-    </div>
-
-    <div>
-        <table class="min-w-full text-sm">
-            <thead
-                class="
-                    border-b
-                    border-axcio-border-light
-                    bg-axcio-surface-alt
-                    dark:border-axcio-border-dark
-                    dark:bg-axcio-surface-alt-dark
-                "
-            >
+            <thead>
                 <tr>
-                    <th
-                        class="
-                            sticky left-0 z-20 min-w-48
-                            border-r border-axcio-border-light
-                            bg-axcio-surface-alt px-4 py-3
-                            text-left font-medium
-                            dark:border-axcio-border-dark
-                            dark:bg-axcio-surface-alt-dark
-                        "
-                    >
-                        Projet
-                    </th>
-
-                    <th
-                        class="
-                            min-w-64 border-r
-                            border-axcio-border-light px-4 py-3
-                            text-left font-medium
-                            dark:border-axcio-border-dark
-                        "
-                    >
-                        Tâche
-                    </th>
-
-                    <th
-                        class="
-                            min-w-40 border-r
-                            border-axcio-border-light px-4 py-3
-                            text-left font-medium
-                            dark:border-axcio-border-dark
-                        "
-                    >
-                        Métier
-                    </th>
-
-                    <th
-                        class="
-                            min-w-28 border-r
-                            border-axcio-border-light px-3 py-3
-                            text-right font-medium
-                            dark:border-axcio-border-dark
-                        "
-                    >
-                        Total
-                    </th>
+                    <th class="ep-matrix-sticky">Projet</th>
+                    <th class="ep-matrix-wide">Tâche</th>
+                    <th class="ep-matrix-wide">Métier</th>
+                    <th class="ep-matrix-num">Total</th>
 
                     {% for week in job_workload.weeks %}
                         <th
-                            class="
-                                min-w-24 border-r
-                                border-axcio-border-light px-3 py-3
-                                text-center font-medium
-                                dark:border-axcio-border-dark
-                            "
+                            class="ep-matrix-col"
                             title="{{ week.start_date|date:'d/m/Y' }} → {{ week.end_date|date:'d/m/Y' }}"
                         >
-                            <div>
-                                {{ week.label }}
-                            </div>
-
-                            <div
-                                class="
-                                    mt-1 text-[10px] font-normal
-                                    text-axcio-text-muted
-                                    dark:text-axcio-text-muted-dark
-                                "
-                            >
-                                {{ week.start_date|date:"d/m" }}
-                                →
-                                {{ week.end_date|date:"d/m" }}
-                            </div>
+                            {{ week.label }}
+                            <span class="ep-matrix-sub">
+                                {{ week.start_date|date:"d/m" }} → {{ week.end_date|date:"d/m" }}
+                            </span>
                         </th>
                     {% endfor %}
                 </tr>
             </thead>
 
-            <tbody
-                class="
-                    divide-y divide-axcio-border-light
-                    dark:divide-axcio-border-dark
-                "
-            >
+            <tbody>
                 {% for requirement in job_workload.requirements %}
                     <tr>
-                        <td
-                            class="
-                                sticky left-0 z-10
-                                border-r border-axcio-border-light
-                                bg-white px-4 py-3
-                                dark:border-axcio-border-dark
-                                dark:bg-axcio-surface-dark
-                            "
-                        >
-                            <div class="font-medium">
-                                {{ requirement.project_reference }}
-                            </div>
-
-                            <div
-                                class="ep-text-muted-xs truncate"
-                                title="{{ requirement.project_name }}"
-                            >
+                        <td class="ep-matrix-sticky">
+                            <div class="ep-list-cell-strong">{{ requirement.project_reference }}</div>
+                            <div class="ep-text-muted-xs truncate" title="{{ requirement.project_name }}">
                                 {{ requirement.project_name }}
                             </div>
                         </td>
 
-                        <td
-                            class="
-                                border-r border-axcio-border-light
-                                px-4 py-3
-                                dark:border-axcio-border-dark
-                            "
-                        >
-                            <div class="font-medium">
-                                {{ requirement.task_code }}
-                            </div>
-
-                            <div
-                                class="ep-text-muted-xs truncate"
-                                title="{{ requirement.task_name }}"
-                            >
+                        <td class="ep-matrix-wide">
+                            <div class="ep-list-cell-strong">{{ requirement.task_code }}</div>
+                            <div class="ep-text-muted-xs truncate" title="{{ requirement.task_name }}">
                                 {{ requirement.task_name }}
                             </div>
                         </td>
 
-                        <td
-                            class="
-                                border-r border-axcio-border-light
-                                px-4 py-3
-                                dark:border-axcio-border-dark
-                            "
-                        >
-                            {{ requirement.job_label }}
-                        </td>
+                        <td class="ep-matrix-wide">{{ requirement.job_label }}</td>
 
-                        <td
-                            class="
-                                border-r border-axcio-border-light
-                                px-3 py-3 text-right font-medium
-                                dark:border-axcio-border-dark
-                            "
-                        >
+                        <td class="ep-matrix-num">
                             {{ requirement.planned_workload_hours|floatformat:"-2" }} h
                         </td>
 
                         {% for cell in requirement.cells %}
-                            <td
-                                class="
-                                    border-r border-axcio-border-light
-                                    px-3 py-3 text-right
-                                    dark:border-axcio-border-dark
-                                "
-                            >
+                            <td class="ep-matrix-num">
                                 {% if cell.planned_workload_hours %}
                                     {{ cell.planned_workload_hours|floatformat:"-2" }} h
                                 {% else %}
@@ -196,19 +69,14 @@
                     </tr>
                 {% empty %}
                     <tr>
-                        <td
-                            colspan="{{ job_workload.weeks|length|add:'4' }}"
-                            class="
-                                px-4 py-10 text-center
-                                text-axcio-text-muted
-                                dark:text-axcio-text-muted-dark
-                            "
-                        >
+                        <td colspan="{{ job_workload.weeks|length|add:'4' }}" class="ep-matrix-empty">
                             Aucun besoin métier sur cette période.
                         </td>
                     </tr>
                 {% endfor %}
             </tbody>
+
         </table>
     </div>
+
 </div>

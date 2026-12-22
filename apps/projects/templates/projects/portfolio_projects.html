@@ -1,23 +1,37 @@
 {% extends "layout/base.html" %}
+
 {% block title %}Projets en cours et en validation{% endblock %}
+
 {% block content %}
 <div class="ep-page ep-page-roomy">
-    <a href="{% url 'home' %}" class="ep-button ep-button-cancel"><span class="ep-button-label">Retour au tableau de bord</span></a>
-    <h1 class="text-2xl font-semibold">Projets en cours et en validation</h1>
+
+    {% include "edf/page/header.html" %}
+
     <div class="space-y-3">
         {% for project in projects %}
-        <article class="ep-panel p-4">
-            <p class="ep-text-muted">{{ project.reference }} · {{ project.status.label }}</p>
-            <h2 class="mt-1 font-semibold"><a class="text-axcio-light hover:underline" href="{% url 'projects:workspace' project.pk %}">{{ project.name }}</a></h2>
-            <p class="mt-2 text-sm">Avancement : {{ project.progress_percent }} %</p>
-            <progress class="w-full" value="{{ project.progress_percent }}" max="100" aria-label="Avancement de {{ project.name }}">{{ project.progress_percent }} %</progress>
-        </article>
-        {% empty %}<p>Aucun projet en cours ou en validation dans votre périmètre.</p>{% endfor %}
+            <article class="ep-card ep-card-body">
+                <p class="ep-text-muted">{{ project.reference }} · {{ project.status.label }}</p>
+                <h2 class="ep-title-sm mt-1">
+                    <a class="ep-link" href="{% url 'projects:workspace' project.pk %}">{{ project.name }}</a>
+                </h2>
+                <p class="ep-text-muted mt-2">Avancement : {{ project.progress_percent }} %</p>
+                <progress class="ep-progress mt-1" value="{{ project.progress_percent }}" max="100" aria-label="Avancement de {{ project.name }}">{{ project.progress_percent }} %</progress>
+            </article>
+        {% empty %}
+            <p class="ep-empty-state">Aucun projet en cours ou en validation dans votre périmètre.</p>
+        {% endfor %}
     </div>
-    {% if is_paginated %}<nav class="flex items-center gap-4" aria-label="Pagination des projets">
-        {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}" class="ep-button ep-button-cancel"><span class="ep-button-label">Précédent</span></a>{% endif %}
-        <span>Page {{ page_obj.number }} sur {{ paginator.num_pages }}</span>
-        {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}" class="ep-button ep-button-cancel"><span class="ep-button-label">Suivant</span></a>{% endif %}
-    </nav>{% endif %}
+
+    {% if is_paginated %}
+        <nav class="flex items-center gap-4" aria-label="Pagination des projets">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}" class="ep-button ep-button-cancel"><span class="ep-button-label">Précédent</span></a>
+            {% endif %}
+            <span class="ep-text-muted">Page {{ page_obj.number }} sur {{ paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="ep-button ep-button-cancel"><span class="ep-button-label">Suivant</span></a>
+            {% endif %}
+        </nav>
+    {% endif %}
 </div>
 {% endblock %}

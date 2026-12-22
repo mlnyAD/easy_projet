@@ -47,6 +47,13 @@ class ReserveDashboardTests(TestCase):
         OprReserve.objects.create(opr=opr(hidden, cls.other), author=cls.other, title="Hors périmètre", status=cls.todo)
         OprReserve.objects.create(opr=opr(finished, cls.user), author=cls.user, title="Projet terminé", status=cls.todo)
 
+    def test_detail_uses_standard_header_and_cards(self):
+        self.client.force_login(self.user)
+        response = self.client.get(reverse("opr:dashboard-reserves"))
+        self.assertContains(response, "ep-page-header")
+        self.assertContains(response, "Retour au tableau de bord")
+        self.assertContains(response, "ep-card")
+
     def test_summary_counts_active_reserves_in_portfolio_including_validated(self):
         summary = ReserveDashboardService.summary(user=self.user)
         self.assertEqual(summary["total"], 2)

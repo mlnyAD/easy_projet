@@ -4,7 +4,7 @@
 
 {% block content %}
 
-    <h1 class="text-xl font-semibold">
+    <h1 class="ep-title">
         Quelle application voulez-vous utiliser&nbsp;?
     </h1>
 
@@ -19,37 +19,19 @@
 
         {% csrf_token %}
 
-        <button
-            type="submit"
-            name="application"
-            value="BUREAU"
-            class="
-                flex min-h-12 w-full items-center justify-center
-                rounded-md bg-axcio-light px-4 py-3
-                font-medium text-white
-            "
-        >
-            Bureau
+        <button type="submit" name="application" value="BUREAU" class="ep-button ep-button-execute w-full">
+            <span class="ep-button-label">Bureau</span>
         </button>
 
-        <button
-            type="submit"
-            name="application"
-            value="CHANTIER"
-            class="
-                flex min-h-12 w-full items-center justify-center
-                rounded-md bg-axcio-light px-4 py-3
-                font-medium text-white
-            "
-        >
-            Chantier
+        <button type="submit" name="application" value="CHANTIER" class="ep-button ep-button-execute w-full">
+            <span class="ep-button-label">Chantier</span>
         </button>
 
         <button
             type="submit"
             name="application"
             value="AUTO"
-            class="w-full pt-2 text-center text-sm underline"
+            class="ep-link w-full justify-center pt-2"
         >
             Automatique : selon l'appareil utilisé
         </button>

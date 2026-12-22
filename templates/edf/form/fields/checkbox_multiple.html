@@ -24,25 +24,11 @@
     </div>
 
     <div
-        class="
-            mt-2 max-h-64 space-y-1 overflow-y-auto
-            rounded-md border p-2
-            border-axcio-border-light
-            dark:border-axcio-border-dark
-        "
+        class="ep-checklist"
     >
         {% for choice in bound_field %}
 
-            <label
-                class="
-                    flex cursor-pointer items-center gap-2
-                    rounded px-2 py-1.5 text-sm
-                    text-axcio-text
-                    hover:bg-axcio-surface-alt
-                    dark:text-axcio-text-dark
-                    dark:hover:bg-axcio-surface-alt-dark
-                "
-            >
+            <label class="ep-checklist-item">
                 {{ choice.tag }}
 
                 <span>
@@ -52,13 +38,7 @@
 
         {% empty %}
 
-            <p
-                class="
-                    px-2 py-1 text-sm
-                    text-axcio-text-muted
-                    dark:text-axcio-text-muted-dark
-                "
-            >
+            <p class="ep-text-muted px-2 py-1">
                 Aucun choix disponible.
             </p>
 

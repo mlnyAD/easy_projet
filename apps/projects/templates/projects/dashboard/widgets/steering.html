@@ -1,13 +1,7 @@
 
 
 <div
-    class="flex h-full min-h-40 flex-col
-           rounded-xl border
-           border-axcio-border-light
-           bg-axcio-surface p-3
-           shadow-sm
-           dark:border-axcio-border-dark
-           dark:bg-axcio-surface-dark"
+    class="ep-card ep-widget"
 >
     <div
         class="flex items-center
@@ -21,9 +15,7 @@
 
         <i
             data-lucide="calendar-clock"
-            class="h-4 w-4
-                   text-axcio-text-muted
-                   dark:text-axcio-text-muted-dark"
+            class="h-4 w-4 ep-icon-muted"
         ></i>
     </div>
 
@@ -49,9 +41,7 @@
     {% if dashboard_next_meeting %}
 
         <div
-            class="mt-2 rounded-md
-                   bg-axcio-surface-alt px-2 py-1.5
-                   dark:bg-axcio-surface-alt-dark"
+            class="ep-stat mt-2"
         >
             <div
                 class="ep-text-muted-xs"
@@ -62,8 +52,7 @@
             <div
                 class="mt-0.5 flex items-center
                        gap-2 text-xs font-medium
-                       text-axcio-text
-                       dark:text-axcio-text-dark"
+                       ep-title-sm"
             >
                 <span>
                     {{ dashboard_next_meeting.scheduled_at|date:"d/m" }}
@@ -75,9 +64,7 @@
             </div>
 
             <div
-                class="truncate text-xs
-                       text-axcio-text-secondary
-                       dark:text-axcio-text-secondary-dark"
+                class="truncate text-xs ep-text-secondary"
                 title="{{ dashboard_next_meeting.subject }}"
             >
                 {{ dashboard_next_meeting.subject }}
@@ -100,16 +87,13 @@
                justify-between pt-2 text-xs"
     >
         <span
-            class="text-axcio-text-muted
-                   dark:text-axcio-text-muted-dark"
+            class=" ep-icon-muted"
         >
             Todo CP
         </span>
 
         <span
-            class="font-medium
-                   text-axcio-text-muted
-                   dark:text-axcio-text-muted-dark"
+            class="font-medium ep-icon-muted"
         >
             —
         </span>

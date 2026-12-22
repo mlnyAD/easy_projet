@@ -1,28 +1,45 @@
 {% extends "layout/base.html" %}
+
 {% block title %}Réserves par projet{% endblock %}
+
 {% block content %}
 <div class="ep-page ep-page-roomy">
-    <a href="{% url 'home' %}" class="ep-button ep-button-cancel"><span class="ep-button-label">Retour au tableau de bord</span></a>
-    <h1 class="text-2xl font-semibold">Réserves par projet</h1>
-    <p class="ep-text-muted">Réserves actives des projets en cours ou en validation.</p>
+
+    {% include "edf/page/header.html" %}
+
     {% regroup reserves by opr.project as project_groups %}
     {% for group in project_groups %}
-        <section class="ep-panel p-4">
-            <h2 class="font-semibold">{{ group.grouper.reference }} — {{ group.grouper.name }}</h2>
-            <ul class="mt-3 space-y-3">
+        <section class="ep-card">
+            <header class="ep-card-header">
+                <h2 class="ep-card-title">{{ group.grouper.reference }} — {{ group.grouper.name }}</h2>
+            </header>
+
+            <ul>
                 {% for reserve in group.list %}
-                    <li class="ep-divider pt-3">
-                        <p class="font-medium">{{ reserve.reference }} — {{ reserve.title }}</p>
-                        <p class="ep-text-muted mt-1">{{ reserve.status.label }} · <a class="text-axcio-light hover:underline" href="{% url 'opr:reserve-list' reserve.opr.pk %}">OPR {{ reserve.opr.reference }}</a></p>
+                    <li class="ep-card-body{% if not forloop.first %} ep-divider{% endif %}">
+                        <p class="ep-list-cell-strong">{{ reserve.reference }} — {{ reserve.title }}</p>
+                        <p class="ep-text-muted mt-1">
+                            {{ reserve.status.label }} ·
+                            <a class="ep-link" href="{% url 'opr:reserve-list' reserve.opr.pk %}">OPR {{ reserve.opr.reference }}</a>
+                        </p>
                     </li>
                 {% endfor %}
             </ul>
         </section>
-    {% empty %}<p>Aucune réserve active dans votre périmètre.</p>{% endfor %}
-    {% if is_paginated %}<nav class="flex items-center gap-4" aria-label="Pagination des réserves">
-        {% if page_obj.has_previous %}<a href="?page={{ page_obj.previous_page_number }}" class="ep-button ep-button-cancel"><span class="ep-button-label">Précédent</span></a>{% endif %}
-        <span>Page {{ page_obj.number }} sur {{ paginator.num_pages }}</span>
-        {% if page_obj.has_next %}<a href="?page={{ page_obj.next_page_number }}" class="ep-button ep-button-cancel"><span class="ep-button-label">Suivant</span></a>{% endif %}
-    </nav>{% endif %}
+    {% empty %}
+        <p class="ep-empty-state">Aucune réserve active dans votre périmètre.</p>
+    {% endfor %}
+
+    {% if is_paginated %}
+        <nav class="flex items-center gap-4" aria-label="Pagination des réserves">
+            {% if page_obj.has_previous %}
+                <a href="?page={{ page_obj.previous_page_number }}" class="ep-button ep-button-cancel"><span class="ep-button-label">Précédent</span></a>
+            {% endif %}
+            <span class="ep-text-muted">Page {{ page_obj.number }} sur {{ paginator.num_pages }}</span>
+            {% if page_obj.has_next %}
+                <a href="?page={{ page_obj.next_page_number }}" class="ep-button ep-button-cancel"><span class="ep-button-label">Suivant</span></a>
+            {% endif %}
+        </nav>
+    {% endif %}
 </div>
 {% endblock %}

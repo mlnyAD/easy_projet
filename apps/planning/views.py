@@ -1,8 +1,7 @@
-
-
 from __future__ import annotations
 
 from datetime import date, timedelta
+from urllib.parse import urlencode
 
 from django.db.models import Min
 from django.shortcuts import get_object_or_404
@@ -177,6 +176,14 @@ class PlanningHomeView(TemplateView):
             )
         )
 
+        context["tabs"] = self._build_tabs(
+            selected_view=selected_view,
+            project=project,
+            period=period,
+            calendar_year=calendar_data.year,
+            calendar_month=calendar_data.month,
+        )
+
         context.update(
             {
                 "planning": planning_data,
@@ -197,6 +204,58 @@ class PlanningHomeView(TemplateView):
         )
 
         return context
+
+    def _build_tabs(
+        self,
+        *,
+        selected_view,
+        project,
+        period,
+        calendar_year,
+        calendar_month,
+    ) -> list[dict]:
+        """
+        Onglets de représentation du planning (composant EDF tabs).
+
+        Chaque onglet conserve le projet, la période et l'URL d'appel.
+        """
+
+        base = {
+            "state_date": period.state_date.strftime("%Y-%m-%d"),
+            "date_from": period.date_from.strftime("%Y-%m-%d"),
+            "date_to": period.date_to.strftime("%Y-%m-%d"),
+        }
+
+        if project:
+            base["project"] = str(project.pk)
+
+        return_url = self._get_return_url()
+
+        if return_url:
+            base["next"] = return_url
+
+        definitions = (
+            (self.VIEW_GANTT, "Gantt", {}),
+            (self.VIEW_WORKLOAD, "Plan de charge", {}),
+            (self.VIEW_RESOURCES, "Planning ressources", {}),
+            (
+                self.VIEW_CALENDAR,
+                "Calendrier",
+                {
+                    "calendar_year": calendar_year,
+                    "calendar_month": calendar_month,
+                },
+            ),
+        )
+
+        return [
+            {
+                "label": label,
+                "url": "?" + urlencode({"view": view, **base, **extra}),
+                "is_active": selected_view == view,
+            }
+            for view, label, extra in definitions
+        ]
 
     def _get_selected_project(
         self,

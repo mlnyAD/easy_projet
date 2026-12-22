@@ -65,15 +65,7 @@ document.addEventListener(
                     isSelected ? "true" : "false"
                 );
 
-                item.classList.toggle(
-                    "border-axcio-light",
-                    isSelected
-                );
-
-                item.classList.toggle(
-                    "border-transparent",
-                    !isSelected
-                );
+                item.classList.toggle("ep-active", isSelected);
             });
 
             thumbnail.scrollIntoView(

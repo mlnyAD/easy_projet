@@ -154,6 +154,8 @@ class DoeGenerateView(
             request,
             self.template_name,
             {
+                "page_title": "Générer le DOE",
+                "page_subtitle": f"{project.reference} — {project.name}",
                 "project": project,
                 "form": form,
                 "has_available_templates": (
@@ -344,6 +346,13 @@ class DoeClassificationProposalDetailView(
             request,
             self.template_name,
             {
+                "page_title": "Proposition de classement IA",
+                "page_subtitle": f"{project.reference} — {project.name}",
+                "page_back_label": "Retour au DOE",
+                "page_back_url": (
+                    f"{explorer_url}?"
+                    f"{urlencode({'workspace': 'doe'})}"
+                ),
                 "project": project,
                 "proposal": proposal,
                 "target_folders": target_folders,

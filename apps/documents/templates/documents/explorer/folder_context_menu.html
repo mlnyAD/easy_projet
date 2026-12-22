@@ -2,12 +2,7 @@
 
 <div
     id="folder-context-menu"
-    class="fixed z-50 hidden min-w-52
-           rounded-lg border
-           border-axcio-border-light
-           bg-axcio-page py-1 shadow-lg
-           dark:border-axcio-border-dark
-           dark:bg-axcio-page-dark"
+    class="ep-context-menu hidden"
 >
     {% if can_work_on_project %}
 
@@ -54,7 +49,7 @@
             type="button"
             disabled
             title="Fonction à venir"
-            class="ep-text-muted flex w-full cursor-not-allowed items-center gap-2 px-3 py-2 text-left italic opacity-50"
+            class="ep-menu-item ep-text-muted"
         >
             <i
                 data-lucide="copy"

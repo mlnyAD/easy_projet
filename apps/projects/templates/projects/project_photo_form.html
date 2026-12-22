@@ -1,6 +1,5 @@
-
-
 {% extends "layout/base.html" %}
+{% load ep_buttons %}
 
 {% block title %}
 Photo du projet
@@ -10,126 +9,46 @@ Photo du projet
 
 <div class="ep-page ep-page-narrow">
 
-    <div class="mb-6">
+    {% include "edf/page/header.html" %}
 
-        <h1
-            class="ep-title-xl"
-        >
-            Photo du projet
-        </h1>
-
-        <p
-            class="ep-text-muted mt-1"
-        >
-            {{ object.reference }}
-            —
-            {{ object.name }}
-        </p>
-
-    </div>
-
-
-    <form
-        method="post"
-        enctype="multipart/form-data"
-    >
+    <form method="post" enctype="multipart/form-data">
         {% csrf_token %}
 
         {{ form.non_field_errors }}
 
-        <div
-            class="rounded-xl border
-                   border-axcio-border-light
-                   bg-axcio-surface p-6
-                   dark:border-axcio-border-dark
-                   dark:bg-axcio-surface-dark"
-        >
-
-        <div
-            class="flex flex-col items-center"
-        >
-
-            {# ----------------------------------------- #}
-            {# Aperçu                                   #}
-            {# ----------------------------------------- #}
+        <div class="ep-card ep-card-body">
 
             <div class="flex flex-col items-center">
 
-                <div
-                    class="mb-2 text-sm font-medium
-                        text-axcio-text
-                        dark:text-axcio-text-dark"
-                >
-                    Aperçu
-                </div>
+                <p class="ep-fact-value mb-2">Aperçu</p>
 
-                <div
-                    class="flex h-32 w-48 items-center justify-center
-                        overflow-hidden rounded-lg border
-                        border-axcio-border-light
-                        bg-axcio-surface-alt
-                        dark:border-axcio-border-dark
-                        dark:bg-axcio-surface-alt-dark"
-                >
-
+                <div class="ep-photo h-32 w-48">
                     {% if object.project_photo %}
-
                         <img
                             src="{{ object.project_photo.url }}"
                             alt="Photo du projet {{ object.name }}"
-                            class="h-full w-full object-cover"
                             data-project-photo-preview
                         >
-
                     {% else %}
-
-                        <div
-                            class="text-center"
-                            data-project-photo-placeholder
-                        >
-                            <i
-                                data-lucide="image"
-                                class="mx-auto h-8 w-8
-                                    text-axcio-text-muted
-                                    dark:text-axcio-text-muted-dark"
-                            ></i>
-
-                            <p
-                                class="ep-text-muted mt-2"
-                            >
-                                Aucune photo
-                            </p>
+                        <div class="text-center" data-project-photo-placeholder>
+                            <i data-lucide="image" class="mx-auto h-8 w-8 ep-icon-muted" aria-hidden="true"></i>
+                            <p class="ep-text-muted mt-2">Aucune photo</p>
                         </div>
 
                         <img
                             src=""
                             alt="Nouvelle photo du projet"
-                            class="hidden h-full w-full object-cover"
+                            class="hidden"
                             data-project-photo-preview
                         >
-
                     {% endif %}
-
                 </div>
 
             </div>
 
+            <div class="mt-6 flex flex-col items-center">
 
-            {# ----------------------------------------- #}
-            {# Sélection nouvelle photo                  #}
-            {# ----------------------------------------- #}
-
-            <div
-                class="mt-6 flex flex-col items-center"
-            >
-
-                <div
-                    class="mb-3 text-sm font-medium
-                        text-axcio-text
-                        dark:text-axcio-text-dark"
-                >
-                    Choisir une nouvelle photo
-                </div>
+                <p class="ep-fact-value mb-3">Choisir une nouvelle photo</p>
 
                 <input
                     id="{{ form.project_photo.id_for_label }}"
@@ -142,81 +61,29 @@ Photo du projet
 
                 <label
                     for="{{ form.project_photo.id_for_label }}"
-                    class="inline-flex cursor-pointer
-                        items-center gap-2 rounded-md border
-                        border-axcio-border-light
-                        bg-axcio-surface-alt
-                        px-4 py-2 text-sm font-medium
-                        text-axcio-text
-                        hover:bg-axcio-border-light
-                        dark:border-axcio-border-dark
-                        dark:bg-axcio-surface-alt-dark
-                        dark:text-axcio-text-dark
-                        dark:hover:bg-axcio-border-dark"
+                    class="ep-button ep-button-secondary cursor-pointer"
                 >
-                    <i
-                        data-lucide="image-plus"
-                        class="h-4 w-4"
-                    ></i>
-
-                    Choisir une photo
+                    <i data-lucide="image-plus" class="ep-button-icon" aria-hidden="true"></i>
+                    <span class="ep-button-label">Choisir une photo</span>
                 </label>
 
-                <p
-                    class="ep-text-muted mt-3 text-center"
-                    data-project-photo-name
-                >
+                <p class="ep-text-muted mt-3 text-center" data-project-photo-name>
                     Aucun fichier sélectionné
                 </p>
 
-                <p
-                    class="ep-text-muted-xs mt-1 text-center"
-                >
-                    La nouvelle photo remplacera
-                    la photo actuelle du projet.
+                <p class="ep-text-muted-xs mt-1 text-center">
+                    La nouvelle photo remplacera la photo actuelle du projet.
                 </p>
 
                 {% for error in form.project_photo.errors %}
-
-                    <p
-                        class="mt-2 text-center text-sm
-                            text-red-600"
-                    >
-                        {{ error }}
-                    </p>
-
+                    <p class="ep-alert mt-2 text-center">{{ error }}</p>
                 {% endfor %}
 
             </div>
 
-        </div>
-
-            <div
-                class="ep-divider mt-6 flex justify-end gap-2 pt-4"
-            >
-
-                <a
-                    href="{% url 'projects:workspace' object.pk %}"
-                    class="rounded-md px-3 py-2
-                           text-sm
-                           text-axcio-text
-                           hover:bg-axcio-surface-alt
-                           dark:text-axcio-text-dark
-                           dark:hover:bg-axcio-surface-alt-dark"
-                >
-                    Annuler
-                </a>
-
-                <button
-                    type="submit"
-                    class="rounded-md bg-axcio-light
-                           px-4 py-2 text-sm font-medium
-                           text-white
-                           hover:opacity-90"
-                >
-                    Enregistrer
-                </button>
-
+            <div class="ep-form-actions ep-divider mt-6 pt-4">
+                {% ep_button label="Enregistrer" action="execute" button_type="submit" icon="save" %}
+                {% ep_button label="Annuler" action="cancel" url=cancel_url icon="x" %}
             </div>
 
         </div>

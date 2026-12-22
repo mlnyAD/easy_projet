@@ -22,12 +22,7 @@
 
         {% if form.non_field_errors %}
 
-            <div
-                class="
-                    mb-4 rounded-md border border-red-300
-                    bg-red-50 px-3 py-2 text-sm text-red-800
-                "
-            >
+            <div class="ep-alert mb-4">
                 Adresse électronique ou mot de passe incorrect.
             </div>
 
@@ -53,7 +48,7 @@
 
                 <label
                     for="{{ form.username.id_for_label }}"
-                    class="mb-1 block text-sm font-medium"
+                    class="ep-field-label"
                 >
                     {{ form.username.label }}
                 </label>
@@ -61,7 +56,7 @@
                 {{ form.username }}
 
                 {% for error in form.username.errors %}
-                    <p class="mt-1 text-sm text-red-600">
+                    <p class="ep-field-errors">
                         {{ error }}
                     </p>
                 {% endfor %}
@@ -72,7 +67,7 @@
 
                 <label
                     for="{{ form.password.id_for_label }}"
-                    class="mb-1 block text-sm font-medium"
+                    class="ep-field-label"
                 >
                     {{ form.password.label }}
                 </label>
@@ -83,7 +78,7 @@
                 </div>
 
                 {% for error in form.password.errors %}
-                    <p class="mt-1 text-sm text-red-600">
+                    <p class="ep-field-errors">
                         {{ error }}
                     </p>
                 {% endfor %}
@@ -91,7 +86,7 @@
                 <p class="mt-2 text-right text-sm">
                     <a
                         href="{% url 'users:password-reset' %}"
-                        class="underline"
+                        class="ep-link"
                     >
                         Mot de passe oublié ?
                     </a>
@@ -99,15 +94,8 @@
 
             </div>
 
-            <button
-                type="submit"
-                class="
-                    inline-flex w-full items-center justify-center
-                    rounded-md bg-axcio-light px-4 py-2
-                    text-sm font-medium text-white
-                "
-            >
-                Se connecter
+            <button type="submit" class="ep-button ep-button-execute w-full">
+                <span class="ep-button-label">Se connecter</span>
             </button>
 
         </form>

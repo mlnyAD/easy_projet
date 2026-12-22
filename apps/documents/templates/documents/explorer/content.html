@@ -9,24 +9,15 @@
     data-folder-create-url="{% url 'documents:folder-create' project.pk %}"
     data-current-folder-id="{% if current_folder %}{{ current_folder.pk }}{% endif %}"
     data-folder-import-url="{% if current_folder %}{% url 'documents:import' project.pk current_folder.pk %}{% endif %}"
-    class="min-w-0 overflow-auto bg-axcio-page text-axcio-text
-           dark:bg-axcio-page-dark dark:text-axcio-text-dark"
+    class="ep-explorer-content"
 >
-    <div
-        class="flex min-h-10 items-center justify-between gap-3
-               border-b border-axcio-border-light px-3
-               dark:border-axcio-border-dark"
-    >
+    <div class="ep-explorer-bar">
         {% if can_work_on_project %}
 
             <button
                 type="button"
                 id="document-content-actions"
-                class="inline-flex items-center gap-2 rounded-md px-2 py-1.5
-                       text-sm font-medium text-axcio-dark
-                       hover:bg-axcio-surface-alt
-                       dark:text-axcio-light
-                       dark:hover:bg-axcio-surface-alt-dark"
+                class="ep-ghost-button"
             >
                 <i
                     data-lucide="file-plus-2"
@@ -45,17 +36,13 @@
 
         {% endif %}
 
-        <div class="flex items-center gap-1">
+        <div class="ep-explorer-bar-group">
             <button
                 type="button"
                 id="document-view-icons"
                 title="Mode icône"
                 aria-label="Mode icône"
-                class="inline-flex h-8 w-8 items-center justify-center
-                       rounded-md text-axcio-text-muted
-                       hover:bg-axcio-surface-alt
-                       dark:text-axcio-text-muted-dark
-                       dark:hover:bg-axcio-surface-alt-dark"
+                class="ep-icon-button"
             >
                 <i
                     data-lucide="grid-2x2"
@@ -69,11 +56,7 @@
                 id="document-view-list"
                 title="Mode liste"
                 aria-label="Mode liste"
-                class="inline-flex h-8 w-8 items-center justify-center
-                       rounded-md text-axcio-text-muted
-                       hover:bg-axcio-surface-alt
-                       dark:text-axcio-text-muted-dark
-                       dark:hover:bg-axcio-surface-alt-dark"
+                class="ep-icon-button"
             >
                 <i
                     data-lucide="list"
@@ -86,16 +69,9 @@
 
     {% if doe_classification_request_url %}
 
-        <section
-            class="
-                m-3 flex flex-wrap items-center justify-between gap-4
-                rounded-lg border border-axcio-light/30
-                bg-axcio-light/5 px-4 py-3
-                dark:bg-axcio-light/10
-            "
-        >
+        <section class="ep-callout">
             <div>
-                <h2 class="text-sm font-semibold">
+                <h2 class="ep-title-sm">
                     Classement assisté du DOE
                 </h2>
 
@@ -115,21 +91,9 @@
             >
                 {% csrf_token %}
 
-                <button
-                    type="submit"
-                    class="
-                        inline-flex items-center gap-2 rounded-md
-                        bg-axcio-light px-3 py-2 text-sm font-medium
-                        text-axcio-text-inverse hover:bg-axcio-dark
-                    "
-                >
-                    <i
-                        data-lucide="sparkles"
-                        class="h-4 w-4"
-                        aria-hidden="true"
-                    ></i>
-
-                    Proposer un classement IA
+                <button type="submit" class="ep-button ep-button-execute">
+                    <i data-lucide="sparkles" class="ep-button-icon" aria-hidden="true"></i>
+                    <span class="ep-button-label">Proposer un classement IA</span>
                 </button>
             </form>
         </section>
@@ -140,14 +104,13 @@
 
         <div
             data-document-list-header
-            class="ep-text-muted-xs grid min-h-9 items-center border-b border-axcio-border-light px-3 font-semibold dark:border-axcio-border-dark"
-            style="grid-template-columns: 2rem minmax(0, 1fr) 12rem 7rem 10rem;"
+            class="ep-doc-columns"
         >
             <span></span>
             <span>Nom</span>
             <span>Type</span>
             <span>Version</span>
-            <span class="text-right">Modifié le</span>
+            <span class="ep-doc-right">Modifié le</span>
         </div>
 
     {% endif %}
@@ -237,27 +200,21 @@
 
                 {% endif %}
 
-                class="contents"
+                class="ep-doc-item"
             >
                 <div
                     data-document-list-item
-                    class="grid min-h-9 cursor-default items-center border-b
-                           border-axcio-border-light px-3 text-sm
-                           hover:bg-axcio-surface-alt
-                           dark:border-axcio-border-dark
-                           dark:hover:bg-axcio-surface-alt-dark"
-                    style="grid-template-columns: 2rem minmax(0, 1fr) 12rem 7rem 10rem;"
+                    class="ep-doc-row"
                 >
                     <img
                         src="{{ document_icon_url }}"
                         alt=""
-                        class="h-6 w-6 object-contain"
+                        class="ep-doc-icon"
                     >
 
-                    <div class="flex min-w-0 items-center gap-1.5">
+                    <div class="ep-doc-name">
                         <span
                             data-document-name
-                            class="truncate"
                             title="{{ document.title }}{% if document.current_version %}{{ document.current_version.extension }}{% endif %}"
                         >
                             {{ document.title }}{% if document.current_version %}{{ document.current_version.extension }}{% endif %}
@@ -267,11 +224,7 @@
                                 title="Favori"
                                 role="img"
                                 aria-label="Favori"
-                                class="
-                                    inline-flex h-4 w-4 shrink-0 items-center justify-center
-                                    rounded-full bg-emerald-600 text-white
-                                    dark:bg-emerald-500
-                                "
+                                class="ep-doc-favorite"
                             >
                                 <i
                                     data-lucide="star"
@@ -285,10 +238,7 @@
 
                             <span
                                 title="Version courante intégralement signée"
-                                class="shrink-0 rounded-full bg-emerald-100
-                                       px-1.5 py-0.5 text-[9px] font-semibold
-                                       text-emerald-800 dark:bg-emerald-950/60
-                                       dark:text-emerald-200"
+                                class="ep-doc-signed"
                             >
                                 SIGNÉ
                             </span>
@@ -299,9 +249,7 @@
 
                             <span
                                 title="Sélectionné pour le DOE"
-                                class="inline-flex shrink-0 items-center gap-1 rounded-md
-                                    bg-axcio-light px-2 py-1 text-[10px] font-medium
-                                    text-white"
+                                class="ep-doc-doe"
                             >
                                 <i
                                     data-lucide="folder-check"
@@ -318,14 +266,14 @@
 
                     <span
                         data-document-type
-                        class="ep-text-muted-xs truncate"
+                        class="ep-doc-cell"
                     >
                         {{ document.document_type.label|default:"Non renseigné" }}
                     </span>
 
                     <span
                         data-document-version
-                        class="ep-text-muted-xs"
+                        class="ep-doc-cell"
                     >
                         {% if document.current_version %}
                             V{{ document.current_version.version_number }}
@@ -336,7 +284,7 @@
 
                     <span
                         data-document-updated-at
-                        class="ep-text-muted-xs text-right"
+                        class="ep-doc-cell ep-doc-right"
                     >
                         {{ document_modified_at|date:"d/m/Y H:i" }}
                     </span>
@@ -344,14 +292,7 @@
 
                 <div
                     data-document-icon-item
-                    class="relative hidden min-h-44 cursor-default flex-col
-                           items-center justify-center gap-2 rounded-lg border
-                           border-axcio-border-light bg-axcio-page p-3
-                           text-center shadow-sm transition-colors
-                           hover:bg-axcio-surface-alt
-                           dark:border-axcio-border-dark
-                           dark:bg-axcio-page-dark
-                           dark:hover:bg-axcio-surface-alt-dark"
+                    class="ep-doc-tile"
                 >
 
 
@@ -360,11 +301,7 @@
                             title="Favori"
                             role="img"
                             aria-label="Favori"
-                            class="
-                                absolute right-2 top-2 inline-flex h-5 w-5
-                                items-center justify-center rounded-full
-                                bg-emerald-600 text-white dark:bg-emerald-500
-                            "
+                            class="ep-doc-favorite ep-doc-favorite-tile"
                         >
                             <i
                                 data-lucide="star"
@@ -374,32 +311,30 @@
                         </span>
                     {% endif %}
 
-                    <div class="flex flex-1 items-center justify-center">
+                    <div class="ep-doc-tile-icon">
                         <img
                             src="{{ document_icon_url }}"
                             alt=""
-                            class="h-14 w-14 object-contain"
                         >
                     </div>
 
                     <span
-                        class="w-full truncate text-sm font-medium
-                            text-axcio-text dark:text-axcio-text-dark"
+                        class="ep-doc-tile-name"
                        title="{{ document.title }}{% if document.current_version %}{{ document.current_version.extension }}{% endif %}"
                     >
                         {{ document.title }}{% if document.current_version %}{{ document.current_version.extension }}{% endif %}
                     </span>
                     
                     <span
-                        class="ep-text-muted-xs leading-5"
+                        class="ep-doc-tile-meta"
                     >
-                        <span class="block">
+                        <span>
                             {{ document_modified_at|date:"d/m/Y H:i" }}
                         </span>
 
                         {% if document.current_version %}
 
-                            <span class="block">
+                            <span>
                                 {{ document.current_version.file_size|filesizeformat }}
                             </span>
 
@@ -410,9 +345,7 @@
 
                         <span
                             title="Sélectionné pour le DOE"
-                            class="inline-flex items-center gap-1 rounded-md
-                                bg-axcio-light px-2 py-1 text-[10px] font-medium
-                                text-white"
+                            class="ep-doc-doe"
                         >
                             <i
                                 data-lucide="folder-check"
@@ -434,7 +367,7 @@
     {% if not documents %}
 
         <div
-            class="ep-text-muted flex h-40 items-center justify-center"
+            class="ep-text-muted ep-doc-empty"
         >
             Ce dossier est vide.
         </div>

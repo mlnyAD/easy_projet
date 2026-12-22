@@ -5,12 +5,7 @@
     data-resource-schedule
 >
     <div
-        class="
-            ep-resource-schedule-shell
-            rounded-lg border
-            border-axcio-border-light
-            dark:border-axcio-border-dark
-        "
+        class="ep-resource-schedule-shell ep-card"
     >
         {% if resource_schedule.resources %}
             <div
@@ -285,13 +280,7 @@
                 </section>
             </div>
         {% else %}
-            <div
-                class="
-                    px-4 py-10 text-center
-                    text-axcio-text-muted
-                    dark:text-axcio-text-muted-dark
-                "
-            >
+            <div class="ep-empty-state">
                 Aucune ressource affectée sur cette période.
             </div>
         {% endif %}

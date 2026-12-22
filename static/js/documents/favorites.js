@@ -83,18 +83,12 @@ document.addEventListener("DOMContentLoaded", () => {
 
     function selectRow(row) {
         if (selectedRow) {
-            selectedRow.classList.remove(
-                "bg-axcio-surface-alt",
-                "dark:bg-axcio-surface-alt-dark"
-            );
+            selectedRow.classList.remove("ep-selected");
         }
 
         selectedRow = row;
 
-        selectedRow.classList.add(
-            "bg-axcio-surface-alt",
-            "dark:bg-axcio-surface-alt-dark"
-        );
+        selectedRow.classList.add("ep-selected");
     }
 
     function openDocument(row) {

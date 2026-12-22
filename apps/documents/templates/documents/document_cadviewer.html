@@ -55,53 +55,21 @@
 </head>
 
 
-<body
-    class="
-        h-screen
-        overflow-hidden
-        bg-axcio-page
-        text-axcio-text
-        dark:bg-axcio-page-dark
-        dark:text-axcio-text-dark
-    "
->
+<body class="ep-viewer">
 
 
-<div class="flex h-screen flex-col">
+<div class="ep-viewer-shell">
 
 
     {# =============================================================== #}
     {# Barre Easy Projet                                               #}
     {# =============================================================== #}
 
-    <header
-        class="
-            flex
-            h-14
-            shrink-0
-            items-center
-            justify-between
-            gap-4
-            border-b
-            border-axcio-border-light
-            bg-axcio-surface
-            px-4
-            dark:border-axcio-border-dark
-            dark:bg-axcio-surface-dark
-        "
-    >
+    <header class="ep-viewer-header">
 
         <div class="min-w-0">
 
-            <h1
-                class="
-                    truncate
-                    text-base
-                    font-semibold
-                    text-axcio-text
-                    dark:text-axcio-text-dark
-                "
-            >
+            <h1 class="ep-viewer-title">
                 {{ document.title }}
             </h1>
 
@@ -118,26 +86,9 @@
 
         <a
             href="{{ viewer_return_url }}"
-            class="
-                inline-flex
-                shrink-0
-                items-center
-                gap-2
-                rounded-md
-                border
-                border-axcio-border-light
-                px-3
-                py-2
-                text-sm
-                font-medium
-                text-axcio-text
-                hover:bg-axcio-surface-alt
-                dark:border-axcio-border-dark
-                dark:text-axcio-text-dark
-                dark:hover:bg-axcio-surface-alt-dark
-            "
+            class="ep-button ep-button-cancel"
         >
-            Fermer
+            <span class="ep-button-label">Fermer</span>
         </a>
 
     </header>
@@ -147,9 +98,7 @@
     {# CADViewer                                                       #}
     {# =============================================================== #}
 
-    <main
-        class="relative min-h-0 flex-1"
-    >
+    <main class="ep-viewer-main">
 
         <div
             id="floorPlan"

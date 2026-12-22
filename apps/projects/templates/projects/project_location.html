@@ -7,76 +7,11 @@
 
 <div class="ep-page ep-page-roomy">
 
-    <div
-        class="flex items-start justify-between gap-4"
-    >
-        <div>
-            <h1
-                class="ep-title-xl"
-            >
-                Localisation des projets
-            </h1>
-
-            <p
-                class="ep-text-muted mt-1"
-            >
-                Localisation des projets auxquels vous avez accès.
-            </p>
-        </div>
-
-        {% if request.GET.project %}
-
-            <a
-                href="{% url 'projects:workspace' request.GET.project %}"
-                class="inline-flex shrink-0 items-center gap-2
-                    rounded-md border
-                    border-axcio-border-light
-                    px-3 py-2 text-sm font-medium
-                    text-axcio-text
-                    hover:bg-axcio-surface-alt
-                    dark:border-axcio-border-dark
-                    dark:text-axcio-text-dark
-                    dark:hover:bg-axcio-surface-alt-dark"
-            >
-                <i
-                    data-lucide="arrow-left"
-                    class="h-4 w-4"
-                ></i>
-
-                Retour
-            </a>
-
-        {% else %}
-
-            <a
-                href="{% url 'projects:list' %}"
-                class="inline-flex shrink-0 items-center gap-2
-                    rounded-md border
-                    border-axcio-border-light
-                    px-3 py-2 text-sm font-medium
-                    text-axcio-text
-                    hover:bg-axcio-surface-alt
-                    dark:border-axcio-border-dark
-                    dark:text-axcio-text-dark
-                    dark:hover:bg-axcio-surface-alt-dark"
-            >
-                <i
-                    data-lucide="arrow-left"
-                    class="h-4 w-4"
-                ></i>
-
-                Retour
-            </a>
-
-        {% endif %}
-    </div>
+    {% include "edf/page/header.html" %}
 
     {% if not google_maps_api_key %}
 
-        <div
-            class="rounded-lg border border-amber-300
-                   bg-amber-50 p-4 text-sm text-amber-800"
-        >
+        <div class="ep-alert-info">
             La clé Google Maps n'est pas configurée.
         </div>
 
@@ -85,13 +20,7 @@
 
     {% if projects_data and google_maps_api_key %}
 
-        <div
-            class="overflow-hidden rounded-xl border
-                   border-axcio-border-light
-                   bg-axcio-surface
-                   dark:border-axcio-border-dark
-                   dark:bg-axcio-surface-dark"
-        >
+        <div class="ep-card overflow-hidden">
             <div
                 id="project-map"
                 class="w-full"
@@ -220,9 +149,7 @@
 
     {% elif not unlocalized_projects %}
 
-        <div
-            class="ep-text-muted rounded-xl border border-axcio-border-light bg-axcio-surface p-6 dark:border-axcio-border-dark dark:bg-axcio-surface-dark"
-        >
+        <div class="ep-empty-state">
             Aucun projet accessible à localiser.
         </div>
 
@@ -231,87 +158,30 @@
 
     {% if unlocalized_projects %}
 
-        <div
-            class="rounded-xl border
-                   border-axcio-border-light
-                   bg-axcio-surface
-                   dark:border-axcio-border-dark
-                   dark:bg-axcio-surface-dark"
-        >
-            <div
-                class="border-b
-                       border-axcio-border-light
-                       p-4
-                       dark:border-axcio-border-dark"
-            >
-                <h2
-                    class="font-semibold
-                           text-axcio-text
-                           dark:text-axcio-text-dark"
-                >
-                    Projets non localisés
-                </h2>
+        <section class="ep-card">
+            <header class="ep-card-header">
+                <div>
+                    <h2 class="ep-card-title">Projets non localisés</h2>
+                    <p class="ep-text-muted">
+                        Ces projets sont accessibles mais leur
+                        localisation n'a pas pu être déterminée.
+                    </p>
+                </div>
+            </header>
 
-                <p
-                    class="ep-text-muted mt-1"
-                >
-                    Ces projets sont accessibles mais leur
-                    localisation n'a pas pu être déterminée.
-                </p>
-            </div>
-
-            <div
-                class="divide-y
-                       divide-axcio-border-light
-                       dark:divide-axcio-border-dark"
-            >
-
+            <div>
                 {% for project in unlocalized_projects %}
-
-                    <div class="p-4">
-
-                        <div
-                            class="font-medium
-                                   text-axcio-text
-                                   dark:text-axcio-text-dark"
-                        >
-                            {{ project.reference }}
-                            —
-                            {{ project.name }}
-                        </div>
-
-                        <div
-                            class="mt-1 text-sm
-                                   text-axcio-text-secondary
-                                   dark:text-axcio-text-secondary-dark"
-                        >
-                            {{ project.company }}
-                        </div>
-
+                    <div class="ep-card-body ep-divider">
+                        <div class="ep-fact-value">{{ project.reference }} — {{ project.name }}</div>
+                        <div class="ep-text-secondary text-sm mt-1">{{ project.company }}</div>
                         {% if project.address %}
-
-                            <div
-                                class="ep-text-muted mt-1"
-                            >
-                                {{ project.address }}
-                            </div>
-
+                            <div class="ep-text-muted mt-1">{{ project.address }}</div>
                         {% endif %}
-
-                        <div
-                            class="mt-2 text-sm
-                                   text-amber-700
-                                   dark:text-amber-400"
-                        >
-                            {{ project.localization_error }}
-                        </div>
-
+                        <div class="ep-text-warning text-sm mt-2">{{ project.localization_error }}</div>
                     </div>
-
                 {% endfor %}
-
             </div>
-        </div>
+        </section>
 
     {% endif %}
 

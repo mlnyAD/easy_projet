@@ -241,10 +241,7 @@ document.addEventListener("DOMContentLoaded", () => {
             getDocumentDisplayItems(
                 selectedDocumentRow
             ).forEach((item) => {
-                item.classList.remove(
-                    "bg-axcio-surface-alt",
-                    "dark:bg-axcio-surface-alt-dark"
-                );
+                item.classList.remove("ep-selected");
             });
         }
 
@@ -253,10 +250,7 @@ document.addEventListener("DOMContentLoaded", () => {
         getDocumentDisplayItems(
             selectedDocumentRow
         ).forEach((item) => {
-            item.classList.add(
-                "bg-axcio-surface-alt",
-                "dark:bg-axcio-surface-alt-dark"
-            );
+            item.classList.add("ep-selected");
         });
     }
 
@@ -285,78 +279,25 @@ document.addEventListener("DOMContentLoaded", () => {
     function setDocumentViewMode(mode) {
         const iconMode = mode === "icons";
 
+        // L'affichage (liste ou icônes) est entièrement porté par la
+        // classe ep-doc-items-icons du conteneur (voir documents.css).
         documentListHeader?.classList.toggle(
             "hidden",
             iconMode
         );
 
-        if (documentItems) {
-            documentItems.classList.toggle(
-                "grid",
-                iconMode
-            );
-
-            documentItems.classList.toggle(
-                "gap-3",
-                iconMode
-            );
-
-            documentItems.classList.toggle(
-                "p-3",
-                iconMode
-            );
-
-            documentItems.style.gridTemplateColumns = iconMode
-                ? "repeat(auto-fill, minmax(9rem, 10rem))"
-                : "";
-
-            documentItems.style.justifyContent = iconMode
-                ? "start"
-                : "";
-        }
-
-        documentRows.forEach((row) => {
-            row.querySelectorAll(
-                "[data-document-list-item]"
-            ).forEach((item) => {
-                item.classList.toggle(
-                    "hidden",
-                    iconMode
-                );
-            });
-
-            row.querySelectorAll(
-                "[data-document-icon-item]"
-            ).forEach((item) => {
-                item.classList.toggle(
-                    "hidden",
-                    !iconMode
-                );
-
-                item.classList.toggle(
-                    "flex",
-                    iconMode
-                );
-            });
-        });
-
-        documentViewIcons?.classList.toggle(
-            "bg-axcio-surface-alt",
+        documentItems?.classList.toggle(
+            "ep-doc-items-icons",
             iconMode
         );
 
         documentViewIcons?.classList.toggle(
-            "dark:bg-axcio-surface-alt-dark",
+            "ep-active",
             iconMode
         );
 
         documentViewList?.classList.toggle(
-            "bg-axcio-surface-alt",
-            !iconMode
-        );
-
-        documentViewList?.classList.toggle(
-            "dark:bg-axcio-surface-alt-dark",
+            "ep-active",
             !iconMode
         );
 
