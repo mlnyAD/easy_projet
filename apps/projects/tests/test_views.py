@@ -5,6 +5,8 @@ from django.urls import reverse
 from apps.client_configuration.models import DocumentFolderTemplate, DocumentFolderTemplateFolder
 from apps.core.models import ClientEnvironmentMembership
 from datetime import date
+from decimal import Decimal
+from unittest.mock import patch
 
 from apps.catalogs.models import (
     CatalogType,
@@ -17,6 +19,8 @@ from apps.projects.models import (
     ProjectExternalParticipant,
     ProjectMembership,
 )
+from apps.projects.services.geocoding import ProjectCoordinates
+from apps.projects.services.headquarters import get_headquarters
 from apps.users.models import User
 
 
@@ -939,6 +943,101 @@ class ProjectViewTests(TestCase):
             response,
             reverse("projects:workspace", kwargs={"pk": self.project.pk}),
         )
+
+    @override_settings(GOOGLE_MAPS_API_KEY="test-key")
+    def test_location_page_shows_headquarters_marker(self):
+        Company.objects.filter(pk=self.company.pk).update(
+            address_1="1 rue du Siège",
+            postal_code="75001",
+            city="Paris",
+            latitude=Decimal("48.856600"),
+            longitude=Decimal("2.352200"),
+        )
+        Project.objects.filter(pk=self.project.pk).update(
+            latitude=Decimal("45.764000"),
+            longitude=Decimal("4.835700"),
+        )
+
+        response = self.client.get(
+            reverse("projects:locations") + f"?project={self.project.pk}"
+        )
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, 'id="headquarters-location-data"')
+        self.assertEqual(
+            response.context["headquarters_data"][0]["latitude"],
+            48.8566,
+        )
+        self.assertIn(
+            "1 rue du Siège",
+            response.context["headquarters_data"][0]["address"],
+        )
+
+    @override_settings(GOOGLE_MAPS_API_KEY="test-key")
+    def test_headquarters_is_the_client_environment_owner_company(self):
+        other_company = Company.objects.create(name="Société de l'utilisateur")
+        User.objects.filter(pk=self.user.pk).update(company=other_company)
+        Company.objects.filter(pk=self.company.pk).update(
+            address_1="2 avenue du Propriétaire",
+            latitude=Decimal("43.296500"),
+            longitude=Decimal("5.369800"),
+        )
+        Project.objects.filter(pk=self.project.pk).update(
+            latitude=Decimal("45.764000"),
+            longitude=Decimal("4.835700"),
+        )
+
+        response = self.client.get(
+            reverse("projects:locations") + f"?project={self.project.pk}"
+        )
+
+        data = response.context["headquarters_data"]
+        self.assertEqual(len(data), 1)
+        self.assertEqual(data[0]["name"], self.company.name)
+
+    def test_location_page_reports_missing_headquarters_address(self):
+        response = self.client.get(
+            reverse("projects:locations") + f"?project={self.project.pk}"
+        )
+
+        self.assertContains(response, "L&#x27;adresse du siège n&#x27;est pas renseignée.")
+        self.assertEqual(response.context["headquarters_data"], [])
+
+    def test_headquarters_is_geocoded_once_then_stored(self):
+        Company.objects.filter(pk=self.company.pk).update(
+            address_1="1 rue du Siège",
+            city="Paris",
+        )
+        company = Company.objects.get(pk=self.company.pk)
+
+        with patch(
+            "apps.projects.services.headquarters.geocode_address",
+            return_value=ProjectCoordinates(
+                latitude=Decimal("48.856600"),
+                longitude=Decimal("2.352200"),
+            ),
+        ) as geocode:
+            first = get_headquarters(company)
+            second = get_headquarters(Company.objects.get(pk=company.pk))
+
+        self.assertEqual(geocode.call_count, 1)
+        self.assertTrue(first.is_localized)
+        self.assertTrue(second.is_localized)
+
+    def test_company_address_change_clears_coordinates(self):
+        Company.objects.filter(pk=self.company.pk).update(
+            address_1="1 rue du Siège",
+            latitude=Decimal("48.856600"),
+            longitude=Decimal("2.352200"),
+        )
+        company = Company.objects.get(pk=self.company.pk)
+
+        company.city = "Lyon"
+        company.save()
+        company.refresh_from_db()
+
+        self.assertIsNone(company.latitude)
+        self.assertIsNone(company.longitude)
 
     def test_dashboard_uses_standard_page_header(self):
         response = self.client.get(

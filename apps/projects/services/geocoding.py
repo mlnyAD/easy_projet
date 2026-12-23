@@ -38,6 +38,83 @@ class ProjectCoordinates:
     longitude: Decimal
 
 
+def geocode_address(address: str) -> ProjectCoordinates | None:
+    """
+    Retourne les coordonnées d'une adresse (Google Geocoding API).
+
+    None est retourné lorsque l'adresse est introuvable.
+    """
+
+    api_key = settings.GOOGLE_MAPS_API_KEY
+
+    if not api_key:
+        raise ProjectGeocodingError(
+            "La clé Google Maps n'est pas configurée."
+        )
+
+    query = urlencode(
+        {
+            "address": address,
+            "key": api_key,
+        }
+    )
+
+    url = f"{GOOGLE_GEOCODING_URL}?{query}"
+
+    try:
+        with urlopen(
+            url,
+            timeout=10,
+        ) as response:
+            payload = json.load(response)
+
+    except (HTTPError, URLError, TimeoutError) as exc:
+        raise ProjectGeocodingError(
+            "Le service Google Geocoding est indisponible."
+        ) from exc
+
+    status = payload.get("status")
+
+    if status == "ZERO_RESULTS":
+        return None
+
+    if status != "OK":
+        error_message = payload.get(
+            "error_message",
+            status,
+        )
+
+        raise ProjectGeocodingError(
+            f"Google Geocoding : {error_message}"
+        )
+
+    results = payload.get("results", [])
+
+    if not results:
+        return None
+
+    location = (
+        results[0]
+        .get("geometry", {})
+        .get("location", {})
+    )
+
+    latitude = location.get("lat")
+    longitude = location.get("lng")
+
+    if latitude is None or longitude is None:
+        raise ProjectGeocodingError(
+            "Google Geocoding n'a pas retourné "
+            "de coordonnées."
+        )
+
+    return ProjectCoordinates(
+        latitude=Decimal(str(latitude)),
+        longitude=Decimal(str(longitude)),
+    )
+
+
+
 class ProjectGeocodingService:
     """
     Géocodage de l'adresse d'un projet.
@@ -80,73 +157,7 @@ class ProjectGeocodingService:
         if not address:
             return None
 
-        api_key = settings.GOOGLE_MAPS_API_KEY
-
-        if not api_key:
-            raise ProjectGeocodingError(
-                "La clé Google Maps n'est pas configurée."
-            )
-
-        query = urlencode(
-            {
-                "address": address,
-                "key": api_key,
-            }
-        )
-
-        url = f"{GOOGLE_GEOCODING_URL}?{query}"
-
-        try:
-            with urlopen(
-                url,
-                timeout=10,
-            ) as response:
-                payload = json.load(response)
-
-        except (HTTPError, URLError, TimeoutError) as exc:
-            raise ProjectGeocodingError(
-                "Le service Google Geocoding est indisponible."
-            ) from exc
-
-        status = payload.get("status")
-
-        if status == "ZERO_RESULTS":
-            return None
-
-        if status != "OK":
-            error_message = payload.get(
-                "error_message",
-                status,
-            )
-
-            raise ProjectGeocodingError(
-                f"Google Geocoding : {error_message}"
-            )
-
-        results = payload.get("results", [])
-
-        if not results:
-            return None
-
-        location = (
-            results[0]
-            .get("geometry", {})
-            .get("location", {})
-        )
-
-        latitude = location.get("lat")
-        longitude = location.get("lng")
-
-        if latitude is None or longitude is None:
-            raise ProjectGeocodingError(
-                "Google Geocoding n'a pas retourné "
-                "de coordonnées."
-            )
-
-        return ProjectCoordinates(
-            latitude=Decimal(str(latitude)),
-            longitude=Decimal(str(longitude)),
-        )
+        return geocode_address(address)
 
     @classmethod
     def geocode_and_save(

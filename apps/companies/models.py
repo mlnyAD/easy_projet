@@ -17,6 +17,10 @@ from common.constants.company import (
     COMPANY_SIRET_LENGTH,
     COMPANY_VAT_NUMBER_LENGTH,
 )
+from common.constants.project import (
+    PROJECT_COORDINATE_DECIMAL_PLACES,
+    PROJECT_COORDINATE_MAX_DIGITS,
+)
 from common.models import TimeStampedModel
 
 
@@ -119,6 +123,33 @@ class Company(TimeStampedModel):
         verbose_name="Pays",
     )
 
+    latitude = models.DecimalField(
+        max_digits=PROJECT_COORDINATE_MAX_DIGITS,
+        decimal_places=PROJECT_COORDINATE_DECIMAL_PLACES,
+        null=True,
+        blank=True,
+        editable=False,
+        verbose_name="Latitude",
+    )
+
+    longitude = models.DecimalField(
+        max_digits=PROJECT_COORDINATE_MAX_DIGITS,
+        decimal_places=PROJECT_COORDINATE_DECIMAL_PLACES,
+        null=True,
+        blank=True,
+        editable=False,
+        verbose_name="Longitude",
+    )
+
+    ADDRESS_FIELDS = (
+        "address_1",
+        "address_2",
+        "address_3",
+        "postal_code",
+        "city",
+        "country",
+    )
+
     is_active = models.BooleanField(
         default=True,
         verbose_name="Active",
@@ -127,6 +158,31 @@ class Company(TimeStampedModel):
     def save(self, *args, **kwargs):
         self.siret = "".join((self.siret or "").split())
         self.vat_number = (self.vat_number or "").strip().upper()
+
+        # Une adresse modifiée rend les coordonnées du siège obsolètes :
+        # elles seront recalculées à la prochaine consultation de la carte.
+        if self.pk and not self._state.adding:
+            previous = (
+                Company.objects.filter(pk=self.pk)
+                .values(*self.ADDRESS_FIELDS)
+                .first()
+            )
+
+            if previous is not None and any(
+                (previous[name] or "") != (getattr(self, name) or "")
+                for name in self.ADDRESS_FIELDS
+            ):
+                self.latitude = None
+                self.longitude = None
+
+                update_fields = kwargs.get("update_fields")
+                if update_fields is not None:
+                    kwargs["update_fields"] = {
+                        *update_fields,
+                        "latitude",
+                        "longitude",
+                    }
+
         super().save(*args, **kwargs)
         
     @property

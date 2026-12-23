@@ -18,7 +18,7 @@
     {% endif %}
 
 
-    {% if projects_data and google_maps_api_key %}
+    {% if google_maps_api_key and projects_data or google_maps_api_key and headquarters_data %}
 
         <div class="ep-card overflow-hidden">
             <div
@@ -30,6 +30,7 @@
 
 
         {{ projects_data|json_script:"projects-location-data" }}
+        {{ headquarters_data|json_script:"headquarters-location-data" }}
 
 
         <script>
@@ -60,11 +61,21 @@
                     dataElement.textContent
                 );
 
-                if (!projects.length) {
+                const headquartersElement = document.getElementById(
+                    "headquarters-location-data"
+                );
+
+                const headquartersList = headquartersElement
+                    ? JSON.parse(headquartersElement.textContent)
+                    : [];
+
+                if (!projects.length && !headquartersList.length) {
                     return;
                 }
 
-                const firstProject = projects[0];
+                const firstProject = projects.length
+                    ? projects[0]
+                    : headquartersList[0];
 
                 const map = new google.maps.Map(
                     mapElement,
@@ -134,7 +145,60 @@
                     bounds.extend(position);
                 });
 
-                if (projects.length > 1) {
+                headquartersList.forEach((headquarters) => {
+                    const headquartersPosition = {
+                        lat: headquarters.latitude,
+                        lng: headquarters.longitude,
+                    };
+
+                    const headquartersMarker =
+                        new google.maps.Marker({
+                            map: map,
+                            position: headquartersPosition,
+                            title:
+                                "Siège — " + headquarters.name,
+                            zIndex: 1000,
+                            label: {
+                                text: "S",
+                                color: "#ffffff",
+                                fontWeight: "700",
+                            },
+                            icon: {
+                                path: google.maps.SymbolPath.CIRCLE,
+                                scale: 14,
+                                fillColor: "#0D5262",
+                                fillOpacity: 1,
+                                strokeColor: "#ffffff",
+                                strokeWeight: 2,
+                            },
+                        });
+
+                    const headquartersWindow =
+                        new google.maps.InfoWindow({
+                            content: `
+                                <div style="min-width: 220px;">
+                                    <strong>Siège — ${escapeHtml(headquarters.name)}</strong>
+                                    <div style="margin-top: 4px;">
+                                        ${escapeHtml(headquarters.address)}
+                                    </div>
+                                </div>
+                            `,
+                        });
+
+                    headquartersMarker.addListener(
+                        "click",
+                        () => {
+                            headquartersWindow.open({
+                                map: map,
+                                anchor: headquartersMarker,
+                            });
+                        }
+                    );
+
+                    bounds.extend(headquartersPosition);
+                });
+
+                if (projects.length + headquartersList.length > 1) {
                     map.fitBounds(bounds);
                 }
             }
@@ -155,6 +219,15 @@
 
     {% endif %}
 
+
+    {% for item in headquarters %}
+        {% if item.error %}
+            <div class="ep-alert-warning">
+                Siège de la société « {{ item.name }} » non affiché sur la carte :
+                {{ item.error }}
+            </div>
+        {% endif %}
+    {% endfor %}
 
     {% if unlocalized_projects %}
 

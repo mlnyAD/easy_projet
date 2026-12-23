@@ -60,6 +60,7 @@ from .models import (
 
 from django.conf import settings
 
+from .services.headquarters import get_headquarters
 from .services.geocoding import (
     ProjectGeocodingError,
     ProjectGeocodingService,
@@ -481,6 +482,21 @@ class ProjectLocationView(ListView):
         context["unlocalized_projects"] = unlocalized_projects
 
         context["google_maps_api_key"] = settings.GOOGLE_MAPS_API_KEY
+
+        # Siège : société propriétaire de l'environnement client de
+        # chaque projet affiché (une seule le plus souvent).
+        companies = {}
+        for project in context["projects"]:
+            environment = project.client_environment
+            companies.setdefault(environment.company_id, environment.company)
+
+        headquarters = [
+            get_headquarters(company) for company in companies.values()
+        ]
+        context["headquarters"] = headquarters
+        context["headquarters_data"] = [
+            item.as_map_data() for item in headquarters if item.is_localized
+        ]
 
         project_id = self.request.GET.get("project")
 
