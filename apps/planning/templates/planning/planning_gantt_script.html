@@ -38,7 +38,7 @@ document.addEventListener(
 
 
             const left = parseFloat(
-                element.dataset.left
+                String(element.dataset.left).replace(",", ".")
             );
 
             if (!Number.isNaN(left)) {
@@ -53,7 +53,7 @@ document.addEventListener(
 
 
             const width = parseFloat(
-                element.dataset.width
+                String(element.dataset.width).replace(",", ".")
             );
 
             if (!Number.isNaN(width)) {
@@ -113,7 +113,7 @@ document.addEventListener(
                 function (element) {
 
                     const width = parseFloat(
-                        element.dataset.width
+                        String(element.dataset.width).replace(",", ".")
                     );
 
                     if (!Number.isNaN(width)) {
@@ -1776,8 +1776,12 @@ document.addEventListener(
 
         if (dependencyLayer) {
 
+            // La couche couvre tout le Gantt : elle ne doit pas
+            // intercepter la souris, sinon les barres ne reçoivent
+            // plus aucun clic ni glissement. Seuls les traits des
+            // liaisons (pointer-events: stroke) restent interactifs.
             dependencyLayer.style.pointerEvents =
-                "auto";
+                "none";
 
         }
 

@@ -63,6 +63,13 @@
                 title="Ouvrir la tâche {{ item.name }}"
                 data-gantt-bar
                 data-task-id="{{ item.object_id }}"
+                {% if item.project_id in reschedulable_project_ids and not item.is_done %}
+                    data-reschedulable
+                    data-start="{{ item.start_date|date:'Y-m-d' }}"
+                    data-end="{{ item.end_date|date:'Y-m-d' }}"
+                    data-task-name="{{ item.name }}"
+                    draggable="false"
+                {% endif %}
                 data-left="{{ item.gantt_left_percent }}"
                 data-width="{{ item.gantt_width_percent }}"
             >

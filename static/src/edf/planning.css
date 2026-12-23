@@ -1254,3 +1254,64 @@
 .dark .ep-matrix .ep-matrix-row-overtime > th {
     background-color: color-mix(in srgb, var(--color-axcio-surface-alt-dark) 40%, transparent);
 }
+
+
+/* ==========================================================================
+   Replanification interactive (glisser-déposer des barres de tâche)
+   ========================================================================== */
+
+.ep-planning-timeline-bar-editable {
+    cursor: grab;
+    touch-action: none;
+    user-select: none;
+}
+
+.ep-planning-timeline-bar-editable.ep-planning-bar-dragging {
+    cursor: grabbing;
+    box-shadow: 0 0 0 2px var(--color-axcio-light);
+}
+
+.ep-planning-timeline-bar-editable.ep-planning-bar-resize {
+    cursor: ew-resize;
+}
+
+.ep-resched-dialog {
+    max-width: 36rem;
+}
+
+.ep-resched-section + .ep-resched-section {
+    margin-top: 1rem;
+}
+
+.ep-resched-heading {
+    margin-bottom: 0.25rem;
+    font-size: 0.875rem;
+    font-weight: 600;
+}
+
+.ep-resched-list {
+    margin: 0;
+    padding: 0;
+    list-style: none;
+    font-size: 0.875rem;
+}
+
+.ep-resched-list li {
+    padding: 0.25rem 0;
+}
+
+.ep-resched-dates {
+    color: var(--color-axcio-text-muted);
+    white-space: nowrap;
+}
+
+.dark .ep-resched-dates {
+    color: var(--color-axcio-text-muted-dark);
+}
+
+.ep-resched-hint {
+    position: fixed;
+    z-index: 70;
+    pointer-events: none;
+    white-space: nowrap;
+}

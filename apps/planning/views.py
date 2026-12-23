@@ -9,6 +9,9 @@ from django.utils.http import url_has_allowed_host_and_scheme
 from django.views.generic import TemplateView
 
 from apps.projects.models import Project
+from apps.projects.services.authorization import (
+    ProjectAuthorizationService,
+)
 from apps.projects.services.access import (
     ProjectAccessService,
 )
@@ -187,6 +190,16 @@ class PlanningHomeView(TemplateView):
         context.update(
             {
                 "planning": planning_data,
+                "reschedulable_project_ids": {
+                    str(project_id)
+                    for project_id in (
+                        ProjectAuthorizationService
+                        .get_administrable_projects(
+                            self.request.user
+                        )
+                        .values_list("pk", flat=True)
+                    )
+                },
                 "workload": workload_plan,
                 "job_workload": job_workload_plan,
                 "resource_schedule": resource_schedule,

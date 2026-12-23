@@ -1,0 +1,18 @@
+{% load static %}
+
+<dialog id="gantt-reschedule-dialog" class="ep-dialog ep-resched-dialog" aria-labelledby="gantt-reschedule-title">
+    <div class="ep-dialog-body">
+        <h2 id="gantt-reschedule-title" class="ep-dialog-title">Replanifier la tâche</h2>
+
+        <div data-reschedule-content></div>
+
+        <div class="ep-form-actions mt-5">
+            <button type="button" class="ep-button ep-button-cancel" data-reschedule-cancel>Annuler</button>
+            <button type="button" class="ep-button ep-button-execute" data-reschedule-confirm>Valider</button>
+        </div>
+    </div>
+</dialog>
+
+<div class="ep-planning-tooltip ep-resched-hint hidden" data-reschedule-hint></div>
+
+<script src="{% static 'js/planning/gantt_reschedule.js' %}?v=1" defer></script>

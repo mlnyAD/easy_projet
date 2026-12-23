@@ -21,7 +21,14 @@
 
                 <section class="ep-planning-timeline-panel">
                     <div class="ep-planning-timeline-scroll" data-planning-timeline-scroll>
-                        <div class="ep-planning-timeline-canvas" data-gantt-container>
+                        <div
+                            class="ep-planning-timeline-canvas"
+                            data-gantt-container
+                            data-period-start="{{ planning.period.date_from|date:'Y-m-d' }}"
+                            data-period-days="{{ planning.period.duration_days }}"
+                            data-reschedule-url="{% url 'planning:task-reschedule' pk='00000000-0000-0000-0000-000000000000' %}"
+                            data-csrf-token="{{ csrf_token }}"
+                        >
                             {% include "planning/planning_gantt_timeline_header.html" %}
                             {% for item in planning.items %}
                                 {% include "planning/planning_gantt_timeline_row.html" %}
@@ -46,3 +53,4 @@
 {% include "planning/planning_gantt_dependencies.html" %}
 {% include "planning/planning_gantt_script.html" %}
 {% include "planning/planning_gantt_interactions.html" %}
+{% include "planning/planning_gantt_reschedule.html" %}

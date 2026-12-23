@@ -102,6 +102,11 @@ class PlanningItem:
 
     parent_id: str | None = None
 
+    # Projet de rattachement et état « terminé » (tâches) : permettent au
+    # Gantt de savoir si une barre peut être replanifiée.
+    project_id: str | None = None
+    is_done: bool = False
+
     # ------------------------------------------------------------------
     # Positionnement global de la barre Gantt
     # ------------------------------------------------------------------
@@ -645,7 +650,8 @@ class PlanningConsolidationService:
                 is_active=True,
             )
             .select_related(
-                "status"
+                "status",
+                "work_package",
             )
             .order_by(
                 F("start_date").asc(
@@ -1014,6 +1020,12 @@ class PlanningConsolidationService:
             ),
             parent_id=str(
                 task.work_package_id
+            ),
+            project_id=str(
+                task.work_package.project_id
+            ),
+            is_done=(
+                task.status.code == "DONE"
             ),
             code=task.code,
             name=task.name,

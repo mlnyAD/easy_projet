@@ -281,3 +281,72 @@ class TaskReschedulingTests(TestCase):
         )
 
         self.assertEqual(response.status_code, 405)
+
+
+    # ------------------------------------------------------------------
+    # Affichage du Gantt
+    # ------------------------------------------------------------------
+
+    def gantt(self):
+        return self.client.get(
+            reverse("planning:home"),
+            {
+                "state_date": "2026-09-10",
+                "date_from": "2026-09-01",
+                "date_to": "2026-09-30",
+            },
+        )
+
+    def test_gantt_marks_task_bars_as_reschedulable_for_an_administrator(self):
+        response = self.gantt()
+
+        self.assertContains(response, "data-reschedulable", count=3)
+        self.assertContains(response, 'data-start="2026-09-01"')
+        self.assertContains(response, "data-period-days=\"30\"")
+        self.assertContains(response, "gantt-reschedule-dialog")
+
+    def test_gantt_does_not_offer_done_tasks(self):
+        Task.objects.filter(pk=self.t1.pk).update(status=self.status_done)
+
+        response = self.gantt()
+
+        self.assertContains(response, "data-reschedulable", count=2)
+
+    def test_gantt_is_read_only_for_a_standard_member(self):
+        ProjectMembership.objects.create(
+            project=self.project,
+            user=self.member,
+            role=CatalogValue.objects.create(
+                catalog_type=CatalogType.objects.create(
+                    code="USER_PROJECT_ROLE", label="Rôle"
+                ),
+                code="USER",
+                label="Utilisateur",
+                sort_order=10,
+            ),
+            access_level=CatalogValue.objects.create(
+                catalog_type=CatalogType.objects.create(
+                    code="USER_LEVEL_ACCESS", label="Niveau"
+                ),
+                code="STANDARD",
+                label="Standard",
+                sort_order=10,
+            ),
+        )
+        self.client.force_login(self.member)
+
+        response = self.gantt()
+
+        self.assertEqual(response.status_code, 200)
+        self.assertContains(response, "data-gantt-bar")
+        self.assertNotContains(response, "data-reschedulable")
+
+
+    def test_dependency_layer_does_not_capture_the_mouse(self):
+        # Régression : la couche SVG des dépendances couvre tout le Gantt ;
+        # si elle capte la souris, les barres ne reçoivent plus rien.
+        response = self.gantt()
+
+        content = response.content.decode()
+        start = content.index("dependencyLayer.style.pointerEvents")
+        self.assertIn('"none"', content[start:start + 120])
