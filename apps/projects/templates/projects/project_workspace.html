@@ -188,6 +188,11 @@
                         <span>DOE</span>
                     </a>
 
+                    <a href="{% url 'documents:trash' project.pk %}" class="project-action-card">
+                        <i data-lucide="trash-2" class="h-6 w-6" aria-hidden="true"></i>
+                        <span>Corbeille</span>
+                    </a>
+
                 </div>
 
             {% else %}

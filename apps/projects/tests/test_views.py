@@ -900,6 +900,20 @@ class ProjectViewTests(TestCase):
         # Le lien Planning ne doit plus contenir de balise imbriquée.
         self.assertNotContains(response, "<a\n                        <a")
 
+    def test_workspace_links_to_document_trash(self):
+        response = self.client.get(
+            reverse("projects:workspace", kwargs={"pk": self.project.pk})
+        )
+
+        self.assertContains(
+            response,
+            reverse(
+                "documents:trash",
+                kwargs={"project_id": self.project.pk},
+            ),
+        )
+        self.assertContains(response, "Corbeille")
+
     def test_photo_form_uses_standard_components(self):
         response = self.client.get(
             reverse("projects:photo", kwargs={"pk": self.project.pk})
