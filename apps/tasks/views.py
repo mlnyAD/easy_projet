@@ -1,3 +1,5 @@
+from datetime import date
+
 from urllib.parse import urlencode
 
 from uuid import UUID
@@ -935,6 +937,21 @@ class TaskCreateView(
 
             if work_package is not None:
                 initial["work_package"] = work_package
+
+        # Dates préremplies (ex. clic droit sur le Gantt).
+        for field in (
+            "initial_start_date",
+            "initial_end_date",
+            "start_date",
+            "end_date",
+        ):
+            raw_value = self.request.GET.get(field)
+
+            if raw_value:
+                try:
+                    initial[field] = date.fromisoformat(raw_value)
+                except ValueError:
+                    pass
 
         return initial
 

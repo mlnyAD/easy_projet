@@ -956,6 +956,9 @@ class PlanningConsolidationService:
             parent_id=str(
                 work_package.project_id
             ),
+            project_id=str(
+                work_package.project_id
+            ),
             code=work_package.code,
             name=work_package.name,
             level=self.WORK_PACKAGE_LEVEL,

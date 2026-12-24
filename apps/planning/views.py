@@ -190,6 +190,16 @@ class PlanningHomeView(TemplateView):
         context.update(
             {
                 "planning": planning_data,
+                "workable_project_ids": {
+                    str(project_id)
+                    for project_id in (
+                        ProjectAuthorizationService
+                        .get_workable_projects(
+                            self.request.user
+                        )
+                        .values_list("pk", flat=True)
+                    )
+                },
                 "reschedulable_project_ids": {
                     str(project_id)
                     for project_id in (

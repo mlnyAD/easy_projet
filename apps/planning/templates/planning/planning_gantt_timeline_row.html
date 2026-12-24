@@ -7,6 +7,23 @@
     data-planning-parent-id="{{ item.parent_id|default_if_none:'' }}"
     data-planning-object-type="{{ item.object_type }}"
     data-level="{{ item.level }}"
+    {% if item.object_type == "project" %}
+        data-context-label="Projet"
+        data-context-open-url="{% url 'projects:workspace' pk=item.object_id %}"
+    {% elif item.object_type == "work_package" %}
+        data-context-label="Lot de travaux"
+        data-context-open-url="{% url 'work:update' pk=item.object_id %}"
+        {% if item.project_id in workable_project_ids %}
+            data-context-add-url="{% url 'tasks:create' %}?work_package={{ item.object_id }}"
+        {% endif %}
+    {% else %}
+        data-context-label="Tâche"
+        data-context-open-url="{% url 'tasks:update' pk=item.object_id %}"
+        data-context-parent-url="{% url 'work:update' pk=item.parent_id %}"
+        {% if item.project_id in workable_project_ids %}
+            data-context-add-url="{% url 'tasks:create' %}?work_package={{ item.parent_id }}"
+        {% endif %}
+    {% endif %}
 >
     {% for week in planning.weeks %}
         <div

@@ -350,3 +350,32 @@ class TaskReschedulingTests(TestCase):
         content = response.content.decode()
         start = content.index("dependencyLayer.style.pointerEvents")
         self.assertIn('"none"', content[start:start + 120])
+
+    # ------------------------------------------------------------------
+    # Menu contextuel (lot 3)
+    # ------------------------------------------------------------------
+
+    def test_gantt_rows_carry_context_menu_entries(self):
+        response = self.gantt()
+
+        self.assertContains(response, "data-context-open-url", count=5)
+        self.assertContains(response, "data-context-add-url")
+        self.assertContains(response, "data-context-parent-url")
+        self.assertContains(response, "gantt_context_menu.js")
+
+    def test_task_creation_form_prefills_dates_from_query(self):
+        response = self.client.get(
+            reverse("tasks:create"),
+            {
+                "work_package": str(self.t1.work_package_id),
+                "initial_start_date": "2026-09-12",
+                "start_date": "2026-09-12",
+                "end_date": "not-a-date",
+            },
+        )
+
+        self.assertEqual(response.status_code, 200)
+        initial = response.context["form"].initial
+        self.assertEqual(str(initial["start_date"]), "2026-09-12")
+        self.assertEqual(str(initial["initial_start_date"]), "2026-09-12")
+        self.assertNotIn("end_date", initial)
