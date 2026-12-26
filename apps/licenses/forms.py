@@ -4,6 +4,7 @@ from __future__ import annotations
 
 from django import forms
 
+from apps.catalogs.models import CatalogValue
 from apps.companies.models import Company
 from apps.licenses.models import License
 from apps.licenses.services import LicenseService
@@ -11,6 +12,8 @@ from common.constants.license import (
     LICENSE_REFERENCE_LENGTH,
 )
 from django.utils import timezone
+
+from common.forms.fields import CatalogModelChoiceField
 
 
 class LicenseForm(forms.ModelForm):
@@ -26,11 +29,20 @@ class LicenseForm(forms.ModelForm):
         label="Société",
     )
 
+    status = CatalogModelChoiceField(
+        queryset=CatalogValue.objects.none(),
+        catalog_code="LICENSE_STATUS",
+        required=True,
+        label="État",
+        empty_label=None,
+    )
+
     class Meta:
         model = License
 
         fields = (
             "reference",
+            "status",
             "project_capacity",
             "granted_at",
             "expiration_date",
@@ -84,7 +96,22 @@ class LicenseForm(forms.ModelForm):
             .order_by("name")
         )
 
+        self.fields["status"].queryset = (
+            CatalogValue.objects
+            .filter(
+                catalog_type__code="LICENSE_STATUS",
+                catalog_type__is_active=True,
+                is_active=True,
+            )
+            .order_by("sort_order", "label")
+        )
+
         if self.instance._state.adding:
+            self.fields["status"].initial = (
+                self.fields["status"].queryset
+                .filter(code="WAITING")
+                .first()
+            )
             self.fields["granted_at"].initial = (
                 timezone.localdate()
             )
@@ -136,6 +163,7 @@ class LicenseForm(forms.ModelForm):
                     project_capacity=self.cleaned_data[
                         "project_capacity"
                     ],
+                    status_code=self.cleaned_data["status"].code,
                 )
             )
 

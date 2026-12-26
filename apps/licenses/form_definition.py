@@ -33,6 +33,10 @@ LICENSE_FORM_DEFINITION = FormDefinition(
             title="Validité",
             fields=[
                 FieldDefinition(
+                    name="status",
+                    width=FieldWidth.XS,
+                ),
+                FieldDefinition(
                     name="granted_at",
                     width=FieldWidth.XS,
                 ),

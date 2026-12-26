@@ -194,15 +194,15 @@ CATALOG_VALUE_DEFINITIONS = [
     CatalogValueDefinition(
         catalog="LICENSE_STATUS",
         code="ACTIVE",
-        label="Active",
-        sort_order=10,
+        label="Validée",
+        sort_order=20,
     ),
 
     CatalogValueDefinition(
         catalog="LICENSE_STATUS",
         code="WAITING",
         label="En attente",
-        sort_order=20,
+        sort_order=10,
     ),
 
     CatalogValueDefinition(

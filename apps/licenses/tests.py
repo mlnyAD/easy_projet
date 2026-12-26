@@ -284,6 +284,70 @@ class LicenseAccessViewTests(TestCase):
             200,
         )
 
+    def test_system_admin_sets_license_status_on_update(self):
+        validated = CatalogValue.objects.create(
+            catalog_type=self.license_status_type,
+            code="ACTIVE",
+            label="Validée",
+            sort_order=20,
+        )
+        expired = CatalogValue.objects.create(
+            catalog_type=self.license_status_type,
+            code="EXPIRED",
+            label="Expirée",
+            sort_order=30,
+        )
+        self.login(self.system_admin)
+        url = reverse(
+            "licenses:update", kwargs={"pk": self.license_a.pk}
+        )
+
+        response = self.client.get(url)
+        self.assertContains(response, "Validée")
+        self.assertContains(response, "Expirée")
+
+        for target in (validated, expired):
+            response = self.client.post(
+                url,
+                {
+                    "reference": self.license_a.reference,
+                    "status": target.pk,
+                    "project_capacity": 1,
+                    "granted_at": "2026-09-01",
+                    "expiration_date": "",
+                },
+            )
+            self.assertEqual(response.status_code, 302)
+            self.license_a.refresh_from_db()
+            self.assertEqual(self.license_a.status_id, target.pk)
+
+    def test_system_admin_creates_license_in_chosen_status(self):
+        validated = CatalogValue.objects.create(
+            catalog_type=self.license_status_type,
+            code="ACTIVE",
+            label="Validée",
+            sort_order=20,
+        )
+        self.login(self.system_admin)
+
+        response = self.client.post(
+            reverse("licenses:create"),
+            {
+                "company": self.company_b.pk,
+                "reference": "LIC-NEW",
+                "status": validated.pk,
+                "project_capacity": 1,
+                "granted_at": "2026-10-01",
+                "expiration_date": "",
+            },
+        )
+
+        self.assertEqual(response.status_code, 302)
+        self.assertEqual(
+            License.objects.get(reference="LIC-NEW").status_id,
+            validated.pk,
+        )
+
     # ------------------------------------------------------------------
     # CLIENT_ADMIN
     # ------------------------------------------------------------------

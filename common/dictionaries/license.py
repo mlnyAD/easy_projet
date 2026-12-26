@@ -38,7 +38,7 @@ LICENSE_DICTIONARY = {
         },
 
         "status_label": {
-            "label": "Statut",
+            "label": "État",
             "data_type": "string",
             "required": True,
             "generated": True,

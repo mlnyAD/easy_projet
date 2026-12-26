@@ -39,6 +39,7 @@ class LicenseService:
         project_capacity: int = (
             DEFAULT_LICENSE_PROJECT_CAPACITY
         ),
+        status_code: str = "WAITING",
     ) -> License:
         """
         Crée une licence pour une société.
@@ -87,7 +88,7 @@ class LicenseService:
 
         waiting_status = CatalogService.get_value(
             "LICENSE_STATUS",
-            "WAITING",
+            status_code,
         )
 
         license_instance = License(
