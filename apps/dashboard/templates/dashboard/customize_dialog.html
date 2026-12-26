@@ -1,0 +1,63 @@
+{% load static %}
+
+{% if dashboard_library %}
+<dialog id="dashboard-dialog" class="ep-dialog ep-dashboard-dialog" aria-labelledby="dashboard-dialog-title">
+    <form method="post" action="{% url 'dashboard:save' %}" class="ep-dialog-body">
+        {% csrf_token %}
+
+        <h2 id="dashboard-dialog-title" class="ep-dialog-title">
+            Personnaliser mon accueil
+        </h2>
+
+        <p class="ep-text-muted ep-text-sm">
+            Cochez les éléments à afficher et ordonnez-les avec les flèches.
+            Seuls les éléments portant sur vos projets sont proposés.
+        </p>
+
+        <ul class="ep-dashboard-library" data-dashboard-library>
+            {% for entry in dashboard_library %}
+                <li class="ep-dashboard-library-item" data-dashboard-item>
+                    <label class="ep-dashboard-library-label">
+                        <input
+                            type="checkbox"
+                            name="widget"
+                            value="{{ entry.widget.code }}"
+                            {% if entry.selected %}checked{% endif %}
+                        >
+                        <span>
+                            <span class="ep-dashboard-library-title">{{ entry.widget.title }}</span>
+                            <span class="ep-text-muted-xs">
+                                {{ entry.widget.kind_label }} — {{ entry.widget.description }}
+                            </span>
+                        </span>
+                    </label>
+
+                    <span class="ep-dashboard-library-move">
+                        <button type="button" class="ep-list-row-action" data-dashboard-up aria-label="Monter" data-tooltip="Monter">
+                            <i data-lucide="arrow-up" class="ep-list-row-action-icon" aria-hidden="true"></i>
+                        </button>
+                        <button type="button" class="ep-list-row-action" data-dashboard-down aria-label="Descendre" data-tooltip="Descendre">
+                            <i data-lucide="arrow-down" class="ep-list-row-action-icon" aria-hidden="true"></i>
+                        </button>
+                    </span>
+                </li>
+            {% endfor %}
+        </ul>
+
+        <div class="ep-form-actions mt-5">
+            <button type="submit" class="ep-button ep-button-execute">
+                <i data-lucide="save" class="ep-button-icon" aria-hidden="true"></i>
+                <span class="ep-button-label">Enregistrer</span>
+            </button>
+            <button type="button" class="ep-button ep-button-cancel" data-dashboard-close>
+                <span class="ep-button-label">Annuler</span>
+            </button>
+            <button type="submit" name="action" value="reset" class="ep-button ep-button-secondary">
+                <span class="ep-button-label">Accueil par défaut</span>
+            </button>
+        </div>
+    </form>
+</dialog>
+
+<script src="{% static 'js/framework/dashboard_customize.js' %}?v=1" defer></script>
+{% endif %}

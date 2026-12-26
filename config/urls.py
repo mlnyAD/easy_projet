@@ -141,6 +141,11 @@ urlpatterns = [
         "chantier/",
         include("apps.chantier.urls"),
     ),
+
+    path(
+        "accueil/personnalisation/",
+        include("apps.dashboard.urls"),
+    ),
 ]
 
 

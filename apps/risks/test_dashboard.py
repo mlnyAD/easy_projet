@@ -83,5 +83,9 @@ class RiskDashboardTests(TestCase):
         session.save()
         response = self.client.get(reverse("home"))
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.context["risk_summary"]["total"], 2)
+        entries = {
+            entry.widget.code: entry.data
+            for entry in response.context["dashboard_entries"]
+        }
+        self.assertEqual(entries["risks"]["total"], 2)
         self.assertContains(response, "Risques actifs")

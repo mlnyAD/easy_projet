@@ -80,7 +80,11 @@ class ReserveDashboardTests(TestCase):
         session.save()
         response = self.client.get(reverse("home"))
         self.assertEqual(response.status_code, 200)
-        self.assertEqual(response.context["reserve_summary"]["total"], 2)
+        entries = {
+            entry.widget.code: entry.data
+            for entry in response.context["dashboard_entries"]
+        }
+        self.assertEqual(entries["reserves"]["total"], 2)
         self.assertContains(response, "Réserves actives")
         self.assertContains(response, reverse("opr:dashboard-reserves"))
 

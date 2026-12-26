@@ -5,28 +5,40 @@
 {% endblock %}
 
 {% block content %}
-    <div>
-        <h1 class="ep-title-xl">
-            Tableau de bord
-        </h1>
-        <p class="ep-text-muted mt-2">
-            Bienvenue dans Easy Projet.
-        </p>
+    <div class="ep-home-header">
+        <div>
+            <h1 class="ep-title-xl">
+                Tableau de bord
+            </h1>
+            <p class="ep-text-muted mt-2">
+                Bienvenue dans Easy Projet.
+            </p>
+        </div>
+
+        {% if dashboard_library %}
+            <button
+                type="button"
+                class="ep-button ep-button-secondary"
+                data-dashboard-open
+            >
+                <i data-lucide="layout-dashboard" class="ep-button-icon" aria-hidden="true"></i>
+                <span class="ep-button-label">Personnaliser</span>
+            </button>
+        {% endif %}
     </div>
 
     <div class="mt-6 grid grid-cols-1 gap-4 sm:grid-cols-2 xl:grid-cols-3">
-        {% if portfolio_summary %}
-            {% include "projects/dashboard/widgets/portfolio_projects.html" with summary=portfolio_summary %}
-        {% endif %}
-
-        {% if reserve_summary %}
-            {% include "opr/widgets/dashboard_reserves.html" with summary=reserve_summary %}
-        {% endif %}
-
-        {% if risk_summary %}
-            {% include "risks/widgets/dashboard_risks.html" with summary=risk_summary %}
-        {% endif %}
-
-        {# Les prochains indicateurs seront ajoutés ici. #}
+        {% for entry in dashboard_entries %}
+            <div class="{% if entry.widget.size == 'wide' %}ep-dashboard-wide{% endif %}">
+                {% include entry.widget.template with summary=entry.data %}
+            </div>
+        {% empty %}
+            <div class="ep-empty-state ep-dashboard-wide">
+                Aucun élément sur votre accueil. Utilisez « Personnaliser »
+                pour en choisir dans la bibliothèque.
+            </div>
+        {% endfor %}
     </div>
+
+    {% include "dashboard/customize_dialog.html" %}
 {% endblock %}

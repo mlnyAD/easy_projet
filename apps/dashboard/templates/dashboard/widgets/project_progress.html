@@ -1,0 +1,29 @@
+<section class="ep-card ep-card-body">
+    <h2 class="ep-title-sm">Avancement des projets</h2>
+
+    {% if summary.rows %}
+        <ul class="ep-progress-chart">
+            {% for row in summary.rows %}
+                <li class="ep-progress-chart-row">
+                    <a
+                        class="ep-progress-chart-name"
+                        href="{% url 'projects:workspace' pk=row.pk %}"
+                        title="{{ row.reference }} — {{ row.name }}"
+                    >{{ row.name }}</a>
+                    <span
+                        class="ep-progress-chart-track"
+                        role="progressbar"
+                        aria-valuenow="{{ row.progress }}"
+                        aria-valuemin="0"
+                        aria-valuemax="100"
+                    >
+                        <span class="ep-progress-chart-bar" style="width: {{ row.progress|stringformat:'d' }}%"></span>
+                    </span>
+                    <span class="ep-progress-chart-value">{{ row.progress }} %</span>
+                </li>
+            {% endfor %}
+        </ul>
+    {% else %}
+        <p class="ep-text-muted mt-2">Aucun projet en cours dans votre périmètre.</p>
+    {% endif %}
+</section>
