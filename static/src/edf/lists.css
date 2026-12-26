@@ -98,6 +98,37 @@
 
 
 /*
+ * ep-list-sort-link
+ * Lien de tri : occupe toute la cellule d'en-tête (clic n'importe où).
+ */
+.ep-list-header-cell:has(.ep-list-sort-link) {
+    padding: 0;
+}
+
+.ep-list-sort-link {
+    display: block;
+    padding: 0.4rem 1rem;
+    color: inherit;
+    text-align: inherit;
+    cursor: pointer;
+}
+
+.ep-list-sort-link:hover {
+    background-color: color-mix(in srgb, var(--color-axcio-light) 12%, transparent);
+    color: var(--color-axcio-light);
+}
+
+/* Indicateur discret des colonnes triables non encore triées. */
+.ep-list-sort-indicator-idle {
+    opacity: 0.45;
+}
+
+.ep-list-sort-link:hover .ep-list-sort-indicator-idle {
+    opacity: 1;
+}
+
+
+/*
  * ep-list-actions-header
  * En-tête de la colonne des actions.
  */
@@ -147,7 +178,7 @@
  * Cellule standard d'une ligne.
  */
 .ep-list-cell {
-    padding: 0.25rem 1rem;
+    padding: 0.1875rem 1rem;
     color: var(--color-axcio-text-secondary);
     font-size: 0.8125rem;
     line-height: 1.125rem;
@@ -176,7 +207,7 @@
  */
 .ep-list-actions-cell {
     width: 1px;
-    padding: 0.25rem 1rem;
+    padding: 0.1875rem 1rem;
     white-space: nowrap;
     text-align: center;
 }
@@ -512,8 +543,8 @@
  */
 .ep-list-row-action {
     display: inline-flex;
-    width: 1.75rem;
-    height: 1.75rem;
+    width: 1.625rem;
+    height: 1.625rem;
     align-items: center;
     justify-content: center;
 

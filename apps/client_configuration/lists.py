@@ -38,7 +38,6 @@ def _build_template_list(
             ColumnDefinition(
                 field=entity.get_field("description"),
                 truncate=True,
-                sortable=False,
                 order=20,
             ),
             ColumnDefinition(

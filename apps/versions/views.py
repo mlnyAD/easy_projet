@@ -76,6 +76,8 @@ class VersionsView(LoginRequiredMixin, EPListViewMixin, ListView):
         context.update(
             {
                 "page_title": "Versions",
+                "page_back_url": reverse("home"),
+                "page_back_label": "Retour à l’accueil",
                 "page_subtitle": (
                     "Versions commerciales, version logicielle et "
                     "mises à jour de la base de données."

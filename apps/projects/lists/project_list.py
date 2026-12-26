@@ -47,7 +47,6 @@ PROJECT_LIST_DEFINITION = ListDefinition(
                 "responsible_project_manager"
             ),
             label="Chef de projet",
-            sortable=False,
             width="md",
             truncate=True,
             order=30,

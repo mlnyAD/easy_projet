@@ -53,7 +53,7 @@
 
     <link
         rel="stylesheet"
-        href="{% static 'dist/output.css' %}?v=39"
+        href="{% static 'dist/output.css' %}?v=42"
     >
 
 </head>
@@ -80,6 +80,8 @@
             {% communication_panel current_project %}
 
             {% include "ai/assistant_panel.html" %}
+
+            {% include "support/support_panel.html" %}
 
         </div>
 
@@ -134,6 +136,10 @@
         ></script>
         <script
             src="{% static 'js/framework/ai_assistant.js' %}?v=1"
+            defer
+        ></script>
+        <script
+            src="{% static 'js/framework/support_panel.js' %}?v=1"
             defer
         ></script>
         <script

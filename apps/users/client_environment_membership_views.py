@@ -10,16 +10,12 @@ from django.urls import reverse
 from django.views.generic import ListView
 
 from apps.core.models import ClientEnvironmentMembership
-from framework.integrations.django.list_pagination import (
-    EPListPaginationMixin,
+from framework.integrations.django.list_view import (
+    EPListViewMixin,
 )
 from framework.integrations.django.views import (
     EPCreateView,
     EPUpdateView,
-)
-from framework.runtime import EPList, ListPage
-from framework.viewmodel.builder import (
-    ListViewModelBuilder,
 )
 
 from .client_environment_membership_form import (
@@ -36,7 +32,7 @@ from .services.access import UserAccessService
 
 
 class ClientEnvironmentMembershipListView(
-    EPListPaginationMixin,
+    EPListViewMixin,
     ListView,
 ):
     model = ClientEnvironmentMembership
@@ -45,6 +41,14 @@ class ClientEnvironmentMembershipListView(
     )
     context_object_name = (
         "client_environment_memberships"
+    )
+
+    list_definition = (
+        CLIENT_ENVIRONMENT_MEMBERSHIP_LIST_DEFINITION
+    )
+
+    row_actions_template = (
+        "users/client_environment_membership_actions.html"
     )
 
     def get_target_user(self) -> User:
@@ -70,38 +74,9 @@ class ClientEnvironmentMembershipListView(
     def get_context_data(self, **kwargs):
         context = super().get_context_data(**kwargs)
 
-        django_page = context["page_obj"]
         target_user = self.get_target_user()
 
-        runtime = EPList(
-            definition=(
-                CLIENT_ENVIRONMENT_MEMBERSHIP_LIST_DEFINITION
-            ),
-            rows=django_page.object_list,
-        )
-
-        framework_page = ListPage(
-            rows=tuple(django_page.object_list),
-            page=django_page.number,
-            page_size=django_page.paginator.per_page,
-            total_items=django_page.paginator.count,
-            total_pages=django_page.paginator.num_pages,
-            has_previous=django_page.has_previous(),
-            has_next=django_page.has_next(),
-        )
-
-        list_view = ListViewModelBuilder().build(
-            runtime=runtime,
-            page=framework_page,
-        )
-
-        context["list_view"] = list_view
-        context["list"] = list_view
         context["target_user"] = target_user
-        context["row_actions_template"] = (
-            "users/client_environment_membership_actions.html"
-        )
-
         context["page_title"] = (
             "Accès aux environnements clients"
         )

@@ -5,7 +5,7 @@ from django.contrib.auth.mixins import (
     LoginRequiredMixin,
 )
 from django.db import transaction
-from django.db.models import F
+from django.db.models import F, Q
 from django.shortcuts import redirect
 from django.views import View
 from django.views.generic import ListView
@@ -17,17 +17,10 @@ from django.urls import reverse
 from django.contrib.auth.mixins import LoginRequiredMixin
 from django.utils.http import url_has_allowed_host_and_scheme
 
-from framework.integrations.django.list_pagination import (
-    EPListPaginationMixin,
+from framework.integrations.django.list_view import (
+    EPListViewMixin,
 )
 from framework.integrations.django.views import EPCreateView
-from framework.runtime import (
-    EPList,
-    ListPage,
-)
-from framework.viewmodel.builder import (
-    ListViewModelBuilder,
-)
 from .forms import (
     TodoActionForm,
     TodoActionRecipientFormSet,
@@ -45,7 +38,7 @@ from framework.integrations.django.views import (
 
 class TodoListView(
     LoginRequiredMixin,
-    EPListPaginationMixin,
+    EPListViewMixin,
     ListView,
 ):
     """
@@ -62,6 +55,10 @@ class TodoListView(
     )
 
     context_object_name = "todo_actions"
+
+    list_definition = TODO_LIST_DEFINITION
+
+    row_actions_template = "todos/todo_actions.html"
 
     def get_queryset(self):
         return (
@@ -83,70 +80,13 @@ class TodoListView(
             )
         )
 
-    def get_context_data(
-        self,
-        **kwargs,
-    ):
-        context = super().get_context_data(
-            **kwargs
-        )
+    def prepare_page_rows(self, rows):
+        for action in rows:
+            # Le rédacteur et les destinataires d'une action
+            # partagée peuvent la modifier et la supprimer.
+            action.can_manage = True
 
-        django_page = context[
-            "page_obj"
-        ]
-
-        for action in django_page.object_list:
-            action.can_manage = (
-                action.owner_id
-                == self.request.user.pk
-            )
-            
-        runtime = EPList(
-            definition=TODO_LIST_DEFINITION,
-            rows=django_page.object_list,
-        )
-
-        framework_page = ListPage(
-            rows=tuple(
-                django_page.object_list
-            ),
-            page=django_page.number,
-            page_size=(
-                django_page.paginator.per_page
-            ),
-            total_items=(
-                django_page.paginator.count
-            ),
-            total_pages=(
-                django_page.paginator.num_pages
-            ),
-            has_previous=(
-                django_page.has_previous()
-            ),
-            has_next=(
-                django_page.has_next()
-            ),
-        )
-
-        list_view = (
-            ListViewModelBuilder()
-            .build(
-                runtime=runtime,
-                page=framework_page,
-            )
-        )
-
-        context["list_view"] = list_view
-
-        # Alias temporaire identique
-        # aux autres listes Easy Projet.
-        context["list"] = list_view
-
-        context["row_actions_template"] = (
-            "todos/todo_actions.html"
-        )
-
-        return context
+        return rows
 
 
 class TodoActionCreateView(
@@ -406,7 +346,19 @@ class TodoActionFormsetMixin:
                 )
             )
 
+            if not self.is_action_owner(form.instance):
+                # Les destinataires sont gérés par le rédacteur.
+                for recipient_form in self._recipient_formset.forms:
+                    for field in recipient_form.fields.values():
+                        field.disabled = True
+
         return self._recipient_formset
+
+    def is_action_owner(self, action) -> bool:
+        return (
+            action.pk is None
+            or action.owner_id == self.request.user.pk
+        )
 
     def get_context_data(
         self,
@@ -478,12 +430,34 @@ class TodoActionFormsetMixin:
 
         return True
 
+    def save_as_recipient(self, *, form):
+        """
+        Enregistrement par un destinataire : l'affectation et la liste
+        des destinataires restent ceux du rédacteur.
+        """
+
+        stored = TodoAction.objects.get(pk=form.instance.pk)
+
+        action = form.save(commit=False)
+        action.owner = stored.owner
+        action.origin = stored.origin
+
+        action.full_clean()
+        action.save()
+
+        return action
+
     def save_recipients(
         self,
         *,
         form,
         set_owner: bool,
     ):
+        if not set_owner and not self.is_action_owner(
+            form.instance
+        ):
+            return self.save_as_recipient(form=form)
+
         recipient_formset = self.get_recipient_formset(
             form=form,
         )
@@ -563,7 +537,7 @@ class TodoActionUpdateView(
     EPUpdateView,
 ):
     """
-    Modification d'une action par son rédacteur.
+    Modification d'une action par son rédacteur ou un destinataire.
     """
 
     model = TodoAction
@@ -573,8 +547,9 @@ class TodoActionUpdateView(
 
     def get_queryset(self):
         return TodoAction.objects.filter(
-            owner=self.request.user,
-        )
+            Q(owner=self.request.user)
+            | Q(recipients__user=self.request.user)
+        ).distinct()
 
     def form_valid(self, form):
         action = self.save_recipients(
@@ -608,7 +583,7 @@ class TodoActionDeleteView(
     View,
 ):
     """
-    Suppression d'une action par son rédacteur.
+    Suppression d'une action par son rédacteur ou un destinataire.
     """
 
     def post(
@@ -618,9 +593,11 @@ class TodoActionDeleteView(
         pk,
     ):
         action = get_object_or_404(
-            TodoAction,
+            TodoAction.objects.filter(
+                Q(owner=request.user)
+                | Q(recipients__user=request.user)
+            ).distinct(),
             pk=pk,
-            owner=request.user,
         )
 
         title = action.title

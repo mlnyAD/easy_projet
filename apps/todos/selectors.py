@@ -128,7 +128,11 @@ def get_user_todo_actions(
             role_label=Case(
                 When(
                     origin=TodoAction.Origin.PERSONAL,
-                    then=Value("—"),
+                    then=Value("En charge"),
+                ),
+                When(
+                    is_follow_up=True,
+                    then=Value("Assignée"),
                 ),
                 When(
                     recipients__user=user,

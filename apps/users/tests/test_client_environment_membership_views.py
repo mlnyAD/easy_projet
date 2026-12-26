@@ -114,6 +114,12 @@ class ClientEnvironmentMembershipViewTests(
             },
         )
 
+    def test_membership_list_offers_column_selection(self):
+        response = self.client.get(self.get_list_url())
+
+        self.assertContains(response, "ep-list-column-selector")
+        self.assertContains(response, 'name="visible_columns"')
+
     def test_system_admin_can_create_client_admin_membership(
         self,
     ):

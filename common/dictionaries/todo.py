@@ -55,7 +55,7 @@ TODO_DICTIONARY = {
         },
 
         "role_label": {
-            "label": "Mon rôle",
+            "label": "Qui ?",
             "data_type": "string",
             "required": False,
         },

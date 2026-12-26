@@ -18,7 +18,7 @@ from django.contrib.auth.mixins import (
     UserPassesTestMixin,
 )
 from urllib.parse import quote
-from django.db.models import Prefetch
+from django.db.models import OuterRef, Prefetch, Subquery
 from datetime import timedelta
 from django.db.models import Sum
 from apps.core.models import ClientEnvironment
@@ -137,6 +137,9 @@ class ProjectListView(
         sort_field_map["status"] = "status__sort_order"
 
         sort_field_map["designer_company"] = "designer_company__name"
+        sort_field_map["responsible_project_manager"] = (
+            "responsible_manager_sort"
+        )
         return sort_field_map
 
     def get_accessible_project_queryset(self):
@@ -307,7 +310,16 @@ class ProjectListView(
             "role",
         )
 
-        return queryset.select_related(
+        # Valeur de tri de la colonne « Chef de projet ».
+        responsible_name = responsible_memberships.filter(
+            project=OuterRef("pk"),
+        ).order_by("user__last_name", "user__first_name")
+
+        return queryset.annotate(
+            responsible_manager_sort=Subquery(
+                responsible_name.values("user__last_name")[:1]
+            ),
+        ).select_related(
             "owner_company",
             "designer_company",
         ).prefetch_related(

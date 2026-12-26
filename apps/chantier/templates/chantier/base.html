@@ -58,7 +58,7 @@
 
     <link
         rel="stylesheet"
-        href="{% static 'dist/output.css' %}?v=39"
+        href="{% static 'dist/output.css' %}?v=42"
     >
 
 </head>
@@ -100,7 +100,6 @@
                     <p class="ep-truncate px-3 py-2 ep-text-muted-xs">{{ request.user.email }}</p>
                     <a href="{% url 'chantier:account' %}" class="flex min-h-11 items-center gap-2 ep-m-hover-row px-3 ep-text-sm"><i data-lucide="user-round" class="h-4 w-4" aria-hidden="true"></i>Mon compte</a>
                     <a href="{% url 'versions:list' %}" class="flex min-h-11 items-center gap-2 px-3 ep-text-sm ep-m-hover-row"><i data-lucide="info" class="h-4 w-4" aria-hidden="true"></i>Versions</a>
-                    <button type="button" disabled title="Support bientôt disponible" class="flex min-h-11 w-full items-center gap-2 px-3 text-left ep-text-sm ep-m-muted"><i data-lucide="circle-help" class="h-4 w-4" aria-hidden="true"></i>Support</button>
                     <div class="ep-m-divider-top px-3 py-2 ep-text-muted-xs">
                         {% include "layout/version_lines.html" %}
                     </div>

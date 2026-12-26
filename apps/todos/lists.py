@@ -80,7 +80,7 @@ TODO_LIST_DEFINITION = ListDefinition(
             field=TODO_ENTITY_DEFINITION.get_field(
                 "role_label"
             ),
-            label="Mon rôle",
+            label="Qui ?",
             width="sm",
             order=60,
         ),

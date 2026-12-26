@@ -1672,3 +1672,42 @@ a.ep-chantier-message-link {
 .dark .ep-recipient-option:hover {
     background-color: var(--color-axcio-surface-alt-dark);
 }
+
+
+/* ==========================================================================
+   SUPPORT
+   ========================================================================== */
+
+.ep-support-body {
+    display: flex;
+    flex: 1;
+    flex-direction: column;
+    align-items: center;
+    justify-content: center;
+    gap: 0.5rem;
+    padding: 2rem 1.5rem;
+    text-align: center;
+}
+
+.ep-support-heading {
+    display: flex;
+    align-items: center;
+    gap: 0.5rem;
+    color: var(--color-axcio-text);
+    font-size: 1rem;
+    font-weight: 600;
+}
+
+.dark .ep-support-heading {
+    color: var(--color-axcio-text-dark);
+}
+
+.ep-support-status {
+    color: var(--color-axcio-text-muted);
+    font-size: 0.875rem;
+    font-style: italic;
+}
+
+.dark .ep-support-status {
+    color: var(--color-axcio-text-muted-dark);
+}

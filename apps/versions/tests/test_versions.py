@@ -55,6 +55,14 @@ class VersionsViewTests(TestCase):
         self.assertNotContains(response, "Nouvelle version commerciale")
         self.assertNotContains(response, "Corriger la version")
 
+    def test_page_offers_back_to_home(self):
+        self.client.force_login(self.reader)
+
+        response = self.client.get(reverse("versions:list"))
+
+        self.assertContains(response, "Retour à l’accueil")
+        self.assertContains(response, 'href="%s"' % reverse("home"))
+
     def test_reader_cannot_create(self):
         self.client.force_login(self.reader)
 
