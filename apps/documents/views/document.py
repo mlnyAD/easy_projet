@@ -80,6 +80,7 @@ class DocumentPropertiesView(
     form_class = DocumentPropertiesForm
     definition = DOCUMENT_PROPERTIES_FORM_DEFINITION
     template_name = "edf/form/view.html"
+    form_header_back_label = "Retour aux documents"
 
     def get_queryset(self):
         project = self.get_project()

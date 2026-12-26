@@ -118,7 +118,8 @@
 
 /*
  * ep-button-secondary
- * Action discrète : sans fond ni bordure tant qu'elle n'est pas survolée.
+ * Action discrète : sans fond, avec un filet d'un pixel noir (mode clair)
+ * ou blanc (mode sombre) ; le fond n'apparaît qu'au survol.
  *
  * Exemples :
  * - Voir le détail ;
@@ -126,7 +127,7 @@
  * - Actions annexes d'un en-tête ou d'un bloc.
  */
 .ep-button-secondary {
-    border: 1px solid transparent;
+    border: 1px solid #000;
     background-color: transparent;
     color: var(--color-axcio-text-secondary);
 }
@@ -136,6 +137,7 @@
 }
 
 .dark .ep-button-secondary {
+    border-color: #fff;
     color: var(--color-axcio-text-secondary-dark);
 }
 

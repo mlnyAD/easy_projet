@@ -10,6 +10,7 @@ class ChantierAccountView(LoginRequiredMixin, AccountUpdateView):
     template_name = "chantier/account.html"
     success_url = reverse_lazy("chantier:home")
     cancel_url = reverse_lazy("chantier:home")
+    form_header_back_label = "Retour à l’accueil"
     
     def get_form(self, form_class=None):
         form = super().get_form(form_class)

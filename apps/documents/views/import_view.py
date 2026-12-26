@@ -45,6 +45,7 @@ class DocumentImportView(
     form_class = DocumentImportForm
     definition = DOCUMENT_IMPORT_FORM_DEFINITION
     template_name = "edf/form/view.html"
+    form_header_back_label = "Retour aux documents"
 
     def get_form_mode(self):
         return FormMode.CREATE

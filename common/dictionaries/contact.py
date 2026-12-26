@@ -59,6 +59,11 @@ CONTACT_DICTIONARY = {
             "required": False,
             "catalog": "USER_EMPLOYMENT_TYPE",
         },
+        "job": {
+            "label": "Métier",
+            "data_type": "string",
+            "required": False,
+        },
         "client_administration": {
             "label": "Administration client",
             "data_type": "string",

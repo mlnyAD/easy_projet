@@ -2287,6 +2287,10 @@ html, body.ep-app-body {
 .ep-form-header {
   margin-bottom: 1rem;
 }
+.ep-form-header-actions {
+  float: right;
+  margin-left: 1rem;
+}
 .ep-form-title {
   color: var(--color-axcio-text);
   font-size: 1.5rem;
@@ -2742,7 +2746,7 @@ html, body.ep-app-body {
   background-color: var(--color-axcio-border-dark);
 }
 .ep-button-secondary {
-  border: 1px solid transparent;
+  border: 1px solid #000;
   background-color: transparent;
   color: var(--color-axcio-text-secondary);
 }
@@ -2750,6 +2754,7 @@ html, body.ep-app-body {
   background-color: var(--color-axcio-surface-alt);
 }
 .dark .ep-button-secondary {
+  border-color: #fff;
   color: var(--color-axcio-text-secondary-dark);
 }
 .dark .ep-button-secondary:hover:not(:disabled) {

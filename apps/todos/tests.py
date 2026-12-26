@@ -129,3 +129,14 @@ class TodoSharedActionRightsTests(TestCase):
         self.assertEqual(self.shared.origin, "ASSIGNED")
         self.assertEqual(self.shared.owner_id, self.owner.pk)
         self.assertEqual(self.shared.recipients.count(), 1)
+
+    def test_forms_offer_back_to_list_button(self):
+        self.client.force_login(self.owner)
+
+        for url in (
+            reverse("todos:create"),
+            reverse("todos:update", args=[self.personal.pk]),
+        ):
+            response = self.client.get(url)
+            self.assertContains(response, "ep-form-header-actions")
+            self.assertContains(response, "Retour à la liste")

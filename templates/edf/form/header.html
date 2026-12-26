@@ -1,8 +1,16 @@
 
 
+{% load ep_buttons %}
+
 {% if form_view.title or form_view.subtitle or form_subtitle %}
 
     <header class="ep-form-header">
+
+        {% if form_view.cancel_url %}
+            <div class="ep-form-header-actions">
+                {% ep_button label=form_header_back_label|default:"Retour à la liste" action="cancel" url=form_view.cancel_url icon="arrow-left" %}
+            </div>
+        {% endif %}
 
         {% if form_view.title %}
             <h1 class="ep-form-title">

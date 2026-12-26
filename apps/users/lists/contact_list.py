@@ -65,6 +65,12 @@ CONTACT_LIST_DEFINITION = ListDefinition(
         ),
         ColumnDefinition(
             field=CONTACT_ENTITY_DEFINITION.get_field(
+                "job"
+            ),
+            order=65,
+        ),
+        ColumnDefinition(
+            field=CONTACT_ENTITY_DEFINITION.get_field(
                 "client_administration"
             ),
             order=70,

@@ -69,6 +69,74 @@ class DocumentEditLockService:
 
     @classmethod
     @transaction.atomic
+    def purge_expired_automatically(
+        cls,
+        *,
+        exclude_document_id=None,
+    ) -> int:
+        """
+        Supprime tous les verrous expirés (temporisation).
+
+        Appelée à chaque prise de verrou et à chaque connexion : un
+        verrou abandonné (navigateur fermé, session perdue,
+        redémarrage de l'application) disparaît ainsi sans
+        intervention. La suppression est historisée au nom du
+        détenteur du verrou.
+        """
+
+        expired_locks = list(
+            DocumentEditLock.objects
+            .select_for_update()
+            .select_related("document", "user", "version")
+            .filter(expires_at__lte=timezone.now())
+        )
+
+        if exclude_document_id is not None:
+            # Le verrou du document demandé est repris par acquire().
+            expired_locks = [
+                lock
+                for lock in expired_locks
+                if lock.document_id != exclude_document_id
+            ]
+
+        for lock in expired_locks:
+            cls._create_history_entry(
+                lock=lock,
+                user=lock.user,
+                action=(
+                    DocumentHistory.Action
+                    .EXPIRED_EDIT_LOCK_CLEANED
+                ),
+                details=(
+                    "Verrou d'édition expiré détenu par "
+                    f"{lock.user}, libéré automatiquement."
+                ),
+            )
+
+        if expired_locks:
+            DocumentEditLock.objects.filter(
+                pk__in=[lock.pk for lock in expired_locks],
+            ).delete()
+
+        return len(expired_locks)
+
+    @staticmethod
+    def release_all_for_user(*, user: User) -> int:
+        """
+        Libère tous les verrous détenus par l'utilisateur
+        (déconnexion).
+        """
+
+        deleted_count, _ = (
+            DocumentEditLock.objects
+            .filter(user=user)
+            .delete()
+        )
+
+        return deleted_count
+
+    @classmethod
+    @transaction.atomic
     def acquire(
         cls,
         *,
@@ -85,6 +153,10 @@ class DocumentEditLockService:
         - verrou expiré : reprise ;
         - verrou valide d'un autre utilisateur : refus.
         """
+
+        cls.purge_expired_automatically(
+            exclude_document_id=document.pk,
+        )
 
         locked_document = (
             Document.objects

@@ -132,10 +132,10 @@
                     <div class="ep-form-actions">
                         {% if selected_folder %}
                             {% ep_button label="Enregistrer" action="execute" button_type="submit" icon="save" %}
-                            {% ep_button label="Annuler" action="cancel" url=folders_url icon="x" %}
                         {% else %}
                             {% ep_button label="Ajouter le dossier" action="execute" button_type="submit" icon="folder-plus" %}
                         {% endif %}
+                        {% ep_button label="Annuler" action="cancel" url=folders_url icon="x" %}
                     </div>
                 </form>
             </aside>

@@ -614,6 +614,68 @@ class DocumentEditLockServiceTests(TestCase):
         )
 
     # ------------------------------------------------------------------
+    # Libération automatique
+    # ------------------------------------------------------------------
+
+    def test_expired_locks_are_purged_automatically(self):
+        result = DocumentEditLockService.acquire(
+            document=self.document,
+            version=self.version,
+            user=self.user_a,
+        )
+        DocumentEditLock.objects.filter(pk=result.lock.pk).update(
+            expires_at=timezone.now() - timedelta(seconds=1)
+        )
+
+        deleted = DocumentEditLockService.purge_expired_automatically()
+
+        self.assertEqual(deleted, 1)
+        self.assertFalse(DocumentEditLock.objects.exists())
+
+    def test_valid_locks_are_kept_by_automatic_purge(self):
+        DocumentEditLockService.acquire(
+            document=self.document,
+            version=self.version,
+            user=self.user_a,
+        )
+
+        self.assertEqual(
+            DocumentEditLockService.purge_expired_automatically(), 0
+        )
+        self.assertEqual(DocumentEditLock.objects.count(), 1)
+
+    def test_logout_releases_the_user_locks(self):
+        DocumentEditLockService.acquire(
+            document=self.document,
+            version=self.version,
+            user=self.user_a,
+        )
+
+        self.client.force_login(self.user_a)
+        self.client.logout()
+
+        self.assertFalse(DocumentEditLock.objects.exists())
+
+    def test_login_purges_expired_locks(self):
+        result = DocumentEditLockService.acquire(
+            document=self.document,
+            version=self.version,
+            user=self.user_a,
+        )
+        DocumentEditLock.objects.filter(pk=result.lock.pk).update(
+            expires_at=timezone.now() - timedelta(seconds=1)
+        )
+
+        self.client.force_login(self.user_b)
+        from django.contrib.auth.signals import user_logged_in
+
+        user_logged_in.send(
+            sender=User, request=None, user=self.user_b
+        )
+
+        self.assertFalse(DocumentEditLock.objects.exists())
+
+    # ------------------------------------------------------------------
     # Cohérence document / version
     # ------------------------------------------------------------------
 

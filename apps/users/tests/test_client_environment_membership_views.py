@@ -120,6 +120,18 @@ class ClientEnvironmentMembershipViewTests(
         self.assertContains(response, "ep-list-column-selector")
         self.assertContains(response, 'name="visible_columns"')
 
+    def test_contact_list_has_sortable_job_column(self):
+        for params in ({}, {"sort": "job"}, {"sort": "job", "direction": "desc"}):
+            response = self.client.get(reverse("users:list"), params)
+
+            self.assertEqual(response.status_code, 200)
+            identifiers = [
+                column.identifier
+                for column in response.context["list_definition"].columns
+            ]
+            self.assertIn("job", identifiers)
+            self.assertContains(response, "Métier")
+
     def test_system_admin_can_create_client_admin_membership(
         self,
     ):

@@ -170,6 +170,7 @@ class UserListView(
                     "client_environment__company__name"
                 ),
                 "employment_type": "employment_type__label",
+                "job": "user__job__label",
                 "client_administration": (
                     "is_client_admin_responsible"
                 ),
@@ -251,6 +252,7 @@ class UserListView(
                     "client_environment__company__name"
                 ),
                 user_is_active=F("user__is_active"),
+                job=F("user__job__label"),
                 client_administration=Case(
                     When(
                         is_client_admin_responsible=True,
@@ -608,6 +610,7 @@ class AccountUpdateView(EPUpdateView):
 
     success_url = reverse_lazy("home")
     cancel_url = reverse_lazy("home")
+    form_header_back_label = "Retour à l’accueil"
 
     def get_object(self, queryset=None):
         return self.request.user

@@ -15,6 +15,8 @@ class DocumentsConfig(AppConfig):
     )
 
     def ready(self) -> None:
+        from apps.documents import signals  # noqa: F401
+
         from apps.documents.integrations import registry
         from apps.documents.integrations.providers import (
             CadViewerAdapter,

@@ -18,6 +18,10 @@ class EPFormView(EPViewMixin):
     definition = None
     renderer_class = DjangoFormRenderer
 
+    # Libellé du bouton de retour en haut du formulaire
+    # (« Retour à la liste » par défaut).
+    form_header_back_label: str | None = None
+
     def get_form_mode(self):
         """
         Retourne le mode du formulaire.
@@ -85,8 +89,15 @@ class EPFormView(EPViewMixin):
 
         renderer = self.get_renderer()
 
-        return renderer.build_context(
+        context = renderer.build_context(
             ep_form,
             cancel_url=self.get_cancel_url(),
             context=context,
         )
+
+        if self.form_header_back_label:
+            context["form_header_back_label"] = (
+                self.form_header_back_label
+            )
+
+        return context
